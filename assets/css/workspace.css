@@ -56,3 +56,19 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 .document-location-info small{font-size:11px;color:#98a2b3}
 .document-location-actions{display:flex;gap:7px;flex-shrink:0}
 @media(max-width:620px){.document-location{align-items:flex-start;flex-direction:column}.document-location-actions{width:100%}}
+
+/* MkDocs-style admonition callouts */
+.doc .md-admonition{margin:1.25em 0;border:1px solid;border-radius:6px;overflow:hidden;background:#fff}
+.doc .md-admonition-title{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:15px;line-height:1.4;color:#344054}
+.doc .md-admonition-icon{display:inline-flex;align-items:center;justify-content:center;width:17px;flex:0 0 17px;font-size:16px;font-weight:700}
+.doc .md-admonition-body{padding:11px 14px;color:#344054}
+.doc .md-admonition-body>:first-child{margin-top:0}.doc .md-admonition-body>:last-child{margin-bottom:0}
+.doc .admonition-teal{border-color:#18b7a5}.doc .admonition-teal>.md-admonition-title{background:#e3f7f5;color:#263b3b}.doc .admonition-teal .md-admonition-icon{color:#0d9f91}
+.doc .admonition-blue{border-color:#6b9be5}.doc .admonition-blue>.md-admonition-title{background:#eaf2fc;color:#344054}.doc .admonition-blue .md-admonition-icon{color:#4285e8}
+.doc .admonition-amber{border-color:#e5b85c}.doc .admonition-amber>.md-admonition-title{background:#fff6df}.doc .admonition-amber .md-admonition-icon{color:#b7791f}
+.doc .admonition-red{border-color:#e58b8b}.doc .admonition-red>.md-admonition-title{background:#fff0f0}.doc .admonition-red .md-admonition-icon{color:#c53030}
+.doc .admonition-green{border-color:#7dbb91}.doc .admonition-green>.md-admonition-title{background:#edf8f0}.doc .admonition-green .md-admonition-icon{color:#27834a}
+/* Mermaid diagrams */
+.doc pre.mermaid{display:flex;justify-content:center;align-items:center;margin:1.35em 0;padding:22px 18px;background:#fff;color:#344054;border:0;border-radius:0;overflow-x:auto;line-height:1.4;white-space:pre;min-height:80px}
+.doc pre.mermaid svg{max-width:100%;height:auto;min-width:0}
+.doc pre.mermaid.mermaid-unavailable,.doc pre.mermaid.mermaid-error{display:block;background:#17212f;color:#e6edf3;border-radius:7px;padding:16px;white-space:pre;overflow:auto}
