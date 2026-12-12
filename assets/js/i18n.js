@@ -2,7 +2,8 @@
  const params=new URLSearchParams(location.search);
  const locale=(params.get('lang')==='ko'||location.pathname==='/ko/'||location.pathname==='/ko/index.html')?'ko':'en';
  const dictionaryUrl='/assets/i18n/'+locale+'.json';
- const excluded='.doc,.edit-source,.search-result-excerpt';
+ const excluded='.edit-source,.search-result-excerpt';
+ function isExcluded(node){const el=node.nodeType===1?node:node.parentElement;if(!el)return false;if(el.closest('.edit-source,.search-result-excerpt'))return true;const doc=el.closest('.doc');return !!doc&&!el.closest('.md-edit-trigger');}
  function translateText(value,map){
   const trimmed=value.trim();
   if(!trimmed)return value;
@@ -21,13 +22,13 @@
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   for(const node of nodes){
-   if(node.parentElement?.closest(excluded))continue;
+   if(isExcluded(node))continue;
    node.nodeValue=translateText(node.nodeValue,map);
   }
   if(root.nodeType===1){
    const elements=[root,...root.querySelectorAll('*')];
    for(const el of elements){
-    if(el.closest(excluded))continue;
+    if(isExcluded(el))continue;
     for(const attr of ['title','placeholder','aria-label','aria-roledescription']){
      if(el.hasAttribute(attr))el.setAttribute(attr,translateText(el.getAttribute(attr),map));
     }
@@ -47,9 +48,9 @@
   const observer=new MutationObserver(records=>{
    for(const record of records){
     if(record.type==='characterData'){
-     if(!record.target.parentElement?.closest(excluded))record.target.nodeValue=translateText(record.target.nodeValue,map);
+     if(!isExcluded(record.target))record.target.nodeValue=translateText(record.target.nodeValue,map);
     }else for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE){
-     if(node.nodeType===Node.TEXT_NODE){if(!node.parentElement?.closest(excluded))node.nodeValue=translateText(node.nodeValue,map);}
+     if(node.nodeType===Node.TEXT_NODE){if(!isExcluded(node))node.nodeValue=translateText(node.nodeValue,map);}
      else apply(node,map);
     }
    }
