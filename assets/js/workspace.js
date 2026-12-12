@@ -2,7 +2,9 @@
 const $=id=>document.getElementById(id);
 let docs=[],activeFile=null,lastText="",sortMode='name',activeDirectoryHandle=null;
 let selectedFolderName='';
-function setSelectedFolder(name){selectedFolderName=name||'';const el=$('selectedFolder'),bar=$('folderBar');if(el){el.textContent=selectedFolderName|| (document.documentElement.lang==='ko'?'선택된 폴더 없음':'No folder selected');el.title=selectedFolderName;}if(bar){bar.classList.toggle('visible',!!selectedFolderName);bar.setAttribute('aria-hidden',String(!selectedFolderName));}}
+let directoryStack=[];
+let directoryFolders=[];
+function setSelectedFolder(name){selectedFolderName=name||'';const el=$('selectedFolder'),bar=$('folderBar');if(el){el.textContent=selectedFolderName|| (document.documentElement.lang==='ko'?'선택된 폴더 없음':'No folder selected');el.title=selectedFolderName;}if(bar){bar.classList.toggle('visible',!!selectedFolderName);bar.setAttribute('aria-hidden',String(!selectedFolderName));}renderFolderNavigation();}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function inline(s){
   // Protect inline code from later emphasis/link transformations.
@@ -434,8 +436,37 @@ async function openSearchResult(group,query){
 function buildToc(){const hs=[...$('viewer').querySelectorAll('h1,h2,h3,h4,h5,h6')];$('toc').innerHTML=hs.length?hs.map(h=>`<a class="level-${h.tagName[1]}" href="#${h.id}">${h.textContent}</a>`).join(''):'<div class="status">No headings found.</div>';}
 let directoryReadIssues=[];
 let directoryScanTruncated=false;
+function renderFolderNavigation(){
+ const host=$('folderNavigation');if(!host)return;
+ if(!directoryStack.length){host.innerHTML='';host.classList.remove('active');return;}
+ host.classList.add('active');
+ const crumbs=directoryStack.map((entry,index)=>'<button type="button" class="folder-crumb" data-folder-index="'+index+'">'+esc(entry.name)+'</button>').join('<span class="folder-separator">/</span>');
+ const children=directoryFolders.map((entry,index)=>'<button type="button" class="folder-child" data-child-index="'+index+'"><span>📁</span><span>'+esc(entry.name)+'</span></button>').join('');
+ host.innerHTML='<div class="folder-breadcrumbs">'+crumbs+'</div>'+(children?'<div class="folder-children">'+children+'</div>':'');
+ host.querySelectorAll('[data-folder-index]').forEach(button=>button.addEventListener('click',()=>navigateToFolder(Number(button.dataset.folderIndex))));
+ host.querySelectorAll('[data-child-index]').forEach(button=>button.addEventListener('click',()=>navigateIntoFolder(Number(button.dataset.childIndex))));
+}
+async function loadCurrentDirectory(){
+ const current=directoryStack[directoryStack.length-1];if(!current)return;
+ activeDirectoryHandle=current.handle;setSelectedFolder(directoryStack.map(x=>x.name).join(' / '));
+ docs=await walkDirectory(activeDirectoryHandle);sortDocs();activeFile=null;activeHandle=null;lastText='';
+ drawList();$('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the current folder to display it.</div></div>';
+ $('search').disabled=true;$('searchButton').disabled=true;$('searchClear').disabled=true;$('count').textContent=docs.length+'';
+ const notes=[];if(directoryScanTruncated)notes.push('Scan limit reached · showing up to 100 files in this folder');if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
+ $('status').textContent='Folder list loaded · '+docs.length+' Markdown files in this folder'+(notes.length?' · '+notes.join(' · '):'');
+}
+async function navigateIntoFolder(index){
+ const child=directoryFolders[index];if(!child)return;
+ directoryStack.push({name:child.name,handle:child.handle});
+ try{await loadCurrentDirectory();}catch(err){directoryStack.pop();$('status').textContent='Could not open subfolder: '+err.message;}
+}
+async function navigateToFolder(index){
+ if(index<0||index>=directoryStack.length)return;
+ directoryStack=directoryStack.slice(0,index+1);
+ try{await loadCurrentDirectory();}catch(err){$('status').textContent='Could not open folder: '+err.message;}
+}
 async function walkDirectory(root){
- const found=[];
+ const found=[];directoryFolders=[];
  let visited=0;
  const maxVisitedEntries=5000;
  const maxMarkdownFiles=100;
@@ -452,8 +483,8 @@ async function walkDirectory(root){
     $('status').textContent='Scanning selected folder · '+found.length+' Markdown files found';
     await new Promise(resolve=>setTimeout(resolve,0));
    }
-   // Deliberately scan only files directly inside the selected folder.
-   // Subfolders are not traversed to prevent unbounded directory walks.
+   // Show immediate subfolders for navigation; do not recurse into them.
+   if(handle.kind==='directory'){directoryFolders.push({name,handle});continue;}
    if(handle.kind!=='file'||!(/\.(md|markdown|txt)$/i.test(name)))continue;
    // Keep only lightweight metadata and the FileSystemFileHandle.
    // Read the actual file only after the user selects it.
@@ -465,7 +496,7 @@ async function walkDirectory(root){
 }
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
- activeDirectoryHandle=null;setSelectedFolder('');
+ activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
  if(window.showOpenFilePicker){
   try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
    docs=[];const pairs=[];for(const h of handles){const f=await h.getFile();docs.push(f);pairs.push([f,h]);}window.fileHandles=new WeakMap(pairs);sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'';
@@ -477,22 +508,10 @@ $('openFolder').onclick=async()=>{
   const button=$('openFolder');button.disabled=true;
   try{
    const dir=await window.showDirectoryPicker({mode:'readwrite'});
-   activeDirectoryHandle=dir;
-   setSelectedFolder(dir.name);
-   docs=[];activeFile=null;activeHandle=null;lastText='';
-   window.fileHandles=new WeakMap();
+   directoryStack=[{name:dir.name,handle:dir}];
+   activeDirectoryHandle=dir;window.fileHandles=new WeakMap();
    $('status').textContent='Scanning selected folder · Please wait';
-   const items=await walkDirectory(dir);
-   docs=items;
-   sortDocs();
-   drawList();
-   $('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the list to display it.</div></div>';
-   $('search').disabled=true;$('searchButton').disabled=true;$('searchClear').disabled=true;
-   $('count').textContent=docs.length+'';
-   const notes=[];
-   if(directoryScanTruncated)notes.push('Scan limit reached · showing up to 100 files from the selected folder only');
-   if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
-   $('status').textContent='Folder list loaded · '+docs.length+' Markdown files'+(notes.length?' · '+notes.join(' · '):'');
+   await loadCurrentDirectory();
   }catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
   finally{button.disabled=false;}
  }else $('folderInput').click();
@@ -510,6 +529,7 @@ $('refreshFolder').onclick=async()=>{
  try{
   const oldLabel=activeFile?fileLabel(activeFile):null;
   directoryReadIssues=[];const items=await walkDirectory(activeDirectoryHandle);
+  renderFolderNavigation();
   const freshDocs=items,freshHandles=new WeakMap();
   docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
   activeFile=docs.find(f=>fileLabel(f)===oldLabel)||docs[0]||null;drawList();
