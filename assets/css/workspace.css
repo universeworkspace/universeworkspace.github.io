@@ -80,3 +80,8 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 .workspace-nav a:hover{background:#f2f4f7;color:#1d4f91}
 .workspace-nav a[aria-current="page"]{background:var(--soft);color:#1d4f91;font-weight:650}
 @media(max-width:760px){.workspace-nav{margin-left:0}}
+
+/* The editor brand returns to the new landing page. */
+.brand{text-decoration:none;color:var(--text)}
+.workspace-nav{gap:4px}
+.workspace-nav a{padding:6px 9px;font-size:12px}
