@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Workspace</title>
+<link rel="stylesheet" href="/assets/css/workspace.css">
+</head>
+<body>
+<header>
+ <div class="brand">Markdown <span>Workspace</span> <small style="font-size:11px;color:#98a2b3;font-weight:500">v1.10</small></div>
+ <div class="toolbar">
+  <button class="btn primary" id="openFiles">Open Files</button>
+  <button class="btn" id="openFolder">Open Folder</button>
+  <button class="btn" id="refreshPage" title="Reload the current document">Refresh Page</button>
+  <button class="btn" id="refreshFolder" title="Rescan documents in the open folder">Refresh Folder</button>
+  <button class="btn" id="saveAs" disabled>Save As</button>
+  <span class="status" id="status">Read and edit selected sections · Local processing</span><a class="introduction-link" href="/introduction/">Introduction</a><a class="language-link" href="/ko/">Korean</a>
+  <div class="search-tools">
+   <input class="search" id="search" placeholder="Search all documents..." disabled>
+   <button class="btn primary search-btn" id="searchButton" disabled type="button">Search</button>
+   <button class="btn search-clear" id="searchClear" disabled type="button" title="Clear search" aria-label="Clear search">×</button>
+  </div>
+ </div>
+</header>
+<div id="searchDropdown" class="search-dropdown hidden" role="region" aria-label="Document search results"></div>
+<input id="fileInput" type="file" accept=".md,.markdown,.txt" hidden>
+<input id="folderInput" type="file" webkitdirectory multiple hidden>
+<main>
+ <aside class="file-panel">
+  <div class="panel-head"><span>Documents <span class="status" id="count">0</span></span><select class="sort-select" id="sortMode" aria-label="Sort documents"><option value="name">By file name</option><option value="date">By date</option></select></div>
+  <div class="file-list" id="files"><div class="empty">Open Markdown files to get started.</div></div>
+ </aside>
+ <section class="viewer" id="viewer"><div class="empty"><div><strong>Markdown Workspace</strong>Open a file or folder to read your documents in a comfortable, browser-like view.</div></div></section>
+ <aside class="toc-panel">
+  <div class="panel-head">On this page</div><nav class="toc" id="toc"><div class="status">The table of contents appears when a document is open.</div></nav>
+ </aside>
+</main>
+<div id="editOverlay" class="edit-overlay hidden" role="dialog" aria-modal="true" aria-label="Edit Markdown section"><section class="edit-dialog"><div class="edit-head"><strong id="editTitle">Edit selected section</strong><span class="status" id="editRange"></span></div><textarea id="editSource" class="edit-source" spellcheck="false"></textarea><div class="edit-foot"><span class="status" id="editHint">Only the selected Markdown source will be edited.</span><div class="edit-actions"><button class="btn" id="editCancel">Cancel</button><button class="btn primary" id="editSave">Save</button></div></div></section></div>
+<script src="/assets/js/i18n.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js" defer></script>
+<script src="/assets/js/workspace.js" defer></script>
+</body></html>
