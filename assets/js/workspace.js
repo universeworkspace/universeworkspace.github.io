@@ -401,7 +401,7 @@ async function walkDirectory(root){
  const found=[];
  let visited=0;
  const maxVisitedEntries=5000;
- const maxMarkdownFiles=500;
+ const maxMarkdownFiles=100;
  directoryScanTruncated=false;
  directoryReadIssues=[];
  let iterator;
@@ -445,11 +445,12 @@ $('openFolder').onclick=async()=>{
    $('status').textContent='Scanning folder · Please wait';
    const items=await walkDirectory(dir);
    docs=items.map(x=>x.file);window.fileHandles=new WeakMap(items.map(x=>[x.file,x.handle]));
-   sortDocs();activeFile=docs[0]||null;drawList();
-   if(activeFile)await showDoc(activeFile,window.fileHandles.get(activeFile));
+   sortDocs();activeFile=null;activeHandle=null;lastText='';drawList();
+   $('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the list to display it.</div></div>';
+   $('search').disabled=true;$('searchButton').disabled=true;$('searchClear').disabled=true;
    $('count').textContent=docs.length+'';
    const notes=[];
-   if(directoryScanTruncated)notes.push('Folder scan limit reached · showing up to 500 files from the selected folder only');
+   if(directoryScanTruncated)notes.push('Folder scan limit reached · showing up to 100 files from the selected folder only');
    if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
    if(notes.length)$('status').textContent+=' · '+notes.join(' · ');
   }catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
