@@ -448,16 +448,15 @@ function renderFolderNavigation(){
 }
 async function loadCurrentDirectory(){
  const current=directoryStack[directoryStack.length-1];if(!current)return;
- const isDriveRoot=directoryStack.length===1;
  activeDirectoryHandle=current.handle;setSelectedFolder(directoryStack.map(x=>x.name).join('\\'));
- docs=await walkDirectory(activeDirectoryHandle,{foldersOnly:isDriveRoot});renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
+ // The folder chosen in the native picker is the actual working folder,
+ // even when the user navigated several levels before selecting it.
+ docs=await walkDirectory(activeDirectoryHandle);renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
  drawList();
- $('viewer').innerHTML=isDriveRoot
-  ?'<div class="empty"><div><strong>Drive selected.</strong><br>Choose a first-level folder from the folder list to continue.</div></div>'
-  :'<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the current folder to display it.</div></div>';
- $('search').disabled=isDriveRoot||docs.length===0;$('searchButton').disabled=isDriveRoot||docs.length===0;$('searchClear').disabled=isDriveRoot||docs.length===0;$('count').textContent=docs.length+'';
+ $('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the current folder to display it.</div></div>';
+ $('search').disabled=docs.length===0;$('searchButton').disabled=docs.length===0;$('searchClear').disabled=docs.length===0;$('count').textContent=docs.length+'';
  const notes=[];if(directoryScanTruncated)notes.push('Scan limit reached · showing up to 100 files in this folder');if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
- $('status').textContent=isDriveRoot?'Drive selected · Choose a folder to browse':('Folder list loaded · '+docs.length+' Markdown files in this folder'+(notes.length?' · '+notes.join(' · '):''));
+ $('status').textContent='Folder list loaded · '+docs.length+' Markdown files in this folder'+(notes.length?' · '+notes.join(' · '):'');
 }
 async function navigateIntoFolder(index){
  const child=directoryFolders[index];if(!child)return;
