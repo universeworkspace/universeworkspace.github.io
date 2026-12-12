@@ -3,7 +3,7 @@
  const locale=(params.get('lang')==='ko'||location.pathname==='/ko'||location.pathname.startsWith('/ko/'))?'ko':'en';
  const dictionaryUrl='/assets/i18n/'+locale+'.json';
  const excluded='.edit-source,.search-result-excerpt';
- function isExcluded(node){const el=node.nodeType===1?node:node.parentElement;if(!el)return false;if(el.closest('.edit-source,.search-result-excerpt'))return true;const doc=el.closest('.doc');return !!doc&&!el.closest('.md-edit-trigger');}
+ function isExcluded(node){const el=node.nodeType===1?node:node.parentElement;if(!el)return false;if(el.closest('.edit-source,.search-result-excerpt'))return true;const doc=el.closest('.doc');return !!doc&&!el.closest('.md-edit-trigger,.workspace-ui');}
  function translateText(value,map){
   const trimmed=value.trim();
   if(!trimmed)return value;
