@@ -337,7 +337,7 @@ async function runSearch(){
  try{for(const file of docs){
   let content;
   try{
-   const handle=window.fileHandles?.get(file);
+   const handle=entryHandle(file);
    content=handle?await readHandle(handle):await file.text();
   }catch(err){unreadable.push({file,error:err});continue;}
   const lines=content.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
@@ -374,7 +374,7 @@ async function openSearchResult(group,query){
  if(!group)return;
  closeSearchDropdown();
  const file=group.file;
- await showDoc(file,window.fileHandles?.get(file)||null);
+ await showDoc(file,entryHandle(file));
  const firstMatch=group.matches[0];
  const blocks=[...$('viewer').querySelectorAll('.md-block')];
  let targetBlock=blocks.find(b=>{
@@ -473,12 +473,12 @@ $('refreshFolder').onclick=async()=>{
  try{
   const oldLabel=activeFile?fileLabel(activeFile):null;
   directoryReadIssues=[];const items=await walkDirectory(activeDirectoryHandle);
-  const freshDocs=items.map(x=>x.file),freshHandles=new WeakMap(items.map(x=>[x.file,x.handle]));
+  const freshDocs=items,freshHandles=new WeakMap();
   docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
   activeFile=docs.find(f=>fileLabel(f)===oldLabel)||docs[0]||null;drawList();
-  if(activeFile)await showDoc(activeFile,freshHandles.get(activeFile));else $('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected folder.</div>';
+  if(activeFile)await showDoc(activeFile,entryHandle(activeFile));else $('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected folder.</div>';
   $('count').textContent=docs.length+'';
-  $('status').textContent='Folder list refreshed · '+docs.length+(directoryScanTruncated?' · Scan limit reached (2,000 files)':'')+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
+  $('status').textContent='Folder list refreshed · '+docs.length+(directoryScanTruncated?' · Scan limit reached (100 files)':'')+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
  }catch(err){$('status').textContent='Folder refresh failed: '+err.message;}
 };
 $('sortMode').onchange=e=>{sortMode=e.target.value;sortDocs();drawList();};
