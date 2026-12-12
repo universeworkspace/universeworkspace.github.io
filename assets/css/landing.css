@@ -1,0 +1,24 @@
+:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#e4e7ec;--text:#20242b;--muted:#667085;--accent:#3569b7;--soft:#eef3fa}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI",Arial,sans-serif}
+.site-header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,64px);background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:700;color:var(--text);text-decoration:none;white-space:nowrap}
+.brand span{color:var(--accent)}
+.header-actions{display:flex;align-items:center;gap:18px}
+.header-actions a{color:#475467;text-decoration:none;font-size:13px}
+.header-actions a:hover{color:#1d4f91}
+.language-link{padding:6px 9px;border:1px solid #d0d5dd;border-radius:5px}
+main{width:min(1040px,calc(100% - 40px));margin:0 auto;padding:clamp(64px,11vh,112px) 0}
+.intro{text-align:center;margin:0 auto 44px;max-width:660px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.2;letter-spacing:-.035em;margin:0 0 16px;font-weight:700}
+.intro p{font-size:16px;color:var(--muted);margin:0}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.choice-card{display:flex;flex-direction:column;min-height:260px;padding:30px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.choice-card:hover{border-color:#b7c9e2;box-shadow:0 10px 28px rgba(16,24,40,.07);transform:translateY(-2px)}
+.choice-label{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.choice-card h2{font-size:23px;line-height:1.3;margin:22px 0 10px}
+.choice-card p{margin:0;color:var(--muted);max-width:390px}
+.choice-action{margin-top:auto;padding-top:26px;color:#245da6;font-weight:650}
+.site-footer{text-align:center;color:#98a2b3;font-size:12px;margin-top:58px}
+@media(max-width:680px){.site-header{padding:0 18px}.choices{grid-template-columns:1fr}.choice-card{min-height:220px;padding:24px}main{padding-top:58px}.header-actions{gap:10px}}
