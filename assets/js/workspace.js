@@ -512,13 +512,12 @@ $('openFolder').onclick=async()=>{
  if(window.showDirectoryPicker){
   const button=$('openFolder');button.disabled=true;
   try{
-   alert('First, select the drive (for example, D:). The drive will be shown as the starting point. Then choose folders one level at a time from the folder list.');
    const dir=await window.showDirectoryPicker({mode:'readwrite'});
    directoryStack=[{name:dir.name,handle:dir}];
    activeDirectoryHandle=dir;window.fileHandles=new WeakMap();
-   $('status').textContent='Drive selected · Loading first-level folders';
+   $('status').textContent='Drive or starting folder selected · Loading first-level folders';
    await loadCurrentDirectory();
-  }catch(e){if(e.name!=='AbortError')alert('Could not open drive: '+e.message);}
+  }catch(e){if(e.name!=='AbortError')alert('Could not open the selected folder: '+e.message);}
   finally{button.disabled=false;}
  }else $('folderInput').click();
 };
