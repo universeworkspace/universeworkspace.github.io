@@ -204,7 +204,7 @@ function wireLocationActions(){
  $('saveAs').disabled=!activeFile;
 }
 function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
-function loadFiles(fileList){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name));sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected location.</div>'}$('count').textContent=docs.length+'';}
+function loadFiles(fileList,{topLevelOnly=false}={}){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)&&(!topLevelOnly||!f.webkitRelativePath||!f.webkitRelativePath.includes('/'))).slice(0,500);window.fileHandles=new WeakMap();sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found directly inside the selected folder.</div>'}$('count').textContent=docs.length+'';}
 function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],window.fileHandles?.get(docs[i])||null));}
 let activeHandle=null,editState=null;
 async function readHandle(handle){return await (await handle.getFile()).text();}
@@ -456,7 +456,7 @@ $('openFolder').onclick=async()=>{
   finally{button.disabled=false;}
  }else $('folderInput').click();
 };
-$('fileInput').onchange=e=>loadFiles(e.target.files);$('folderInput').onchange=e=>{activeDirectoryHandle=null;loadFiles(e.target.files);};
+$('fileInput').onchange=e=>loadFiles(e.target.files);$('folderInput').onchange=e=>{activeDirectoryHandle=null;loadFiles(e.target.files,{topLevelOnly:true});};
 $('refreshPage').onclick=async()=>{
  if(!activeFile){$('status').textContent='There is no document to refresh.';return;}
  const handle=activeHandle||window.fileHandles?.get(activeFile)||null;
