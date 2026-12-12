@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn how to open, read, edit, search, and save local Markdown documents with Markdown Workspace.">
+<title>Introduction · Markdown Workspace</title>
+<link rel="stylesheet" href="/assets/css/introduction.css">
+</head>
+<body>
+<header class="site-header">
+ <a class="brand" href="/">Markdown <span>Workspace</span></a>
+ <nav class="header-links" aria-label="Main navigation">
+  <a href="/">Workspace</a>
+  <a href="/ko/introduction/">한국어</a>
+ </nav>
+</header>
+<main class="page">
+ <section class="hero">
+  <div class="eyebrow">Introduction</div>
+  <h1>Work with your Markdown files, right in your browser.</h1>
+  <p class="lead">Markdown Workspace is a lightweight browser-based tool for opening, reading, editing, searching, and saving Markdown documents stored on your own computer.</p>
+  <div class="actions">
+   <a class="action primary" href="/">Open Markdown Workspace</a>
+   <a class="action" href="#getting-started">How to get started</a>
+  </div>
+ </section>
+ <div class="content">
+  <article>
+   <section id="getting-started">
+    <h2>Getting started</h2>
+    <h3>Open Files</h3>
+    <p>Choose one or more Markdown files from your computer. The selected files appear in the document list. Select a file to read it in the main viewer.</p>
+    <h3>Open Folder</h3>
+    <p>Choose a folder to list Markdown files located directly inside that folder. Subfolders are not scanned. The folder listing is limited to keep the browser responsive.</p>
+    <div class="note">Opening a folder creates a list of file names and handles first. A document's contents are read only when you select that document.</div>
+   </section>
+   <section id="reading">
+    <h2>Read and navigate</h2>
+    <p>Select a document in the left-hand list. Its rendered content appears in the center, and available headings appear in the table of contents on the right.</p>
+    <ul>
+     <li>Use the document list to switch between loaded files.</li>
+     <li>Use the table of contents to move between headings.</li>
+     <li>Choose the sorting order to organize the list by file name or date.</li>
+     <li>Use Search to find text across the documents currently loaded in the workspace.</li>
+    </ul>
+   </section>
+   <section id="editing">
+    <h2>Edit Markdown sections</h2>
+    <p>Use an <strong>Edit</strong> control beside a rendered section to open its Markdown source. Make your changes in the editor and save them.</p>
+    <p>When the browser grants a writable file handle, the selected section can be saved to the original local file. If the file was opened without a writable handle, the edited content is downloaded as a copy instead.</p>
+   </section>
+   <section id="saving">
+    <h2>Save and file locations</h2>
+    <ul>
+     <li><strong>Copy location</strong> copies the displayed local file name or relative location.</li>
+     <li><strong>Save As</strong> saves the current document as a new file chosen by you.</li>
+     <li>When direct local writing is unavailable, the browser downloads the edited copy.</li>
+    </ul>
+   </section>
+   <section id="markdown">
+    <h2>Markdown features</h2>
+    <p>The workspace renders common Markdown elements, including headings, paragraphs, links, images, lists, blockquotes, and tables. It also supports MkDocs-style admonition blocks and Mermaid diagrams when the diagram renderer is available.</p>
+   </section>
+   <section id="privacy">
+    <h2>Local files and browser permissions</h2>
+    <p>Files are selected from your device through browser file-access features. The workspace reads and edits the selected content in the browser; it does not require you to upload your documents to a workspace account.</p>
+    <p>Direct access depends on browser support and the permissions you grant. If a browser does not support the folder picker or writable file handles, some actions use the standard file input or download a copy instead.</p>
+    <div class="note">Keep your own backups of important documents. Browser permissions can be revoked, and local files can be moved or deleted outside the workspace.</div>
+   </section>
+   <footer class="site-footer">Markdown Workspace · A browser-based workspace for local Markdown documents.</footer>
+  </article>
+  <aside class="side">
+   <h2>On this page</h2>
+   <a href="#getting-started">Getting started</a>
+   <a href="#reading">Read and navigate</a>
+   <a href="#editing">Edit Markdown sections</a>
+   <a href="#saving">Save and file locations</a>
+   <a href="#markdown">Markdown features</a>
+   <a href="#privacy">Local files and permissions</a>
+  </aside>
+ </div>
+</main>
+</body>
+</html>
