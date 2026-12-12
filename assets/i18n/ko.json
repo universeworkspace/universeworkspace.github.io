@@ -75,6 +75,8 @@
     "Scanning folder · ": "폴더 검색 중 · ",
     "Scan limit reached · showing first 2,000 Markdown files": "검색 한도 도달 · 처음 2,000개의 Markdown 파일만 표시합니다",
     "Scan limit reached (2,000 files)": "검색 한도 도달 (2,000개 파일)",
-    "inaccessible item(s) skipped": "개의 접근 불가 항목을 건너뛰었습니다"
+    "inaccessible item(s) skipped": "개의 접근 불가 항목을 건너뛰었습니다",
+    "Scanning selected folder · ": "선택한 폴더 검색 중 · ",
+    "Folder scan limit reached · showing up to 500 files from the selected folder only": "폴더 검색 한도 도달 · 선택한 폴더 바로 아래의 파일 최대 500개만 표시합니다"
   }
 }
