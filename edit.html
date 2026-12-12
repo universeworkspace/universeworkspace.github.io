@@ -12,7 +12,6 @@
  <div class="toolbar">
   <button class="btn primary" id="openFiles">Open Files</button>
   <button class="btn" id="openFolder">Open Folder</button>
-  <span class="selected-folder" id="selectedFolder" aria-live="polite">No folder selected</span>
   <button class="btn" id="refreshPage" title="Reload the current document">Refresh Page</button>
   <button class="btn" id="refreshFolder" title="Rescan documents in the open folder">Refresh Folder</button>
   <button class="btn" id="saveAs" disabled>Save As</button>
@@ -25,6 +24,7 @@
  </div>
  <nav class="workspace-nav" aria-label="Workspace navigation"><a href="/create.html" data-page="create">Create</a><a href="/edit.html" data-page="edit" aria-current="page">Edit</a></nav>
 </header>
+<div class="folder-bar" id="folderBar"><span class="folder-bar-label">Selected folder</span><strong id="selectedFolder" aria-live="polite">No folder selected</strong></div>
 <div id="searchDropdown" class="search-dropdown hidden" role="region" aria-label="Document search results"></div>
 <input id="fileInput" type="file" accept=".md,.markdown,.txt" hidden>
 <input id="folderInput" type="file" webkitdirectory multiple hidden>
