@@ -449,7 +449,7 @@ function renderFolderNavigation(){
 async function loadCurrentDirectory(){
  const current=directoryStack[directoryStack.length-1];if(!current)return;
  activeDirectoryHandle=current.handle;setSelectedFolder(directoryStack.map(x=>x.name).join(' / '));
- docs=await walkDirectory(activeDirectoryHandle);sortDocs();activeFile=null;activeHandle=null;lastText='';
+ docs=await walkDirectory(activeDirectoryHandle);renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
  drawList();$('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the current folder to display it.</div></div>';
  $('search').disabled=true;$('searchButton').disabled=true;$('searchClear').disabled=true;$('count').textContent=docs.length+'';
  const notes=[];if(directoryScanTruncated)notes.push('Scan limit reached · showing up to 100 files in this folder');if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
