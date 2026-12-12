@@ -23,7 +23,8 @@
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   for(const node of nodes){
    if(isExcluded(node))continue;
-   node.nodeValue=translateText(node.nodeValue,map);
+   const translated=translateText(node.nodeValue,map);
+   if(translated!==node.nodeValue)node.nodeValue=translated;
   }
   if(root.nodeType===1){
    const elements=[root,...root.querySelectorAll('*')];
@@ -48,9 +49,12 @@
   const observer=new MutationObserver(records=>{
    for(const record of records){
     if(record.type==='characterData'){
-     if(!isExcluded(record.target))record.target.nodeValue=translateText(record.target.nodeValue,map);
+     if(!isExcluded(record.target)){
+      const translated=translateText(record.target.nodeValue,map);
+      if(translated!==record.target.nodeValue)record.target.nodeValue=translated;
+     }
     }else for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE){
-     if(node.nodeType===Node.TEXT_NODE){if(!isExcluded(node))node.nodeValue=translateText(node.nodeValue,map);}
+     if(node.nodeType===Node.TEXT_NODE){if(!isExcluded(node)){const translated=translateText(node.nodeValue,map);if(translated!==node.nodeValue)node.nodeValue=translated;}}
      else apply(node,map);
     }
    }
