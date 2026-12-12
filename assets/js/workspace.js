@@ -189,6 +189,7 @@ function renderMarkdown(src){
  return html;
 }
 function fileLabel(f){return f.webkitRelativePath||f.name;}
+function entryHandle(entry){return entry?.handle||window.fileHandles?.get(entry)||null;}
 function savedLocation(){return activeFile?(activeFile.webkitRelativePath||activeFile.name):'';}
 function renderDocumentView(text){
  const location=savedLocation(),ko=document.documentElement.lang==='ko';
@@ -205,12 +206,16 @@ function wireLocationActions(){
 }
 function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
 function loadFiles(fileList,{topLevelOnly=false}={}){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)&&(!topLevelOnly||!f.webkitRelativePath||!f.webkitRelativePath.includes('/'))).slice(0,500);window.fileHandles=new WeakMap();sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found directly inside the selected folder.</div>'}$('count').textContent=docs.length+'';}
-function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],window.fileHandles?.get(docs[i])||null));}
+function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],entryHandle(docs[i])));}
 let activeHandle=null,editState=null;
 async function readHandle(handle){return await (await handle.getFile()).text();}
 async function showDoc(file,handle=null){
  closeSearchDropdown();
- handle=handle||window.fileHandles?.get(file)||null;
+ handle=handle||entryHandle(file);
+ if(handle&&!file?.text){
+  try{const fresh=await handle.getFile();const relativePath=file.webkitRelativePath||file.name;if(relativePath)Object.defineProperty(fresh,'webkitRelativePath',{value:relativePath,configurable:true});const index=docs.indexOf(file);if(index>=0)docs[index]=fresh;window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);file=fresh;}
+  catch(err){$('status').textContent='Could not access '+fileLabel(file)+' · '+err.name;return;}
+ }
  activeFile=file;activeHandle=handle;drawList();
  let read,readWarning='';
  try{read=handle?await readHandle(handle):await file.text();}
@@ -418,12 +423,10 @@ async function walkDirectory(root){
    // Deliberately scan only files directly inside the selected folder.
    // Subfolders are not traversed to prevent unbounded directory walks.
    if(handle.kind!=='file'||!(/\.(md|markdown|txt)$/i.test(name)))continue;
-   try{
-    const file=await handle.getFile();
-    Object.defineProperty(file,'webkitRelativePath',{value:name,configurable:true});
-    found.push({file,handle});
-    if(found.length>=maxMarkdownFiles){directoryScanTruncated=true;break;}
-   }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:name,error:err});}
+   // Keep only lightweight metadata and the FileSystemFileHandle.
+   // Read the actual file only after the user selects it.
+   found.push({name,handle,kind:'file',webkitRelativePath:name});
+   if(found.length>=maxMarkdownFiles){directoryScanTruncated=true;break;}
   }
  }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:'Selected folder',error:err});}
  return found;
@@ -444,7 +447,7 @@ $('openFolder').onclick=async()=>{
    activeDirectoryHandle=dir;directoryReadIssues=[];
    $('status').textContent='Scanning folder · Please wait';
    const items=await walkDirectory(dir);
-   docs=items.map(x=>x.file);window.fileHandles=new WeakMap(items.map(x=>[x.file,x.handle]));
+   docs=items;window.fileHandles=new WeakMap();
    sortDocs();activeFile=null;activeHandle=null;lastText='';drawList();
    $('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the list to display it.</div></div>';
    $('search').disabled=true;$('searchButton').disabled=true;$('searchClear').disabled=true;
