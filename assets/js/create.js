@@ -1,0 +1,244 @@
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function inline(s){
+  // Protect inline code from later emphasis/link transformations.
+  const tokens=[];
+  const hold=value=>{const key='\u0000INLINE_TOKEN_'+tokens.length+'\u0000';tokens.push(value);return key;};
+  // Preserve only explicit HTML line-break tags; escape all other raw HTML.
+  const brTokens=[];
+  s=s.replace(/<br\s*\/?\s*>/gi,()=>{const key='\u0000BR_TOKEN_'+brTokens.length+'\u0000';brTokens.push('<br>');return key;});
+  let out=esc(s);
+  out=out.replace(/\u0000BR_TOKEN_(\d+)\u0000/g,(m,n)=>brTokens[Number(n)]);
+  out=out.replace(/\x60([^\x60]+)\x60/g,(m,c)=>hold('<code>'+esc(c)+'</code>'));
+  out=out.replace(/!\[([^\]]*)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<img alt="'+esc(a)+'" src="'+esc(u)+'" title="'+esc(t||'')+'">'));
+  out=out.replace(/\[([^\]]+)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<a href="'+esc(u)+'" title="'+esc(t||'')+'" target="_blank" rel="noopener">'+esc(a)+'</a>'));
+  out=out.replace(/\*\*(.+?)\*\*|__(.+?)__/g,'<strong>$1$2</strong>');
+  out=out.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g,'<em>$1</em>');
+  // Underscore emphasis is restricted to delimiter boundaries, not identifier underscores.
+  out=out.replace(/(?<![\p{L}\p{N}])_([^_]+)_(?![\p{L}\p{N}])/gu,'<em>$1</em>');
+  out=out.replace(/~~(.+?)~~/g,'<del>$1</del>');
+  out=out.replace(/\u0000INLINE_TOKEN_(\d+)\u0000/g,(m,n)=>tokens[Number(n)]);
+  return out;
+}
+function fixedTableInfo(line){
+ const re=/-{3,}/g, ranges=[];let m;
+ while((m=re.exec(line))!==null) ranges.push([m.index,m.index+m[0].length]);
+ if(ranges.length<2)return null;
+ // 열 구분선 사이에 최소 두 칸의 공백이 있어야 고정폭 표로 판단한다.
+ for(let n=1;n<ranges.length;n++) if(ranges[n][0]-ranges[n-1][1]<1)return null;
+ return ranges;
+}
+function fixedCells(line,ranges){
+ return ranges.map(([start,end],idx)=>line.slice(start,idx===ranges.length-1?undefined:end).trim());
+}
+function simpleTableStart(lines,start){
+ // Pandoc simple-table 형태: 상단 경계선, 한 줄 이상의 헤더,
+ // 여러 열 구분선이 있는 헤더 하단 경계선 순서로 구성된다.
+ if(start>=lines.length || !/^\s*-{5,}\s*$/.test(lines[start]))return null;
+ const limit=Math.min(lines.length-1,start+4);
+ for(let n=start+1;n<=limit;n++){
+  const ranges=fixedTableInfo(lines[n]);
+  if(ranges && lines[n].trim().split(/\s+/).length>=2)return {separatorIndex:n,ranges};
+  if(/^\s*-{5,}\s*$/.test(lines[n]))break;
+ }
+ return null;
+}
+function mergeTableLine(target,cells){
+ cells.forEach((value,index)=>{
+  if(value)target[index]=(target[index]+' '+value).trim();
+ });
+}
+function isGridColumnSeparator(line,columnCount){
+ const ranges=fixedTableInfo(line);
+ if(!ranges || ranges.length!==columnCount)return false;
+ return fixedCells(line,ranges).every(cell=>/^-+$/.test(cell));
+}
+function parseColumnWidths(line,ranges){
+ const values=fixedCells(line,ranges);
+ if(values.length!==ranges.length)return null;
+ const parsed=values.map(value=>{
+  const v=value.trim().toLowerCase();
+  if(v==='auto')return null;
+  if(/^\d+(?:\.\d+)?$/.test(v))return v+'px';
+  if(/^\d+(?:\.\d+)?(?:px|%|rem)$/.test(v))return v;
+  return undefined;
+ });
+ return parsed.every(v=>v!==undefined)?parsed:null;
+}
+function buildTableHtml(headers,rows,widths=null){
+ const colgroup=widths?'<colgroup>'+widths.map(w=>'<col'+(w?` style="width:${w};min-width:${w}"`:'')+'>').join('')+'</colgroup>':'';
+ const head='<thead><tr>'+headers.map(x=>'<th>'+inline(x)+'</th>').join('')+'</tr></thead>';
+ const body='<tbody>'+rows.map(r=>'<tr>'+headers.map((_,j)=>'<td>'+inline(r[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ return '<div class="md-table-wrap"><table'+(widths?' class="md-table-sized"':'')+'>'+colgroup+head+body+'</table></div>';
+}
+function renderSimpleTable(lines,start,separatorIndex,ranges){
+ const headers=Array(ranges.length).fill('');
+ for(let n=start+1;n<separatorIndex;n++)mergeTableLine(headers,fixedCells(lines[n],ranges));
+ let rows=[],i=separatorIndex+1,widths=null;
+ if(i<lines.length){
+  const candidate=parseColumnWidths(lines[i],ranges);
+  if(candidate){widths=candidate;i++;if(i<lines.length&&( /^\s*-{5,}\s*$/.test(lines[i]) || isGridColumnSeparator(lines[i],ranges.length)))i++;}
+ }
+ while(i<lines.length){
+  const line=lines[i];
+  if(/^\s*-{5,}\s*$/.test(line))break;
+  if(isGridColumnSeparator(line,ranges.length)){i++;continue}
+  if(!line.trim()){i++;continue}
+  if(!/^\s{2,}/.test(line) || /^(#{1,6})\s|^```|^~~~|^\s*>/.test(line))break;
+  const cells=fixedCells(line,ranges);
+  if(cells.some(Boolean)){
+   if(rows.length && !cells[0])mergeTableLine(rows[rows.length-1],cells);
+   else rows.push(cells);
+  }
+  i++;
+ }
+ return {html:buildTableHtml(headers,rows,widths),next:i};
+}
+function renderFixedTable(lines,start,headerIndex,separatorIndex,ranges){
+ const headers=fixedCells(lines[headerIndex],ranges);
+ let rows=[],i=separatorIndex+1,widths=null;
+ if(i<lines.length){
+  const candidate=parseColumnWidths(lines[i],ranges);
+  if(candidate){widths=candidate;i++;if(i<lines.length&&( /^\s*-{5,}\s*$/.test(lines[i]) || isGridColumnSeparator(lines[i],ranges.length)))i++;}
+ }
+ while(i<lines.length){
+  const line=lines[i];
+  if(/^\s*-{5,}\s*$/.test(line))break;
+  if(isGridColumnSeparator(line,ranges.length)){i++;continue}
+  if(!line.trim()){i++;continue}
+  if(!/^\s{2,}/.test(line) || /^(#{1,6})\s|^```|^~~~|^\s*>/.test(line))break;
+  const cells=fixedCells(line,ranges);
+  if(cells.some(Boolean)){
+   const previous=rows[rows.length-1];
+   if(previous && cells.filter(Boolean).length===1){
+    const col=cells.findIndex(Boolean);
+    if(col>=0)previous[col]=(previous[col]+' '+cells[col]).trim();
+   }else rows.push(cells);
+  }
+  i++;
+ }
+ return {html:buildTableHtml(headers,rows,widths),next:i};
+}
+
+function renderMermaid(root){
+ const nodes=[...root.querySelectorAll('.mermaid')].filter(node=>!node.dataset.rendered);
+ if(!nodes.length||!window.mermaid)return;
+ nodes.forEach(node=>node.dataset.rendered='pending');
+ window.mermaid.run({nodes}).then(()=>nodes.forEach(node=>node.dataset.rendered='true')).catch(error=>{
+  nodes.forEach(node=>{node.dataset.rendered='error';node.classList.add('mermaid-error');});
+  console.error('Mermaid rendering failed:',error);
+ });
+}
+function renderMarkdown(src){
+ const lines=src.split(/\r\n|\n|\r/);let html='',i=0,slugCounts={};
+ const lineOffsets=[];let offset=0;
+ for(let n=0;n<lines.length;n++){lineOffsets.push(offset);offset+=lines[n].length+(n<lines.length-1?(src.slice(offset+lines[n].length,offset+lines[n].length+2)==='\r\n'?2:1):0);}
+ const sourceEnd=(line)=>lineOffsets[line]+(lines[line]||'').length;
+ const add=(content,first,last)=>{const a=lineOffsets[first]??0,b=sourceEnd(last);html+=`<div class="md-block" data-start="${a}" data-end="${b}" data-first="${first+1}" data-last="${last+1}">${content}<button class="md-edit-trigger" type="button" title="이 영역의 Markdown 소스 편집">Edit</button></div>`;};
+ const slug=s=>{let base=s.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu,'').replace(/\s+/g,'-')||'section';slugCounts[base]=(slugCounts[base]||0)+1;return slugCounts[base]>1?base+'-'+slugCounts[base]:base};
+ const isTable=(n)=>n+1<lines.length&&/^\s*\|?[\s:-]+(?:\|[\s:-]+)+\|?\s*$/.test(lines[n+1]);
+ while(i<lines.length){
+  let l=lines[i],first=i;
+  if(!l.trim()){i++;continue}
+  if(/^```|^~~~/.test(l)){let fence=l.slice(0,3),lang=l.slice(3).trim().toLowerCase();i++;let code=[];while(i<lines.length&&!lines[i].startsWith(fence)){code.push(lines[i++])}if(i<lines.length)i++;const source=code.join('\n');const block=lang==='mermaid'?`<div class="mermaid">${esc(source)}</div>`:`<pre><code class="language-${esc(lang)}">${esc(source)}</code></pre>`;add(block,first,Math.max(first,i-1));continue}
+  const admonition=l.match(/^!!!\s+([\w-]+)(?:\s+"([^"]*)")?\s*$/);
+  if(admonition){
+   const type=admonition[1].toLowerCase(),title=admonition[2]||type.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+   i++;let body=[];
+   while(i<lines.length){
+    if(!lines[i].trim()){body.push('');i++;continue}
+    if(/^\s{4,}|^\t/.test(lines[i])){body.push(lines[i].replace(/^(?: {4}|\t)/,''));i++;continue}
+    break;
+   }
+   while(body.length&&!body[body.length-1].trim())body.pop();
+   const content=body.length?renderMarkdown(body.join('\n')):'';
+   add(`<section class="admonition ${esc(type)}"><div class="admonition-title">${inline(title)}</div>${content}</section>`,first,Math.max(first,i-1));continue;
+  }
+  let hm=l.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+  if(hm){let level=hm[1].length,txt=hm[2];add(`<h${level} id="${slug(txt)}">${inline(txt)}</h${level}>`,first,first);i++;continue}
+  if(isTable(i)){
+   const cells=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim());
+   let heads=cells(l);i+=2;let rows=[];while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){rows.push(cells(lines[i++]));}
+   add('<table><thead><tr>'+heads.map(x=>'<th>'+inline(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+heads.map((_,j)=>'<td>'+inline(r[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>',first,Math.max(first,i-1));continue
+  }
+  const simpleStart=simpleTableStart(lines,i);
+  if(simpleStart){
+   const info=renderSimpleTable(lines,i,simpleStart.separatorIndex,simpleStart.ranges);
+   const hasBottomBorder=info.next<lines.length && /^\s*-{5,}\s*$/.test(lines[info.next]);
+   const lastLine=hasBottomBorder?info.next:info.next-1;
+   html+=`<div class="md-block" data-start="${lineOffsets[first]}" data-end="${sourceEnd(lastLine)}" data-first="${first+1}" data-last="${lastLine+1}">${info.html}<button class="md-edit-trigger" type="button">Edit</button></div>`;
+   i=hasBottomBorder?info.next+1:info.next;continue;
+  }
+  if(/^\s*-{5,}\s*$/.test(l) && i+2<lines.length && fixedTableInfo(lines[i+2])){
+   const info=renderFixedTable(lines,i,i+1,i+2,fixedTableInfo(lines[i+2]));
+   html+=`<div class="md-block" data-start="${lineOffsets[first]}" data-end="${sourceEnd(info.next-1)}" data-first="${first+1}" data-last="${info.next}">${info.html}<button class="md-edit-trigger" type="button">Edit</button></div>`;
+   i=info.next;while(i<lines.length&&/^\s*-{5,}\s*$/.test(lines[i]))i++;continue
+  }
+  if(i+1<lines.length && fixedTableInfo(lines[i+1])){
+   const info=renderFixedTable(lines,i,i,i+1,fixedTableInfo(lines[i+1]));
+   html+=`<div class="md-block" data-start="${lineOffsets[first]}" data-end="${sourceEnd(info.next-1)}" data-first="${first+1}" data-last="${info.next}">${info.html}<button class="md-edit-trigger" type="button">Edit</button></div>`;
+   i=info.next;while(i<lines.length&&/^\s*-{5,}\s*$/.test(lines[i]))i++;continue
+  }
+  if(/^(\*\s?){3,}$|^(-\s?){3,}$|^(_\s?){3,}$/.test(l.trim())){add('<hr>',first,first);i++;continue}
+  if(/^\s*>/.test(l)){let q=[];while(i<lines.length&&/^\s*>/.test(lines[i]))q.push(lines[i++].replace(/^\s*>\s?/,''));add('<blockquote>'+renderMarkdown(q.join('\n'))+'</blockquote>',first,i-1);continue}
+  if(/^\s*([-*+]|\d+\.)\s+/.test(l)){
+   let ordered=/^\s*\d+\./.test(l),tag=ordered?'ol':'ul',items=[];
+   while(i<lines.length&&/^\s*([-*+]|\d+\.)\s+/.test(lines[i])){let item=lines[i++].replace(/^\s*([-*+]|\d+\.)\s+/,'');items.push('<li>'+inline(item)+'</li>')}
+   add(`<${tag}>${items.join('')}</${tag}>`,first,i-1);continue
+  }
+  if(/^    /.test(l)){let code=[];while(i<lines.length&&(/^    /.test(lines[i])||!lines[i].trim()))code.push(lines[i++].replace(/^    /,''));add('<pre><code>'+esc(code.join('\n'))+'</code></pre>',first,i-1);continue}
+  let para=[l];i++;while(i<lines.length&&lines[i].trim()&&!/^(#{1,6})\s|^```|^~~~|^\s*>|^\s*([-*+]|\d+\.)\s+/.test(lines[i])&&!isTable(i)&&!fixedTableInfo(lines[i])){para.push(lines[i++])}
+  add('<p>'+inline(para.join('\n').replace(/\n/g,'<br>'))+'</p>',first,i-1);
+ }
+ return html;
+}
+
+if(window.mermaid){mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'default'});}
+const $=id=>document.getElementById(id);let dirty=false;
+const draftStorageKey='markdownWorkspace.createDraft.v1';
+function persistDraft(){
+ try{
+  const draft={filename:$('filename').value,source:$('source').value,updatedAt:new Date().toISOString()};
+  localStorage.setItem(draftStorageKey,JSON.stringify(draft));
+ }catch(error){
+  try{sessionStorage.setItem(draftStorageKey,JSON.stringify({filename:$('filename').value,source:$('source').value,updatedAt:new Date().toISOString()}));}catch(ignore){}
+ }
+}
+function restoreDraft(){
+ let raw=null;
+ try{raw=localStorage.getItem(draftStorageKey);}catch(error){}
+ if(!raw){try{raw=sessionStorage.getItem(draftStorageKey);}catch(error){}}
+ if(!raw)return;
+ try{
+  const draft=JSON.parse(raw);
+  if(typeof draft.source!=='string')return;
+  $('filename').value=draft.filename||makeUntitledFilename();
+  $('source').value=draft.source;
+  if(draft.source){
+   $('preview').innerHTML=renderMarkdown(draft.source);
+   renderMermaid($('preview'));
+   dirty=true;
+   $('status').textContent='Your previous draft has been restored. It has not been saved yet.';
+  }
+ }catch(error){console.warn('Create 중인 문서를 복원하지 못했습니다.',error);}
+}
+function clearDraft(){
+ try{localStorage.removeItem(draftStorageKey);}catch(error){}
+ try{sessionStorage.removeItem(draftStorageKey);}catch(error){}
+}
+function update(){const value=$('source').value;$('preview').innerHTML=value.trim()?renderMarkdown(value):'<div class="empty">Create한 문서의 미리보기가 여기에 표시됩니다.</div>';renderMermaid($('preview'));dirty=true;persistDraft();$('status').textContent='You have unsaved changes.';}
+$('source').addEventListener('input',update);
+document.querySelectorAll('.markdown-toolbar button').forEach(button=>button.addEventListener('click',()=>{const e=$('source');let before=button.dataset.before||'',after=button.dataset.after||'';if(before==='\u007f'){before='~~~\n';after='\n~~~';}const start=e.selectionStart,end=e.selectionEnd,selected=e.value.slice(start,end)||'text';e.setRangeText(before+selected+after,start,end,'select');e.focus();e.setSelectionRange(start+before.length,start+before.length+selected.length);update();}));
+function makeUntitledFilename(date=new Date()){
+ const pad=value=>String(value).padStart(2,'0');
+ const stamp=date.getFullYear()+pad(date.getMonth()+1)+pad(date.getDate())+'_'+pad(date.getHours())+pad(date.getMinutes());
+ return 'Untitled_'+stamp+'.md';
+}
+function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
+async function save(){const name=filename(),content=$('source').value;$('filename').value=name;try{if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});const w=await handle.createWritable();await w.write(content);await w.close();}else{const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}dirty=false;clearDraft();$('status').textContent='Saved successfully.';}catch(err){if(err.name!=='AbortError')$('status').textContent='Could not save: '+err.message;}}
+$('filename').value=makeUntitledFilename();
+restoreDraft();
+$('filename').addEventListener('input',persistDraft);
+document.querySelectorAll('.workspace-nav a').forEach(link=>link.addEventListener('click',persistDraft));
+window.addEventListener('beforeunload',()=>{if(dirty)persistDraft();});
+$('save').onclick=save;$('clear').onclick=()=>{if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';update();$('status').textContent='Start writing a new document.';};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}});
