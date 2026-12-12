@@ -1,6 +1,8 @@
 
 const $=id=>document.getElementById(id);
 let docs=[],activeFile=null,lastText="",sortMode='name',activeDirectoryHandle=null;
+let selectedFolderName='';
+function setSelectedFolder(name){selectedFolderName=name||'';const el=$('selectedFolder');if(el){el.textContent=selectedFolderName?((document.documentElement.lang==='ko'?'선택 폴더: ':'Selected folder: ')+selectedFolderName):(document.documentElement.lang==='ko'?'선택된 폴더 없음':'No folder selected');el.title=selectedFolderName;el.classList.toggle('has-folder',!!selectedFolderName);}}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function inline(s){
   // Protect inline code from later emphasis/link transformations.
@@ -463,6 +465,7 @@ async function walkDirectory(root){
 }
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
+ activeDirectoryHandle=null;setSelectedFolder('');
  if(window.showOpenFilePicker){
   try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
    docs=[];const pairs=[];for(const h of handles){const f=await h.getFile();docs.push(f);pairs.push([f,h]);}window.fileHandles=new WeakMap(pairs);sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'';
@@ -475,6 +478,7 @@ $('openFolder').onclick=async()=>{
   try{
    const dir=await window.showDirectoryPicker({mode:'readwrite'});
    activeDirectoryHandle=dir;
+   setSelectedFolder(dir.name);
    docs=[];activeFile=null;activeHandle=null;lastText='';
    window.fileHandles=new WeakMap();
    $('status').textContent='Scanning selected folder · Please wait';
@@ -493,7 +497,7 @@ $('openFolder').onclick=async()=>{
   finally{button.disabled=false;}
  }else $('folderInput').click();
 };
-$('fileInput').onchange=e=>loadFiles(e.target.files);$('folderInput').onchange=e=>{activeDirectoryHandle=null;loadFiles(e.target.files,{topLevelOnly:true});};
+$('fileInput').onchange=e=>{activeDirectoryHandle=null;setSelectedFolder('');loadFiles(e.target.files);};$('folderInput').onchange=e=>{activeDirectoryHandle=null;const first=e.target.files?.[0];setSelectedFolder(first?.webkitRelativePath?.split('/')[0]||'');loadFiles(e.target.files,{topLevelOnly:true});};
 $('refreshPage').onclick=async()=>{
  if(!activeFile){$('status').textContent='There is no document to refresh.';return;}
  const handle=activeHandle||window.fileHandles?.get(activeFile)||null;
