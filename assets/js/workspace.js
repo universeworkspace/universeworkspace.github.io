@@ -133,7 +133,23 @@ function renderMarkdown(src){
  while(i<lines.length){
   let l=lines[i],first=i;
   if(!l.trim()){i++;continue}
-  if(/^```|^~~~/.test(l)){let fence=l.slice(0,3),lang=l.slice(3).trim();i++;let code=[];while(i<lines.length&&!lines[i].startsWith(fence)){code.push(lines[i++])}if(i<lines.length)i++;add(`<pre><code class="language-${esc(lang)}">${esc(code.join('\n'))}</code></pre>`,first,Math.max(first,i-1));continue}
+  const admonitionMatch=l.match(/^(\s*)!!!\s+([\w-]+)(?:\s+"([^"]+)")?\s*$/);
+  if(admonitionMatch){
+   const indent=admonitionMatch[1].length,type=admonitionMatch[2].toLowerCase(),title=admonitionMatch[3]||admonitionMatch[2];
+   i++;const body=[];
+   while(i<lines.length){
+    const current=lines[i],leading=(current.match(/^\s*/)||[''])[0].replace(/\t/g,'    ').length;
+    if(!current.trim()){body.push('');i++;continue}
+    if(leading<=indent)break;
+    body.push(current.replace(/^\s{1,4}/,'').replace(/^\t/,''));
+    i++;
+   }
+   const styles={tip:['🔥','teal'],note:['🧭','blue'],info:['ℹ','blue'],warning:['⚠','amber'],danger:['!','red'],success:['✓','green'],example:['◇','blue'],abstract:['▤','blue']};
+   const [symbol,tone]=styles[type]||['ℹ','blue'];
+   const bodyHtml=renderMarkdown(body.join('\n').replace(/\n+$/,''));
+   add('<section class="md-admonition admonition-'+esc(type)+' admonition-'+tone+'"><div class="md-admonition-title"><span class="md-admonition-icon" aria-hidden="true">'+symbol+'</span><strong>'+inline(title)+'</strong></div><div class="md-admonition-body">'+bodyHtml+'</div></section>',first,Math.max(first,i-1));continue;
+  }
+  if(/^```|^~~~/.test(l)){let fence=l.slice(0,3),lang=l.slice(3).trim().toLowerCase();i++;let code=[];while(i<lines.length&&!lines[i].startsWith(fence)){code.push(lines[i++])}if(i<lines.length)i++;if(lang==='mermaid'){add('<pre class="mermaid">'+esc(code.join('\n'))+'</pre>',first,Math.max(first,i-1));}else{add(`<pre><code class="language-${esc(lang)}">${esc(code.join('\n'))}</code></pre>`,first,Math.max(first,i-1));}continue}
   let hm=l.match(/^(#{1,6})\s+(.+?)\s*#*$/);
   if(hm){let level=hm[1].length,txt=hm[2];add(`<h${level} id="${slug(txt)}">${inline(txt)}</h${level}>`,first,first);i++;continue}
   if(isTable(i)){
@@ -227,7 +243,20 @@ async function saveDocumentAs(){
   }
  }catch(err){if(err.name!=='AbortError')$('status').textContent='Save As failed: '+err.message;}
 }
+function renderMermaid(){
+ const nodes=[...document.querySelectorAll('.doc pre.mermaid:not([data-processed])')];
+ if(!nodes.length)return;
+ if(!window.mermaid){nodes.forEach(node=>{node.classList.add('mermaid-unavailable');node.title='Diagram renderer could not be loaded; source remains visible.';});return;}
+ try{
+  if(!window.__workspaceMermaidReady){
+   window.mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:'Segoe UI, Arial, sans-serif',themeVariables:{primaryColor:'#e5f7f8',primaryTextColor:'#344054',primaryBorderColor:'#62aaa8',lineColor:'#475467',secondaryColor:'#f2f7fb',tertiaryColor:'#f8fafc',background:'#ffffff',mainBkg:'#e5f7f8',nodeBorder:'#62aaa8',clusterBkg:'#f8fafc',clusterBorder:'#d0d5dd',edgeLabelBackground:'#ffffff',fontSize:'16px'}});
+   window.__workspaceMermaidReady=true;
+  }
+  window.mermaid.run({nodes}).catch(error=>nodes.forEach(node=>{node.classList.add('mermaid-error');node.title='Mermaid diagram could not be rendered: '+(error?.message||'Invalid syntax');}));
+ }catch(error){nodes.forEach(node=>node.classList.add('mermaid-error'));}
+}
 function wireEditButtons(){
+ renderMermaid();
  $('viewer').querySelectorAll('.md-edit-trigger').forEach(btn=>btn.addEventListener('click',e=>{
   e.stopPropagation();const block=btn.closest('.md-block');if(block)openBlockEditor(block);
  }));
