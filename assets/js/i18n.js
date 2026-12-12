@@ -9,11 +9,11 @@
   if(Object.prototype.hasOwnProperty.call(map,trimmed))return value.replace(trimmed,map[trimmed]);
   const prefixes=Object.keys(map).filter(k=>k.endsWith(' · ')||k.endsWith(': ')).sort((a,b)=>b.length-a.length);
   for(const prefix of prefixes)if(trimmed.startsWith(prefix))return value.replace(trimmed,map[prefix]+trimmed.slice(prefix.length));
-  if(/^\\d+ matching documents?$/.test(trimmed))return trimmed.replace(/^(\\d+) matching documents?$/,(_,n)=>n+'개 문서 일치');
-  if(/^\\d+ document\\(s\\) matched your search\\.$/.test(trimmed))return trimmed.replace(/^(\\d+) document\\(s\\) matched your search\\.$/,(_,n)=>n+'개 문서에서 검색어가 발견되었습니다.');
+  if(/^\d+ matching documents?$/.test(trimmed))return trimmed.replace(/^(\d+) matching documents?$/,(_,n)=>n+'개 문서 일치');
+  if(/^\d+ document\(s\) matched your search\\.$/.test(trimmed))return trimmed.replace(/^(\d+) document\(s\) matched your search\\.$/,(_,n)=>n+'개 문서에서 검색어가 발견되었습니다.');
   const suffixes=[[' · Editable',' · 편집 가능'],[' · Read-only (Save downloads a copy)',' · 읽기 전용 (저장하면 사본 다운로드)'],[' · Refresh complete',' · 새로 고침 완료']];
   for(const [from,to] of suffixes)if(trimmed.endsWith(from))return value.replace(trimmed,trimmed.slice(0,-from.length)+to);
-  const folder=trimmed.match(/^Folder list refreshed · (\\d+)$/);
+  const folder=trimmed.match(/^Folder list refreshed · (\d+)$/);
   if(folder)return '폴더 목록 새로 고침 완료 · '+folder[1];
   return value;
  }
