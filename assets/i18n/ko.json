@@ -25,7 +25,7 @@
     "Edit selected section": "선택 영역 편집",
     "Only the selected Markdown source will be edited.": "선택된 원본 Markdown만 수정합니다.",
     "Cancel": "취소",
-    "Edit": "편집",
+    "Edit": "문서 수정",
     "Save": "저장",
     "Copy location": "위치 복사",
     "Saved to the selected local folder": "선택한 로컬 폴더에 저장됨",
@@ -81,6 +81,16 @@
     "Folder opened.": "폴더를 열었습니다.",
     "Select a Markdown file from the list to display it.": "목록에서 Markdown 파일을 선택하면 내용을 표시합니다.",
     "Folder scan limit reached · showing up to 100 files from the selected folder only": "폴더 검색 한도 도달 · 선택한 폴더 바로 아래의 파일 최대 100개만 표시합니다",
-    "Introduction": "사용 안내"
+    "Introduction": "사용 안내",
+    "Home": "홈",
+    "Create": "새 문서 작성",
+    "Choose how you want to work with Markdown.": "Markdown 작업 목적에 맞는 작업 환경을 선택하세요.",
+    "Create a new document": "새 문서 작성",
+    "Write and refine a Markdown document from the beginning.": "새 Markdown 문서를 처음부터 작성하고 다듬습니다.",
+    "Start creating": "작성 시작",
+    "Edit an existing document": "기존 문서 수정",
+    "Open your Markdown files, read them, and edit selected sections.": "기존 Markdown 파일을 열어 읽고 필요한 부분을 선택해 수정합니다.",
+    "Open the editor": "편집기 열기",
+    "A focused workspace for writing and working with Markdown documents.": "Markdown 문서 작성과 편집을 위한 작업 공간입니다."
   }
 }
