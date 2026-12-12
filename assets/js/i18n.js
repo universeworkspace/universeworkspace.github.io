@@ -42,9 +42,23 @@
   document.title=locale==='ko'?'Markdown Workspace v1.10':'Markdown Workspace v1.10';
   apply(document.body,map);
   const languageLink=document.querySelector('.language-link');
-  if(languageLink){languageLink.href=locale==='ko'?'/':'/?lang=ko';languageLink.textContent=locale==='ko'?'English':'Korean';}
+  if(languageLink){
+   const target=new URL(location.href);
+   if(locale==='ko')target.searchParams.delete('lang');else target.searchParams.set('lang','ko');
+   languageLink.href=target.pathname+target.search+target.hash;
+   languageLink.textContent=locale==='ko'?'English':'Korean';
+  }
   const introductionLink=document.querySelector('.introduction-link');
   if(introductionLink)introductionLink.href=locale==='ko'?'/ko/introduction/':'/introduction/';
+  document.querySelectorAll('a[href]').forEach(link=>{
+   if(link.classList.contains('language-link')||link.classList.contains('introduction-link'))return;
+   const href=link.getAttribute('href');
+   if(!href||href.startsWith('#')||/^(?:[a-z]+:|\\/\\/)/i.test(href))return;
+   const target=new URL(href,location.origin);
+   if(target.origin!==location.origin)return;
+   if(locale==='ko')target.searchParams.set('lang','ko');else target.searchParams.delete('lang');
+   link.href=target.pathname+target.search+target.hash;
+  });
   if(locale==='ko'&&location.pathname==='/'&&params.get('lang')==='ko')history.replaceState(null,'','/ko/');
   const observer=new MutationObserver(records=>{
    for(const record of records){
