@@ -30,13 +30,19 @@ function fixedTableInfo(line){
  return ranges;
 }
 function fixedCells(line,ranges){
- // The dashed ranges mark each column's width; split at the gaps between them.
+ // Column positions are measured in display cells because Korean characters occupy two monospace cells.
  const boundaries=[];
  for(let i=1;i<ranges.length;i++)boundaries.push(ranges[i-1][1]);
- const cells=[];let start=0;
- for(const end of boundaries){cells.push(line.slice(start,end).trim());start=end;}
- cells.push(line.slice(start).trim());
- return cells;
+ const cells=Array(ranges.length).fill('');
+ let column=0,cellIndex=0;
+ for(const character of line){
+  while(cellIndex<boundaries.length&&column>=boundaries[cellIndex])cellIndex++;
+  cells[cellIndex]+=character;
+  const code=character.codePointAt(0);
+  const wide=(code>=0x1100&&code<=0x11ff)||(code>=0x2e80&&code<=0xa4cf)||(code>=0xac00&&code<=0xd7a3)||(code>=0xf900&&code<=0xfaff)||(code>=0xfe10&&code<=0xfe6f)||(code>=0xff01&&code<=0xff60)||(code>=0xffe0&&code<=0xffe6);
+  column+=wide?2:1;
+ }
+ return cells.map(value=>value.trim());
 }
 function simpleTableStart(lines,start){
  // Pandoc simple-table 형태: 상단 경계선, 한 줄 이상의 헤더,
