@@ -173,6 +173,17 @@ function renderMarkdown(src){
  return html;
 }
 function fileLabel(f){return f.webkitRelativePath||f.name;}
+function savedLocation(){return activeFile?(activeFile.webkitRelativePath||activeFile.name):'';}
+function renderDocumentView(text){
+ const location=savedLocation();
+ return '<div class="document-location"><div class="document-location-info"><strong>'+esc(activeFile?.name||'Document')+'</strong><span>'+esc(location)+'</span><small>'+(activeHandle?'Saved to the selected local folder':'Original file is read-only; use Save As to create an editable copy')+'</small></div><div class="document-location-actions"><button class="btn" id="copyLocation" type="button">Copy location</button><button class="btn" id="documentSaveAs" type="button">Save As</button></div></div><article class="doc">'+renderMarkdown(text)+'</article>';
+}
+function wireLocationActions(){
+ const copy=$('copyLocation'),save=$('documentSaveAs');
+ if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(savedLocation());$('status').textContent='Location copied · '+savedLocation();}catch(err){$('status').textContent='Could not copy location. Copy the displayed location manually.';}};
+ if(save)save.onclick=saveDocumentAs;
+ $('saveAs').disabled=!activeFile;
+}
 function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
 function loadFiles(fileList){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name));sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected location.</div>'}$('count').textContent=docs.length+'';}
 function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],window.fileHandles?.get(docs[i])||null));}
@@ -189,9 +200,29 @@ async function showDoc(file,handle=null){
    catch(fallbackErr){readWarning='';$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'<br>The file may have been moved or deleted, or access permission may have expired. Please reopen the folder.</div></div>';$('status').textContent='Document read failed · '+err.name;return;}}
   else{$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'</div></div>';$('status').textContent='Document read failed · '+err.name;return;}
  }
- lastText=String(read);$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';
+ lastText=String(read);$('viewer').innerHTML=renderDocumentView(lastText);wireLocationActions();
  $('status').textContent=fileLabel(file)+(activeHandle?' · Editable':' · Read-only (Save downloads a copy)')+readWarning;
  $('search').disabled=false;$('searchButton').disabled=false;$('searchClear').disabled=!$('search').value;buildToc();wireEditButtons();
+}
+
+async function saveDocumentAs(){
+ if(!activeFile)return;
+ try{
+  if(window.showSaveFilePicker){
+   const handle=await window.showSaveFilePicker({suggestedName:activeFile.name||'document.md',types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
+   const writable=await handle.createWritable();await writable.write(lastText);await writable.close();
+   const fresh=await handle.getFile(),old=activeFile,index=docs.indexOf(old);
+   if(index>=0)docs[index]=fresh;
+   window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);
+   activeFile=fresh;activeHandle=handle;sortDocs();drawList();
+   $('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
+   $('status').textContent=fileLabel(fresh)+' · Saved as a new local file';
+  }else{
+   const blob=new Blob([lastText],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=activeFile.name||'document.md';a.click();URL.revokeObjectURL(url);
+   $('status').textContent='Download started · The browser manages the download location';
+  }
+ }catch(err){if(err.name!=='AbortError')$('status').textContent='Save As failed: '+err.message;}
 }
 function wireEditButtons(){
  $('viewer').querySelectorAll('.md-edit-trigger').forEach(btn=>btn.addEventListener('click',e=>{
@@ -236,7 +267,7 @@ async function saveEditor(){
    window.fileHandles.set(fresh,editState.handle);
    activeFile=fresh;activeHandle=editState.handle;
    sortDocs();drawList();
-   lastText=updated;$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';buildToc();wireEditButtons();
+   lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
    $('status').textContent=fileLabel(activeFile)+' · Saved successfully';
   }else{
    const blob=new Blob([updated],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -346,7 +377,7 @@ async function walkDirectory(dir,path=''){
  }}catch(err){directoryReadIssues.push({path:path||'Selected folder',error:err});}
  return found;
 }
-$('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
+$('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  if(window.showOpenFilePicker){
   try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
