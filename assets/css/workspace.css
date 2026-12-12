@@ -46,3 +46,5 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 .md-edit-trigger{position:absolute;right:0;top:-13px;z-index:4;display:none;border:1px solid #cbd5e1;background:#fff;border-radius:5px;padding:3px 8px;color:#245da6;font:12px "Segoe UI",Arial,sans-serif;box-shadow:0 2px 6px rgba(16,24,40,.12);cursor:pointer}
 .md-block:hover>.md-edit-trigger,.md-block:focus-within>.md-edit-trigger{display:block}
 .md-block.md-editing-target{outline:2px solid #6c9bd2;outline-offset:4px;background:#f5f9ff}
+
+.language-link{color:#475467;text-decoration:none;font-size:13px;white-space:nowrap;padding:6px 8px;border:1px solid #d0d5dd;border-radius:5px}.language-link:hover{background:#f8fafc;color:#1d4f91}
