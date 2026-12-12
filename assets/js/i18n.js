@@ -1,6 +1,6 @@
 (function(){
  const params=new URLSearchParams(location.search);
- const locale=(params.get('lang')==='ko'||location.pathname==='/ko/'||location.pathname==='/ko/index.html')?'ko':'en';
+ const locale=(params.get('lang')==='ko'||location.pathname==='/ko'||location.pathname.startsWith('/ko/'))?'ko':'en';
  const dictionaryUrl='/assets/i18n/'+locale+'.json';
  const excluded='.edit-source,.search-result-excerpt';
  function isExcluded(node){const el=node.nodeType===1?node:node.parentElement;if(!el)return false;if(el.closest('.edit-source,.search-result-excerpt'))return true;const doc=el.closest('.doc');return !!doc&&!el.closest('.md-edit-trigger');}
@@ -43,9 +43,9 @@
   apply(document.body,map);
   const languageLink=document.querySelector('.language-link');
   if(languageLink){languageLink.href=locale==='ko'?'/':'/?lang=ko';languageLink.textContent=locale==='ko'?'English':'Korean';}
-  if(locale==='ko'&&location.pathname!=='/ko/'){
-   history.replaceState(null,'','/ko/');
-  }
+  const introductionLink=document.querySelector('.introduction-link');
+  if(introductionLink)introductionLink.href=locale==='ko'?'/ko/introduction/':'/introduction/';
+  if(locale==='ko'&&location.pathname==='/'&&params.get('lang')==='ko')history.replaceState(null,'','/ko/');
   const observer=new MutationObserver(records=>{
    for(const record of records){
     if(record.type==='characterData'){
