@@ -407,11 +407,13 @@ async function walkDirectory(root){
  const stack=[{handle:root,path:'',depth:0}];
  let visited=0;
  directoryScanTruncated=false;
+ const maxVisitedEntries=50000;
+ const recordIssue=issue=>{if(directoryReadIssues.length<100)directoryReadIssues.push(issue);};
  while(stack.length&&found.length<2000){
   const current=stack.pop();
   let iterator;
   try{iterator=current.handle.entries();}
-  catch(err){directoryReadIssues.push({path:current.path,error:err});continue;}
+  catch(err){recordIssue({path:current.path,error:err});continue;}
   try{
    for await(const [name,handle] of iterator){
     visited++;
@@ -426,14 +428,15 @@ async function walkDirectory(root){
       Object.defineProperty(file,'webkitRelativePath',{value:itemPath,configurable:true});
       found.push({file,handle});
       if(found.length>=2000){directoryScanTruncated=true;break;}
-     }catch(err){directoryReadIssues.push({path:itemPath,error:err});}
+     }catch(err){recordIssue({path:itemPath,error:err});}
     }
+    if(visited>=maxVisitedEntries){directoryScanTruncated=true;stack.length=0;break;}
     if(visited%100===0){
      $('status').textContent='Scanning folder · '+found.length+' Markdown files found';
      await new Promise(resolve=>setTimeout(resolve,0));
     }
    }
-  }catch(err){directoryReadIssues.push({path:current.path||'Selected folder',error:err});}
+  }catch(err){recordIssue({path:current.path||'Selected folder',error:err});}
  }
  if(stack.length)directoryScanTruncated=true;
  return found;
