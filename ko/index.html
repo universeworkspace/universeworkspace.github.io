@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Workspace v1.10</title>
+<link rel="stylesheet" href="/assets/css/workspace.css">
+</head>
+<body>
+<header>
+ <div class="brand">Markdown <span>Workspace</span> <small style="font-size:11px;color:#98a2b3;font-weight:500">v1.10</small></div>
+ <div class="toolbar">
+  <button class="btn primary" id="openFiles">파일 열기</button>
+  <button class="btn" id="openFolder">폴더 열기</button>
+  <button class="btn" id="refreshPage" title="현재 문서를 다시 읽습니다">페이지 새로고침</button>
+  <button class="btn" id="refreshFolder" title="열어 둔 폴더의 문서 목록을 다시 검색합니다">폴더 새로고침</button>
+  <span class="status" id="status">읽기 및 부분 편집 · 로컬 처리</span>
+  <div class="search-tools">
+   <input class="search" id="search" placeholder="전체 문서에서 검색..." disabled>
+   <button class="btn primary search-btn" id="searchButton" disabled type="button">검색</button>
+   <button class="btn search-clear" id="searchClear" disabled type="button" title="검색어 지우기" aria-label="검색어 지우기">×</button>
+  </div>
+ </div>
+</header>
+<div id="searchDropdown" class="search-dropdown hidden" role="region" aria-label="문서 검색 결과"></div>
+<input id="fileInput" type="file" accept=".md,.markdown,.txt" hidden>
+<input id="folderInput" type="file" webkitdirectory multiple hidden>
+<main>
+ <aside class="file-panel">
+  <div class="panel-head"><span>문서 목록 <span class="status" id="count">0</span></span><select class="sort-select" id="sortMode" aria-label="문서 정렬"><option value="name">파일명순</option><option value="date">작성일순</option></select></div>
+  <div class="file-list" id="files"><div class="empty">Markdown 파일을 열어주세요.</div></div>
+ </aside>
+ <section class="viewer" id="viewer"><div class="empty"><div><strong>Markdown Workspace</strong>파일 또는 폴더를 열면<br>브라우저처럼 편안하게 읽을 수 있습니다.</div></div></section>
+ <aside class="toc-panel">
+  <div class="panel-head">목차</div><nav class="toc" id="toc"><div class="status">문서를 열면 목차가 표시됩니다.</div></nav>
+ </aside>
+</main>
+<div id="editOverlay" class="edit-overlay hidden" role="dialog" aria-modal="true" aria-label="Markdown 부분 편집"><section class="edit-dialog"><div class="edit-head"><strong id="editTitle">선택 영역 편집</strong><span class="status" id="editRange"></span></div><textarea id="editSource" class="edit-source" spellcheck="false"></textarea><div class="edit-foot"><span class="status" id="editHint">선택된 원본 Markdown만 수정합니다.</span><div class="edit-actions"><button class="btn" id="editCancel">취소</button><button class="btn primary" id="editSave">Save</button></div></div></section></div>
+<script src="/assets/js/workspace.js" defer></script>
+</body></html>
