@@ -84,3 +84,10 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 /* Shared page navigation and language controls */
 .language-link,.introduction-link{color:#475467;text-decoration:none;font-size:13px;white-space:nowrap;padding:6px 8px;border:1px solid #d0d5dd;border-radius:5px}
 .language-link:hover,.introduction-link:hover{background:#f8fafc;color:#1d4f91}
+
+/* Keep the Create page header usable at narrow viewport widths. */
+.brand{text-decoration:none;color:var(--text)}
+@media(max-width:760px){
+ header{height:auto;min-height:58px;flex-wrap:wrap;padding:10px 14px}
+ .workspace-nav{width:100%;margin-left:0;flex-wrap:wrap}
+}
