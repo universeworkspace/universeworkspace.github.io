@@ -376,8 +376,8 @@ $('refreshFolder').onclick=async()=>{
   const freshDocs=items.map(x=>x.file),freshHandles=new WeakMap(items.map(x=>[x.file,x.handle]));
   docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
   activeFile=docs.find(f=>fileLabel(f)===oldLabel)||docs[0]||null;drawList();
-  if(activeFile)await showDoc(activeFile,freshHandles.get(activeFile));else $('viewer').innerHTML='<div class="empty">Selected folder에서 Markdown 파일을 찾지 못했습니다.</div>';
-  $('count').textContent=docs.length+'';$('status').textContent='폴더 목록 Refresh complete · '+docs.length+''+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
+  if(activeFile)await showDoc(activeFile,freshHandles.get(activeFile));else $('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected folder.</div>';
+  $('count').textContent=docs.length+'';$('status').textContent='Folder list refreshed · '+docs.length+''+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
  }catch(err){$('status').textContent='Folder refresh failed: '+err.message;}
 };
 $('sortMode').onchange=e=>{sortMode=e.target.value;sortDocs();drawList();};
