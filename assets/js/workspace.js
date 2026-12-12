@@ -214,8 +214,8 @@ async function saveDocumentAs(){
   if(window.showSaveFilePicker){
    const handle=await window.showSaveFilePicker({suggestedName:activeFile.name||'document.md',types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
    const writable=await handle.createWritable();await writable.write(lastText);await writable.close();
-   const fresh=await handle.getFile(),old=activeFile,index=docs.indexOf(old);
-   if(index>=0)docs[index]=fresh;
+   const fresh=await handle.getFile();
+   docs.push(fresh);
    window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);
    activeFile=fresh;activeHandle=handle;sortDocs();drawList();
    $('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
