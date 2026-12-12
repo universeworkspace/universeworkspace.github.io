@@ -134,7 +134,7 @@ function renderMarkdown(src){
  const lineOffsets=[];let offset=0;
  for(let n=0;n<lines.length;n++){lineOffsets.push(offset);offset+=lines[n].length+(n<lines.length-1?(src.slice(offset+lines[n].length,offset+lines[n].length+2)==='\r\n'?2:1):0);}
  const sourceEnd=(line)=>lineOffsets[line]+(lines[line]||'').length;
- const add=(content,first,last)=>{const a=lineOffsets[first]??0,b=sourceEnd(last);html+=`<div class="md-block" data-start="${a}" data-end="${b}" data-first="${first+1}" data-last="${last+1}">${content}<button class="md-edit-trigger" type="button" title="이 영역의 Markdown 소스 편집">Edit</button></div>`;};
+ const add=(content,first,last)=>{const a=lineOffsets[first]??0,b=sourceEnd(last);html+=`<div class="md-block" data-start="${a}" data-end="${b}" data-first="${first+1}" data-last="${last+1}">${content}<button class="md-edit-trigger" type="button" title="Edit this Markdown section">Edit</button></div>`;};
  const slug=s=>{let base=s.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu,'').replace(/\s+/g,'-')||'section';slugCounts[base]=(slugCounts[base]||0)+1;return slugCounts[base]>1?base+'-'+slugCounts[base]:base};
  const isTable=(n)=>n+1<lines.length&&/^\s*\|?[\s:-]+(?:\|[\s:-]+)+\|?\s*$/.test(lines[n+1]);
  while(i<lines.length){
@@ -220,13 +220,13 @@ function restoreDraft(){
    dirty=true;
    $('status').textContent='Your previous draft has been restored. It has not been saved yet.';
   }
- }catch(error){console.warn('Create 중인 문서를 복원하지 못했습니다.',error);}
+ }catch(error){console.warn('Could not restore the current draft.',error);}
 }
 function clearDraft(){
  try{localStorage.removeItem(draftStorageKey);}catch(error){}
  try{sessionStorage.removeItem(draftStorageKey);}catch(error){}
 }
-function update(){const value=$('source').value;$('preview').innerHTML=value.trim()?renderMarkdown(value):'<div class="empty">Create한 문서의 미리보기가 여기에 표시됩니다.</div>';renderMermaid($('preview'));dirty=true;persistDraft();$('status').textContent='You have unsaved changes.';}
+function update(){const value=$('source').value;$('preview').innerHTML=value.trim()?renderMarkdown(value):'<div class="empty workspace-ui">Your document preview will appear here.</div>';renderMermaid($('preview'));dirty=true;persistDraft();$('status').textContent='You have unsaved changes.';}
 $('source').addEventListener('input',update);
 document.querySelectorAll('.markdown-toolbar button').forEach(button=>button.addEventListener('click',()=>{const e=$('source');let before=button.dataset.before||'',after=button.dataset.after||'';if(before==='\u007f'){before='~~~\n';after='\n~~~';}const start=e.selectionStart,end=e.selectionEnd,selected=e.value.slice(start,end)||'text';e.setRangeText(before+selected+after,start,end,'select');e.focus();e.setSelectionRange(start+before.length,start+before.length+selected.length);update();}));
 function makeUntitledFilename(date=new Date()){
