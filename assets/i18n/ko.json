@@ -70,6 +70,11 @@
     "Markdown files": "Markdown 파일",
     "Markdown document": "Markdown 문서",
     "Selected folder": "선택한 폴더",
-    "Save downloads the edited copy.": "저장하면 편집본을 다운로드합니다."
+    "Save downloads the edited copy.": "저장하면 편집본을 다운로드합니다.",
+    "Scanning folder · Please wait": "폴더 검색 중 · 잠시 기다려 주세요",
+    "Scanning folder · ": "폴더 검색 중 · ",
+    "Scan limit reached · showing first 2,000 Markdown files": "검색 한도 도달 · 처음 2,000개의 Markdown 파일만 표시합니다",
+    "Scan limit reached (2,000 files)": "검색 한도 도달 (2,000개 파일)",
+    "inaccessible item(s) skipped": "개의 접근 불가 항목을 건너뛰었습니다"
   }
 }
