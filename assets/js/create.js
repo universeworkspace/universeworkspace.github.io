@@ -8,7 +8,7 @@ function inline(s){
   const brTokens=[];
   s=s.replace(/<br\s*\/?\s*>/gi,()=>{const key='\u0000BR_TOKEN_'+brTokens.length+'\u0000';brTokens.push('<br>');return key;});
   let out=esc(s);
-  out=out.replace(/\\\\\|/g,'|');
+  out=out.replace(/\\\|/g,'|');
   out=out.replace(/\u0000BR_TOKEN_(\d+)\u0000/g,(m,n)=>brTokens[Number(n)]);
   out=out.replace(/\x60([^\x60]+)\x60/g,(m,c)=>hold('<code>'+esc(c)+'</code>'));
   out=out.replace(/!\[([^\]]*)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<img alt="'+esc(a)+'" src="'+esc(u)+'" title="'+esc(t||'')+'">'));
