@@ -447,11 +447,18 @@ $('openFolder').onclick=async()=>{
    activeDirectoryHandle=dir;
    docs=[];activeFile=null;activeHandle=null;lastText='';
    window.fileHandles=new WeakMap();
+   $('status').textContent='Scanning selected folder · Please wait';
+   const items=await walkDirectory(dir);
+   docs=items;
+   sortDocs();
    drawList();
-   $('viewer').innerHTML='<div class="empty"><div><strong>Folder access granted.</strong><br>Directory scanning is temporarily paused for diagnosis.</div></div>';
+   $('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the list to display it.</div></div>';
    $('search').disabled=true;$('searchButton').disabled=true;$('searchClear').disabled=true;
-   $('count').textContent='0';
-   $('status').textContent='Diagnostic mode · Folder selected; no directory entries were read.';
+   $('count').textContent=docs.length+'';
+   const notes=[];
+   if(directoryScanTruncated)notes.push('Scan limit reached · showing up to 100 files from the selected folder only');
+   if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
+   $('status').textContent='Folder list loaded · '+docs.length+' Markdown files'+(notes.length?' · '+notes.join(' · '):'');
   }catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
   finally{button.disabled=false;}
  }else $('folderInput').click();
