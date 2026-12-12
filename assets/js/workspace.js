@@ -175,8 +175,11 @@ function renderMarkdown(src){
 function fileLabel(f){return f.webkitRelativePath||f.name;}
 function savedLocation(){return activeFile?(activeFile.webkitRelativePath||activeFile.name):'';}
 function renderDocumentView(text){
- const location=savedLocation();
- return '<div class="document-location"><div class="document-location-info"><strong>'+esc(activeFile?.name||'Document')+'</strong><span>'+esc(location)+'</span><small>'+(activeHandle?'Saved to the selected local folder':'Original file is read-only; use Save As to create an editable copy')+'</small></div><div class="document-location-actions"><button class="btn" id="copyLocation" type="button">Copy location</button><button class="btn" id="documentSaveAs" type="button">Save As</button></div></div><article class="doc">'+renderMarkdown(text)+'</article>';
+ const location=savedLocation(),ko=document.documentElement.lang==='ko';
+ const saved=ko?'선택한 로컬 폴더에 저장됨':'Saved to the selected local folder';
+ const readonly=ko?'원본 파일은 읽기 전용입니다. Save As로 편집본을 저장하세요.':'Original file is read-only; use Save As to create an editable copy';
+ const copy=ko?'위치 복사':'Copy location',saveAs=ko?'다른 이름으로 저장':'Save As';
+ return '<div class="document-location"><div class="document-location-info"><strong>'+esc(activeFile?.name||(ko?'문서':'Document'))+'</strong><span>'+esc(location)+'</span><small>'+(activeHandle?saved:readonly)+'</small></div><div class="document-location-actions"><button class="btn" id="copyLocation" type="button">'+copy+'</button><button class="btn" id="documentSaveAs" type="button">'+saveAs+'</button></div></div><article class="doc">'+renderMarkdown(text)+'</article>';
 }
 function wireLocationActions(){
  const copy=$('copyLocation'),save=$('documentSaveAs');
@@ -272,7 +275,7 @@ async function saveEditor(){
   }else{
    const blob=new Blob([updated],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
    a.href=url;a.download=activeFile?.name||'document.md';a.click();URL.revokeObjectURL(url);
-   lastText=updated;$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';buildToc();wireEditButtons();
+   lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
    $('status').textContent='Edited copy downloaded · Original file unchanged';
   }
   closeEditor();
