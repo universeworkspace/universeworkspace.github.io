@@ -397,48 +397,35 @@ async function openSearchResult(group,query){
 function buildToc(){const hs=[...$('viewer').querySelectorAll('h1,h2,h3,h4,h5,h6')];$('toc').innerHTML=hs.length?hs.map(h=>`<a class="level-${h.tagName[1]}" href="#${h.id}">${h.textContent}</a>`).join(''):'<div class="status">No headings found.</div>';}
 let directoryReadIssues=[];
 let directoryScanTruncated=false;
-const ignoredDirectoryNames=new Set([
- '.git','.github','.vscode','.vs','node_modules','bower_components',
- 'bin','obj','packages','dist','build','coverage','.next','.nuxt',
- '.cache','vendor','temp','tmp','recycle.bin','system volume information'
-]);
 async function walkDirectory(root){
  const found=[];
- const stack=[{handle:root,path:'',depth:0}];
  let visited=0;
+ const maxVisitedEntries=5000;
+ const maxMarkdownFiles=500;
  directoryScanTruncated=false;
- const maxVisitedEntries=50000;
- const recordIssue=issue=>{if(directoryReadIssues.length<100)directoryReadIssues.push(issue);};
- while(stack.length&&found.length<2000){
-  const current=stack.pop();
-  let iterator;
-  try{iterator=current.handle.entries();}
-  catch(err){recordIssue({path:current.path,error:err});continue;}
-  try{
-   for await(const [name,handle] of iterator){
-    visited++;
-    const itemPath=current.path+name;
-    if(handle.kind==='directory'){
-     const normalized=name.toLocaleLowerCase();
-     if(name.startsWith('.')||ignoredDirectoryNames.has(normalized))continue;
-     if(current.depth<12)stack.push({handle,path:itemPath+'/',depth:current.depth+1});
-    }else if(/\.(md|markdown|txt)$/i.test(name)){
-     try{
-      const file=await handle.getFile();
-      Object.defineProperty(file,'webkitRelativePath',{value:itemPath,configurable:true});
-      found.push({file,handle});
-      if(found.length>=2000){directoryScanTruncated=true;break;}
-     }catch(err){recordIssue({path:itemPath,error:err});}
-    }
-    if(visited>=maxVisitedEntries){directoryScanTruncated=true;stack.length=0;break;}
-    if(visited%100===0){
-     $('status').textContent='Scanning folder · '+found.length+' Markdown files found';
-     await new Promise(resolve=>setTimeout(resolve,0));
-    }
+ directoryReadIssues=[];
+ let iterator;
+ try{iterator=root.entries();}
+ catch(err){directoryReadIssues.push({path:'Selected folder',error:err});return found;}
+ try{
+  for await(const [name,handle] of iterator){
+   visited++;
+   if(visited>maxVisitedEntries){directoryScanTruncated=true;break;}
+   if(visited%50===0){
+    $('status').textContent='Scanning selected folder · '+found.length+' Markdown files found';
+    await new Promise(resolve=>setTimeout(resolve,0));
    }
-  }catch(err){recordIssue({path:current.path||'Selected folder',error:err});}
- }
- if(stack.length)directoryScanTruncated=true;
+   // Deliberately scan only files directly inside the selected folder.
+   // Subfolders are not traversed to prevent unbounded directory walks.
+   if(handle.kind!=='file'||!(/\.(md|markdown|txt)$/i.test(name)))continue;
+   try{
+    const file=await handle.getFile();
+    Object.defineProperty(file,'webkitRelativePath',{value:name,configurable:true});
+    found.push({file,handle});
+    if(found.length>=maxMarkdownFiles){directoryScanTruncated=true;break;}
+   }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:name,error:err});}
+  }
+ }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:'Selected folder',error:err});}
  return found;
 }
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
@@ -462,7 +449,7 @@ $('openFolder').onclick=async()=>{
    if(activeFile)await showDoc(activeFile,window.fileHandles.get(activeFile));
    $('count').textContent=docs.length+'';
    const notes=[];
-   if(directoryScanTruncated)notes.push('Scan limit reached · showing first 2,000 Markdown files');
+   if(directoryScanTruncated)notes.push('Folder scan limit reached · showing up to 500 files from the selected folder only');
    if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
    if(notes.length)$('status').textContent+=' · '+notes.join(' · ');
   }catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
