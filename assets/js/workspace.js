@@ -448,12 +448,16 @@ function renderFolderNavigation(){
 }
 async function loadCurrentDirectory(){
  const current=directoryStack[directoryStack.length-1];if(!current)return;
+ const isDriveRoot=directoryStack.length===1;
  activeDirectoryHandle=current.handle;setSelectedFolder(directoryStack.map(x=>x.name).join(' / '));
- docs=await walkDirectory(activeDirectoryHandle);renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
- drawList();$('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the current folder to display it.</div></div>';
- $('search').disabled=true;$('searchButton').disabled=true;$('searchClear').disabled=true;$('count').textContent=docs.length+'';
+ docs=await walkDirectory(activeDirectoryHandle,{foldersOnly:isDriveRoot});renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
+ drawList();
+ $('viewer').innerHTML=isDriveRoot
+  ?'<div class="empty"><div><strong>Drive selected.</strong><br>Choose a first-level folder from the folder list to continue.</div></div>'
+  :'<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the current folder to display it.</div></div>';
+ $('search').disabled=isDriveRoot||docs.length===0;$('searchButton').disabled=isDriveRoot||docs.length===0;$('searchClear').disabled=isDriveRoot||docs.length===0;$('count').textContent=docs.length+'';
  const notes=[];if(directoryScanTruncated)notes.push('Scan limit reached · showing up to 100 files in this folder');if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
- $('status').textContent='Folder list loaded · '+docs.length+' Markdown files in this folder'+(notes.length?' · '+notes.join(' · '):'');
+ $('status').textContent=isDriveRoot?'Drive selected · Choose a folder to browse':('Folder list loaded · '+docs.length+' Markdown files in this folder'+(notes.length?' · '+notes.join(' · '):''));
 }
 async function navigateIntoFolder(index){
  const child=directoryFolders[index];if(!child)return;
@@ -465,7 +469,7 @@ async function navigateToFolder(index){
  directoryStack=directoryStack.slice(0,index+1);
  try{await loadCurrentDirectory();}catch(err){$('status').textContent='Could not open folder: '+err.message;}
 }
-async function walkDirectory(root){
+async function walkDirectory(root,options={}){
  const found=[];directoryFolders=[];
  let visited=0;
  const maxVisitedEntries=5000;
@@ -485,6 +489,7 @@ async function walkDirectory(root){
    }
    // Show immediate subfolders for navigation; do not recurse into them.
    if(handle.kind==='directory'){directoryFolders.push({name,handle});continue;}
+   if(options.foldersOnly)continue;
    if(handle.kind!=='file'||!(/\.(md|markdown|txt)$/i.test(name)))continue;
    // Keep only lightweight metadata and the FileSystemFileHandle.
    // Read the actual file only after the user selects it.
@@ -507,12 +512,13 @@ $('openFolder').onclick=async()=>{
  if(window.showDirectoryPicker){
   const button=$('openFolder');button.disabled=true;
   try{
+   alert('First, select the drive (for example, D:). The drive will be shown as the starting point. Then choose folders one level at a time from the folder list.');
    const dir=await window.showDirectoryPicker({mode:'readwrite'});
    directoryStack=[{name:dir.name,handle:dir}];
    activeDirectoryHandle=dir;window.fileHandles=new WeakMap();
-   $('status').textContent='Scanning selected folder · Please wait';
+   $('status').textContent='Drive selected · Loading first-level folders';
    await loadCurrentDirectory();
-  }catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
+  }catch(e){if(e.name!=='AbortError')alert('Could not open drive: '+e.message);}
   finally{button.disabled=false;}
  }else $('folderInput').click();
 };
