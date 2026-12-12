@@ -449,7 +449,7 @@ function renderFolderNavigation(){
 async function loadCurrentDirectory(){
  const current=directoryStack[directoryStack.length-1];if(!current)return;
  const isDriveRoot=directoryStack.length===1;
- activeDirectoryHandle=current.handle;setSelectedFolder(directoryStack.map(x=>x.name).join(' / '));
+ activeDirectoryHandle=current.handle;setSelectedFolder(directoryStack.map(x=>x.name).join('\\'));
  docs=await walkDirectory(activeDirectoryHandle,{foldersOnly:isDriveRoot});renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
  drawList();
  $('viewer').innerHTML=isDriveRoot
