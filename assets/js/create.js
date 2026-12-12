@@ -21,6 +21,23 @@ function inline(s){
   out=out.replace(/\u0000INLINE_TOKEN_(\d+)\u0000/g,(m,n)=>tokens[Number(n)]);
   return out;
 }
+function splitTableRow(line){
+ // Split only on unescaped pipes. Odd backslash count means the pipe is cell content.
+ const cells=[];let cell='';
+ for(let i=0;i<line.length;i++){
+  const ch=line[i];
+  if(ch==='|'){
+   let slashCount=0;
+   for(let j=cell.length-1;j>=0&&cell[j]==='\\';j--)slashCount++;
+   if(slashCount%2===1){cell+=ch;continue;}
+   cells.push(cell.trim());cell='';
+  }else cell+=ch;
+ }
+ cells.push(cell.trim());
+ if(line.trimStart().startsWith('|')&&cells.length)cells.shift();
+ if(line.trimEnd().endsWith('|')&&cells.length)cells.pop();
+ return cells;
+}
 function fixedTableInfo(line){
  const re=/-{3,}/g, ranges=[];let m;
  while((m=re.exec(line))!==null) ranges.push([m.index,m.index+m[0].length]);
@@ -170,7 +187,7 @@ function renderMarkdown(src){
   let hm=l.match(/^(#{1,6})\s+(.+?)\s*#*$/);
   if(hm){let level=hm[1].length,txt=hm[2];add(`<h${level} id="${slug(txt)}">${inline(txt)}</h${level}>`,first,first);i++;continue}
   if(isTable(i)){
-   const cells=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim());
+   const cells=splitTableRow;
    let heads=cells(l);i+=2;let rows=[];while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){rows.push(cells(lines[i++]));}
    add('<table><thead><tr>'+heads.map(x=>'<th>'+inline(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+heads.map((_,j)=>'<td>'+inline(r[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>',first,Math.max(first,i-1));continue
   }
