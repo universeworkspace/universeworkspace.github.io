@@ -72,3 +72,11 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 .doc pre.mermaid{display:flex;justify-content:center;align-items:center;margin:1.35em 0;padding:22px 18px;background:#fff;color:#344054;border:0;border-radius:0;overflow-x:auto;line-height:1.4;white-space:pre;min-height:80px}
 .doc pre.mermaid svg{max-width:100%;height:auto;min-width:0}
 .doc pre.mermaid.mermaid-unavailable,.doc pre.mermaid.mermaid-error{display:block;background:#17212f;color:#e6edf3;border-radius:7px;padding:16px;white-space:pre;overflow:auto}
+
+
+/* Workspace page navigation */
+.workspace-nav{display:flex;gap:6px;margin-left:8px;flex:0 0 auto}
+.workspace-nav a{padding:7px 12px;border-radius:6px;text-decoration:none;color:#475467;white-space:nowrap}
+.workspace-nav a:hover{background:#f2f4f7;color:#1d4f91}
+.workspace-nav a[aria-current="page"]{background:var(--soft);color:#1d4f91;font-weight:650}
+@media(max-width:760px){.workspace-nav{margin-left:0}}
