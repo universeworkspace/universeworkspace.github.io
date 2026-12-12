@@ -1,0 +1,388 @@
+
+const $=id=>document.getElementById(id);
+let docs=[],activeFile=null,lastText="",sortMode='name',activeDirectoryHandle=null;
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function inline(s){
+  // Protect inline code from later emphasis/link transformations.
+  const tokens=[];
+  const hold=value=>{const key='\u0000INLINE_TOKEN_'+tokens.length+'\u0000';tokens.push(value);return key;};
+  // Preserve only explicit HTML line-break tags; escape all other raw HTML.
+  const brTokens=[];
+  s=s.replace(/<br\s*\/?\s*>/gi,()=>{const key='\u0000BR_TOKEN_'+brTokens.length+'\u0000';brTokens.push('<br>');return key;});
+  let out=esc(s);
+  out=out.replace(/\u0000BR_TOKEN_(\d+)\u0000/g,(m,n)=>brTokens[Number(n)]);
+  out=out.replace(/\x60([^\x60]+)\x60/g,(m,c)=>hold('<code>'+esc(c)+'</code>'));
+  out=out.replace(/!\[([^\]]*)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<img alt="'+esc(a)+'" src="'+esc(u)+'" title="'+esc(t||'')+'">'));
+  out=out.replace(/\[([^\]]+)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<a href="'+esc(u)+'" title="'+esc(t||'')+'" target="_blank" rel="noopener">'+esc(a)+'</a>'));
+  out=out.replace(/\*\*(.+?)\*\*|__(.+?)__/g,'<strong>$1$2</strong>');
+  out=out.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g,'<em>$1</em>');
+  // Underscore emphasis is restricted to delimiter boundaries, not identifier underscores.
+  out=out.replace(/(?<![\p{L}\p{N}])_([^_]+)_(?![\p{L}\p{N}])/gu,'<em>$1</em>');
+  out=out.replace(/~~(.+?)~~/g,'<del>$1</del>');
+  out=out.replace(/\u0000INLINE_TOKEN_(\d+)\u0000/g,(m,n)=>tokens[Number(n)]);
+  return out;
+}
+function fixedTableInfo(line){
+ const re=/-{3,}/g, ranges=[];let m;
+ while((m=re.exec(line))!==null) ranges.push([m.index,m.index+m[0].length]);
+ if(ranges.length<2)return null;
+ // 열 구분선 사이에 최소 두 칸의 공백이 있어야 고정폭 표로 판단한다.
+ for(let n=1;n<ranges.length;n++) if(ranges[n][0]-ranges[n-1][1]<1)return null;
+ return ranges;
+}
+function fixedCells(line,ranges){
+ return ranges.map(([start,end],idx)=>line.slice(start,idx===ranges.length-1?undefined:end).trim());
+}
+function simpleTableStart(lines,start){
+ // Pandoc simple-table 형태: 상단 경계선, 한 줄 이상의 헤더,
+ // 여러 열 구분선이 있는 헤더 하단 경계선 순서로 구성된다.
+ if(start>=lines.length || !/^\s*-{5,}\s*$/.test(lines[start]))return null;
+ const limit=Math.min(lines.length-1,start+4);
+ for(let n=start+1;n<=limit;n++){
+  const ranges=fixedTableInfo(lines[n]);
+  if(ranges && lines[n].trim().split(/\s+/).length>=2)return {separatorIndex:n,ranges};
+  if(/^\s*-{5,}\s*$/.test(lines[n]))break;
+ }
+ return null;
+}
+function mergeTableLine(target,cells){
+ cells.forEach((value,index)=>{
+  if(value)target[index]=(target[index]+' '+value).trim();
+ });
+}
+function isGridColumnSeparator(line,columnCount){
+ const ranges=fixedTableInfo(line);
+ if(!ranges || ranges.length!==columnCount)return false;
+ return fixedCells(line,ranges).every(cell=>/^-+$/.test(cell));
+}
+function parseColumnWidths(line,ranges){
+ const values=fixedCells(line,ranges);
+ if(values.length!==ranges.length)return null;
+ const parsed=values.map(value=>{
+  const v=value.trim().toLowerCase();
+  if(v==='auto')return null;
+  if(/^\d+(?:\.\d+)?$/.test(v))return v+'px';
+  if(/^\d+(?:\.\d+)?(?:px|%|rem)$/.test(v))return v;
+  return undefined;
+ });
+ return parsed.every(v=>v!==undefined)?parsed:null;
+}
+function buildTableHtml(headers,rows,widths=null){
+ const colgroup=widths?'<colgroup>'+widths.map(w=>'<col'+(w?` style="width:${w};min-width:${w}"`:'')+'>').join('')+'</colgroup>':'';
+ const head='<thead><tr>'+headers.map(x=>'<th>'+inline(x)+'</th>').join('')+'</tr></thead>';
+ const body='<tbody>'+rows.map(r=>'<tr>'+headers.map((_,j)=>'<td>'+inline(r[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ return '<div class="md-table-wrap"><table'+(widths?' class="md-table-sized"':'')+'>'+colgroup+head+body+'</table></div>';
+}
+function renderSimpleTable(lines,start,separatorIndex,ranges){
+ const headers=Array(ranges.length).fill('');
+ for(let n=start+1;n<separatorIndex;n++)mergeTableLine(headers,fixedCells(lines[n],ranges));
+ let rows=[],i=separatorIndex+1,widths=null;
+ if(i<lines.length){
+  const candidate=parseColumnWidths(lines[i],ranges);
+  if(candidate){widths=candidate;i++;if(i<lines.length&&( /^\s*-{5,}\s*$/.test(lines[i]) || isGridColumnSeparator(lines[i],ranges.length)))i++;}
+ }
+ while(i<lines.length){
+  const line=lines[i];
+  if(/^\s*-{5,}\s*$/.test(line))break;
+  if(isGridColumnSeparator(line,ranges.length)){i++;continue}
+  if(!line.trim()){i++;continue}
+  if(!/^\s{2,}/.test(line) || /^(#{1,6})\s|^```|^~~~|^\s*>/.test(line))break;
+  const cells=fixedCells(line,ranges);
+  if(cells.some(Boolean)){
+   if(rows.length && !cells[0])mergeTableLine(rows[rows.length-1],cells);
+   else rows.push(cells);
+  }
+  i++;
+ }
+ return {html:buildTableHtml(headers,rows,widths),next:i};
+}
+function renderFixedTable(lines,start,headerIndex,separatorIndex,ranges){
+ const headers=fixedCells(lines[headerIndex],ranges);
+ let rows=[],i=separatorIndex+1,widths=null;
+ if(i<lines.length){
+  const candidate=parseColumnWidths(lines[i],ranges);
+  if(candidate){widths=candidate;i++;if(i<lines.length&&( /^\s*-{5,}\s*$/.test(lines[i]) || isGridColumnSeparator(lines[i],ranges.length)))i++;}
+ }
+ while(i<lines.length){
+  const line=lines[i];
+  if(/^\s*-{5,}\s*$/.test(line))break;
+  if(isGridColumnSeparator(line,ranges.length)){i++;continue}
+  if(!line.trim()){i++;continue}
+  if(!/^\s{2,}/.test(line) || /^(#{1,6})\s|^```|^~~~|^\s*>/.test(line))break;
+  const cells=fixedCells(line,ranges);
+  if(cells.some(Boolean)){
+   const previous=rows[rows.length-1];
+   if(previous && cells.filter(Boolean).length===1){
+    const col=cells.findIndex(Boolean);
+    if(col>=0)previous[col]=(previous[col]+' '+cells[col]).trim();
+   }else rows.push(cells);
+  }
+  i++;
+ }
+ return {html:buildTableHtml(headers,rows,widths),next:i};
+}
+
+function renderMarkdown(src){
+ const lines=src.split(/\r\n|\n|\r/);let html='',i=0,slugCounts={};
+ const lineOffsets=[];let offset=0;
+ for(let n=0;n<lines.length;n++){lineOffsets.push(offset);offset+=lines[n].length+(n<lines.length-1?(src.slice(offset+lines[n].length,offset+lines[n].length+2)==='\r\n'?2:1):0);}
+ const sourceEnd=(line)=>lineOffsets[line]+(lines[line]||'').length;
+ const add=(content,first,last)=>{const a=lineOffsets[first]??0,b=sourceEnd(last);html+=`<div class="md-block" data-start="${a}" data-end="${b}" data-first="${first+1}" data-last="${last+1}">${content}<button class="md-edit-trigger" type="button" title="이 영역의 Markdown 소스 편집">Edit</button></div>`;};
+ const slug=s=>{let base=s.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu,'').replace(/\s+/g,'-')||'section';slugCounts[base]=(slugCounts[base]||0)+1;return slugCounts[base]>1?base+'-'+slugCounts[base]:base};
+ const isTable=(n)=>n+1<lines.length&&/^\s*\|?[\s:-]+(?:\|[\s:-]+)+\|?\s*$/.test(lines[n+1]);
+ while(i<lines.length){
+  let l=lines[i],first=i;
+  if(!l.trim()){i++;continue}
+  if(/^```|^~~~/.test(l)){let fence=l.slice(0,3),lang=l.slice(3).trim();i++;let code=[];while(i<lines.length&&!lines[i].startsWith(fence)){code.push(lines[i++])}if(i<lines.length)i++;add(`<pre><code class="language-${esc(lang)}">${esc(code.join('\n'))}</code></pre>`,first,Math.max(first,i-1));continue}
+  let hm=l.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+  if(hm){let level=hm[1].length,txt=hm[2];add(`<h${level} id="${slug(txt)}">${inline(txt)}</h${level}>`,first,first);i++;continue}
+  if(isTable(i)){
+   const cells=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim());
+   let heads=cells(l);i+=2;let rows=[];while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){rows.push(cells(lines[i++]));}
+   add('<table><thead><tr>'+heads.map(x=>'<th>'+inline(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+heads.map((_,j)=>'<td>'+inline(r[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>',first,Math.max(first,i-1));continue
+  }
+  const simpleStart=simpleTableStart(lines,i);
+  if(simpleStart){
+   const info=renderSimpleTable(lines,i,simpleStart.separatorIndex,simpleStart.ranges);
+   const hasBottomBorder=info.next<lines.length && /^\s*-{5,}\s*$/.test(lines[info.next]);
+   const lastLine=hasBottomBorder?info.next:info.next-1;
+   html+=`<div class="md-block" data-start="${lineOffsets[first]}" data-end="${sourceEnd(lastLine)}" data-first="${first+1}" data-last="${lastLine+1}">${info.html}<button class="md-edit-trigger" type="button">Edit</button></div>`;
+   i=hasBottomBorder?info.next+1:info.next;continue;
+  }
+  if(/^\s*-{5,}\s*$/.test(l) && i+2<lines.length && fixedTableInfo(lines[i+2])){
+   const info=renderFixedTable(lines,i,i+1,i+2,fixedTableInfo(lines[i+2]));
+   html+=`<div class="md-block" data-start="${lineOffsets[first]}" data-end="${sourceEnd(info.next-1)}" data-first="${first+1}" data-last="${info.next}">${info.html}<button class="md-edit-trigger" type="button">Edit</button></div>`;
+   i=info.next;while(i<lines.length&&/^\s*-{5,}\s*$/.test(lines[i]))i++;continue
+  }
+  if(i+1<lines.length && fixedTableInfo(lines[i+1])){
+   const info=renderFixedTable(lines,i,i,i+1,fixedTableInfo(lines[i+1]));
+   html+=`<div class="md-block" data-start="${lineOffsets[first]}" data-end="${sourceEnd(info.next-1)}" data-first="${first+1}" data-last="${info.next}">${info.html}<button class="md-edit-trigger" type="button">Edit</button></div>`;
+   i=info.next;while(i<lines.length&&/^\s*-{5,}\s*$/.test(lines[i]))i++;continue
+  }
+  if(/^(\*\s?){3,}$|^(-\s?){3,}$|^(_\s?){3,}$/.test(l.trim())){add('<hr>',first,first);i++;continue}
+  if(/^\s*>/.test(l)){let q=[];while(i<lines.length&&/^\s*>/.test(lines[i]))q.push(lines[i++].replace(/^\s*>\s?/,''));add('<blockquote>'+renderMarkdown(q.join('\n'))+'</blockquote>',first,i-1);continue}
+  if(/^\s*([-*+]|\d+\.)\s+/.test(l)){
+   let ordered=/^\s*\d+\./.test(l),tag=ordered?'ol':'ul',items=[];
+   while(i<lines.length&&/^\s*([-*+]|\d+\.)\s+/.test(lines[i])){let item=lines[i++].replace(/^\s*([-*+]|\d+\.)\s+/,'');items.push('<li>'+inline(item)+'</li>')}
+   add(`<${tag}>${items.join('')}</${tag}>`,first,i-1);continue
+  }
+  if(/^    /.test(l)){let code=[];while(i<lines.length&&(/^    /.test(lines[i])||!lines[i].trim()))code.push(lines[i++].replace(/^    /,''));add('<pre><code>'+esc(code.join('\n'))+'</code></pre>',first,i-1);continue}
+  let para=[l];i++;while(i<lines.length&&lines[i].trim()&&!/^(#{1,6})\s|^```|^~~~|^\s*>|^\s*([-*+]|\d+\.)\s+/.test(lines[i])&&!isTable(i)&&!fixedTableInfo(lines[i])){para.push(lines[i++])}
+  add('<p>'+inline(para.join('\n').replace(/\n/g,'<br>'))+'</p>',first,i-1);
+ }
+ return html;
+}
+function fileLabel(f){return f.webkitRelativePath||f.name;}
+function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
+function loadFiles(fileList){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name));sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">선택한 위치에서 Markdown 파일을 찾지 못했습니다.</div>'}$('count').textContent=docs.length+'개';}
+function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">파일이 없습니다.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],window.fileHandles?.get(docs[i])||null));}
+let activeHandle=null,editState=null;
+async function readHandle(handle){return await (await handle.getFile()).text();}
+async function showDoc(file,handle=null){
+ closeSearchDropdown();
+ handle=handle||window.fileHandles?.get(file)||null;
+ activeFile=file;activeHandle=handle;drawList();
+ let read,readWarning='';
+ try{read=handle?await readHandle(handle):await file.text();}
+ catch(err){
+  if(handle){try{read=await file.text();readWarning=' · 파일 핸들 재조회 실패, 마지막 읽기본 표시';activeHandle=null;}
+   catch(fallbackErr){readWarning='';$('viewer').innerHTML='<div class="empty"><div><strong>문서를 읽을 수 없습니다.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'<br>파일이 이동·삭제되었거나 접근 권한이 만료되었을 수 있습니다. 폴더를 다시 열어주세요.</div></div>';$('status').textContent='문서 읽기 실패 · '+err.name;return;}}
+  else{$('viewer').innerHTML='<div class="empty"><div><strong>문서를 읽을 수 없습니다.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'</div></div>';$('status').textContent='문서 읽기 실패 · '+err.name;return;}
+ }
+ lastText=String(read);$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';
+ $('status').textContent=fileLabel(file)+(activeHandle?' · 편집 가능':' · 읽기 전용 (저장 시 파일 다운로드)')+readWarning;
+ $('search').disabled=false;$('searchButton').disabled=false;$('searchClear').disabled=!$('search').value;buildToc();wireEditButtons();
+}
+function wireEditButtons(){
+ $('viewer').querySelectorAll('.md-edit-trigger').forEach(btn=>btn.addEventListener('click',e=>{
+  e.stopPropagation();const block=btn.closest('.md-block');if(block)openBlockEditor(block);
+ }));
+}
+function openBlockEditor(target){
+ const blocks=[...$('viewer').querySelectorAll('.md-block')],index=blocks.indexOf(target);let first=index;
+ // 위쪽 요소와의 실제 화면 간격이 가까운 동안 문맥을 함께 포함한다.
+ // 표는 DOM에서 하나의 블록이므로 어느 셀에서든 표 전체가 선택된다.
+ while(first>0){
+  const current=blocks[first],previous=blocks[first-1];
+  const gap=current.getBoundingClientRect().top-previous.getBoundingClientRect().bottom;
+  if(gap>58)break;
+  first--;
+ }
+ const selected=blocks.slice(first,index+1),start=Number(selected[0].dataset.start),end=Number(selected[selected.length-1].dataset.end);
+ editState={start,end,original:lastText.slice(start,end),file:activeFile,handle:activeHandle};
+ selected.forEach(b=>b.classList.add('md-editing-target'));
+ $('editTitle').textContent='Markdown 부분 편집';
+ $('editRange').textContent=`원본 ${selected[0].dataset.first}–${selected[selected.length-1].dataset.last}행`;
+ $('editHint').textContent=activeHandle?'저장하면 원본 파일의 선택 영역만 교체합니다.':'파일 핸들이 없어 Save 시 수정본을 다운로드합니다.';
+ $('editSource').value=editState.original;$('editOverlay').classList.remove('hidden');$('editSource').focus();
+}
+function closeEditor(){ $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));editState=null;}
+async function saveEditor(){
+ if(!editState)return;
+ const replacement=$('editSource').value;
+ const updated=lastText.slice(0,editState.start)+replacement+lastText.slice(editState.end);
+ try{
+  if(editState.handle){
+   const writable=await editState.handle.createWritable();await writable.write(updated);await writable.close();
+   const fresh=await editState.handle.getFile();
+   const previousFile=editState.file;
+   const previousIndex=docs.indexOf(previousFile);
+   if(previousIndex>=0){
+    const relativePath=previousFile.webkitRelativePath;
+    if(relativePath)Object.defineProperty(fresh,'webkitRelativePath',{value:relativePath,configurable:true});
+    docs[previousIndex]=fresh;
+   }
+   window.fileHandles ||= new WeakMap();
+   window.fileHandles.set(fresh,editState.handle);
+   activeFile=fresh;activeHandle=editState.handle;
+   sortDocs();drawList();
+   lastText=updated;$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';buildToc();wireEditButtons();
+   $('status').textContent=fileLabel(activeFile)+' · 저장 완료';
+  }else{
+   const blob=new Blob([updated],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=activeFile?.name||'document.md';a.click();URL.revokeObjectURL(url);
+   lastText=updated;$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';buildToc();wireEditButtons();
+   $('status').textContent='수정본 다운로드 완료 · 원본 파일은 변경되지 않았습니다';
+  }
+  closeEditor();
+ }catch(err){$('editHint').textContent='저장하지 못했습니다: '+err.message;}
+}
+
+function highlightText(text,query){
+ const q=query.toLowerCase(),out=[];let from=0,at;
+ while((at=text.toLowerCase().indexOf(q,from))!==-1){
+  out.push(esc(text.slice(from,at)),'<mark>',esc(text.slice(at,at+query.length)),'</mark>');
+  from=at+query.length;
+ }
+ out.push(esc(text.slice(from)));return out.join('');
+}
+function closeSearchDropdown(){
+ $('searchDropdown').classList.add('hidden');
+ $('searchDropdown').innerHTML='';
+}
+async function runSearch(){
+ const query=$('search').value.trim();
+ if(!query||!docs.length){closeSearchDropdown();return;}
+ $('searchButton').disabled=true;
+ $('status').textContent='문서 검색 중...';
+ const q=query.toLocaleLowerCase(), grouped=[],unreadable=[];
+ try{for(const file of docs){
+  let content;
+  try{
+   const handle=window.fileHandles?.get(file);
+   content=handle?await readHandle(handle):await file.text();
+  }catch(err){unreadable.push({file,error:err});continue;}
+  const lines=content.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
+  const matches=[];
+  for(let i=0;i<lines.length;i++){
+   if(lines[i].toLocaleLowerCase().includes(q)){
+    const context=[];
+    if(i>0&&lines[i-1].trim())context.push({line:i,text:lines[i-1].trim(),match:false});
+    context.push({line:i+1,text:lines[i].trim(),match:true});
+    if(i+1<lines.length&&lines[i+1].trim())context.push({line:i+2,text:lines[i+1].trim(),match:false});
+    matches.push({line:i+1,context});
+   }
+  }
+  if(matches.length)grouped.push({file,matches});
+ }}finally{$('searchButton').disabled=!docs.length;}
+ const total=grouped.length;
+ $('searchDropdown').innerHTML=`<div class="search-summary">${total} matching document${total===1?'':'s'}</div>
+ <section class="search-results">
+ ${total?grouped.map((group,index)=>`<div class="search-result" data-result="${index}" role="button" tabindex="0">
+  <div class="search-result-title"><span class="file-icon">▧</span>${esc(group.file.name)}</div>
+  ${group.file.webkitRelativePath?`<div class="search-result-path">${esc(group.file.webkitRelativePath)}</div>`:''}
+  <div class="search-result-excerpt">${group.matches.map(m=>m.context.map(c=>`<span class="excerpt-line">${highlightText(c.text,query)}</span>`).join('')).join('<span class="excerpt-line" aria-hidden="true">&hellip;</span>')}</div>
+ </div>`).join(''):'<div class="search-empty">검색어와 일치하는 문서를 찾지 못했습니다.</div>'}
+ </section>`;
+ $('searchDropdown').classList.remove('hidden');
+ $('status').textContent=`${total}개 문서에서 검색 결과를 찾았습니다.`+(unreadable.length?` · 읽지 못한 문서 ${unreadable.length}개 제외`:'');
+ document.querySelectorAll('.search-result').forEach(el=>{
+  const open=()=>openSearchResult(grouped[Number(el.dataset.result)],query);
+  el.addEventListener('click',open);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+ });
+}
+async function openSearchResult(group,query){
+ if(!group)return;
+ closeSearchDropdown();
+ const file=group.file;
+ await showDoc(file,window.fileHandles?.get(file)||null);
+ const firstMatch=group.matches[0];
+ const blocks=[...$('viewer').querySelectorAll('.md-block')];
+ let targetBlock=blocks.find(b=>{
+  const first=Number(b.dataset.first),last=Number(b.dataset.last);
+  return firstMatch.line>=first&&firstMatch.line<=last;
+ });
+ const root=targetBlock||$('viewer').querySelector('.doc');
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let node,found=null;
+ while(node=walker.nextNode()){
+  if(['CODE','PRE','SCRIPT','STYLE'].includes(node.parentElement?.tagName))continue;
+  const at=node.nodeValue.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+  if(at>=0){found={node,at};break;}
+ }
+ if(found){
+  const range=document.createRange();
+  range.setStart(found.node,found.at);range.setEnd(found.node,found.at+query.length);
+  const mark=document.createElement('mark');range.surroundContents(mark);
+  mark.scrollIntoView({behavior:'smooth',block:'center'});
+ }else if(targetBlock){
+  targetBlock.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+}
+function buildToc(){const hs=[...$('viewer').querySelectorAll('h1,h2,h3,h4,h5,h6')];$('toc').innerHTML=hs.length?hs.map(h=>`<a class="level-${h.tagName[1]}" href="#${h.id}">${h.textContent}</a>`).join(''):'<div class="status">제목이 없습니다.</div>';}
+let directoryReadIssues=[];
+async function walkDirectory(dir,path=''){
+ const found=[];
+ let iterator;try{iterator=dir.entries();}catch(err){directoryReadIssues.push({path,error:err});return found;}
+ try{for await(const [name,handle] of iterator){
+  const itemPath=path+name;
+  if(handle.kind==='directory'){try{found.push(...await walkDirectory(handle,itemPath+'/'));}catch(err){directoryReadIssues.push({path:itemPath+'/',error:err});}}
+  else if(/\.(md|markdown|txt)$/i.test(name)){
+   try{const file=await handle.getFile();Object.defineProperty(file,'webkitRelativePath',{value:itemPath,configurable:true});found.push({file,handle});}
+   catch(err){directoryReadIssues.push({path:itemPath,error:err});}
+  }
+ }}catch(err){directoryReadIssues.push({path:path||'선택한 폴더',error:err});}
+ return found;
+}
+$('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
+$('openFiles').onclick=async()=>{
+ if(window.showOpenFilePicker){
+  try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
+   docs=[];const pairs=[];for(const h of handles){const f=await h.getFile();docs.push(f);pairs.push([f,h]);}window.fileHandles=new WeakMap(pairs);sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'개';
+  }catch(e){if(e.name!=='AbortError')alert('파일을 열지 못했습니다: '+e.message);}
+ }else $('fileInput').click();
+};
+$('openFolder').onclick=async()=>{
+ if(window.showDirectoryPicker){
+  try{const dir=await window.showDirectoryPicker({mode:'readwrite'});activeDirectoryHandle=dir;directoryReadIssues=[];const items=await walkDirectory(dir);docs=items.map(x=>x.file);window.fileHandles=new WeakMap(items.map(x=>[x.file,x.handle]));sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)await showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'개';if(directoryReadIssues.length)$('status').textContent+=` · 접근할 수 없는 항목 ${directoryReadIssues.length}개 제외`;}
+  catch(e){if(e.name!=='AbortError')alert('폴더를 열지 못했습니다: '+e.message);}
+ }else $('folderInput').click();
+};
+$('fileInput').onchange=e=>loadFiles(e.target.files);$('folderInput').onchange=e=>{activeDirectoryHandle=null;loadFiles(e.target.files);};
+$('refreshPage').onclick=async()=>{
+ if(!activeFile){$('status').textContent='새로고침할 문서가 없습니다.';return;}
+ const handle=activeHandle||window.fileHandles?.get(activeFile)||null;
+ if(!handle){$('status').textContent='읽기 전용으로 열린 파일은 원본 재조회가 불가능합니다. 폴더 열기 또는 파일 핸들로 다시 열어주세요.';return;}
+ try{const fresh=await handle.getFile();const old=activeFile,index=docs.indexOf(old);if(index>=0)docs[index]=fresh;window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);activeFile=fresh;activeHandle=handle;await showDoc(fresh,handle);$('status').textContent=fileLabel(fresh)+' · 새로고침 완료';}
+ catch(err){$('status').textContent='페이지 새로고침 실패: '+err.message;}
+};
+$('refreshFolder').onclick=async()=>{
+ if(!activeDirectoryHandle){$('status').textContent='폴더 핸들이 없습니다. 폴더 열기로 다시 선택해 주세요.';return;}
+ try{
+  const oldLabel=activeFile?fileLabel(activeFile):null;
+  directoryReadIssues=[];const items=await walkDirectory(activeDirectoryHandle);
+  const freshDocs=items.map(x=>x.file),freshHandles=new WeakMap(items.map(x=>[x.file,x.handle]));
+  docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
+  activeFile=docs.find(f=>fileLabel(f)===oldLabel)||docs[0]||null;drawList();
+  if(activeFile)await showDoc(activeFile,freshHandles.get(activeFile));else $('viewer').innerHTML='<div class="empty">선택한 폴더에서 Markdown 파일을 찾지 못했습니다.</div>';
+  $('count').textContent=docs.length+'개';$('status').textContent='폴더 목록 새로고침 완료 · '+docs.length+'개'+(directoryReadIssues.length?` · 접근할 수 없는 항목 ${directoryReadIssues.length}개 제외`:'');
+ }catch(err){$('status').textContent='폴더 새로고침 실패: '+err.message;}
+};
+$('sortMode').onchange=e=>{sortMode=e.target.value;sortDocs();drawList();};
+$('searchButton').onclick=runSearch;
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSearch();}});
+$('searchClear').onclick=()=>{$('search').value='';closeSearchDropdown();$('search').focus();if(activeFile)showDoc(activeFile,activeHandle);};
+$('search').oninput=()=>{$('searchButton').disabled=!docs.length;$('searchClear').disabled=!$('search').value;};
+document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'&&activeFile){const i=docs.indexOf(activeFile);if(i>0)showDoc(docs[i-1]);}if(e.altKey&&e.key==='ArrowRight'&&activeFile){const i=docs.indexOf(activeFile);if(i>=0&&i<docs.length-1)showDoc(docs[i+1]);}});
