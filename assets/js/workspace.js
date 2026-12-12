@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 let docs=[],activeFile=null,lastText="",sortMode='name',activeDirectoryHandle=null;
 let selectedFolderName='';
-function setSelectedFolder(name){selectedFolderName=name||'';const el=$('selectedFolder');if(el){el.textContent=selectedFolderName?((document.documentElement.lang==='ko'?'선택 폴더: ':'Selected folder: ')+selectedFolderName):(document.documentElement.lang==='ko'?'선택된 폴더 없음':'No folder selected');el.title=selectedFolderName;el.classList.toggle('has-folder',!!selectedFolderName);}}
+function setSelectedFolder(name){selectedFolderName=name||'';const el=$('selectedFolder'),bar=$('folderBar');if(el){el.textContent=selectedFolderName|| (document.documentElement.lang==='ko'?'선택된 폴더 없음':'No folder selected');el.title=selectedFolderName;}if(bar){bar.classList.toggle('visible',!!selectedFolderName);bar.setAttribute('aria-hidden',String(!selectedFolderName));}}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function inline(s){
   // Protect inline code from later emphasis/link transformations.
