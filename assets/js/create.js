@@ -32,7 +32,7 @@ function fixedTableInfo(line){
 function fixedCells(line,ranges){
  // The dashed ranges mark each column's width; split at the gaps between them.
  const boundaries=[];
- for(let i=1;i<ranges.length;i++)boundaries.push(Math.floor((ranges[i-1][1]+ranges[i][0])/2));
+ for(let i=1;i<ranges.length;i++)boundaries.push(ranges[i][0]);
  const cells=[];let start=0;
  for(const end of boundaries){cells.push(line.slice(start,end).trim());start=end;}
  cells.push(line.slice(start).trim());
