@@ -396,17 +396,46 @@ async function openSearchResult(group,query){
 }
 function buildToc(){const hs=[...$('viewer').querySelectorAll('h1,h2,h3,h4,h5,h6')];$('toc').innerHTML=hs.length?hs.map(h=>`<a class="level-${h.tagName[1]}" href="#${h.id}">${h.textContent}</a>`).join(''):'<div class="status">No headings found.</div>';}
 let directoryReadIssues=[];
-async function walkDirectory(dir,path=''){
+let directoryScanTruncated=false;
+const ignoredDirectoryNames=new Set([
+ '.git','.github','.vscode','.vs','node_modules','bower_components',
+ 'bin','obj','packages','dist','build','coverage','.next','.nuxt',
+ '.cache','vendor','temp','tmp','recycle.bin','system volume information'
+]);
+async function walkDirectory(root){
  const found=[];
- let iterator;try{iterator=dir.entries();}catch(err){directoryReadIssues.push({path,error:err});return found;}
- try{for await(const [name,handle] of iterator){
-  const itemPath=path+name;
-  if(handle.kind==='directory'){try{found.push(...await walkDirectory(handle,itemPath+'/'));}catch(err){directoryReadIssues.push({path:itemPath+'/',error:err});}}
-  else if(/\.(md|markdown|txt)$/i.test(name)){
-   try{const file=await handle.getFile();Object.defineProperty(file,'webkitRelativePath',{value:itemPath,configurable:true});found.push({file,handle});}
-   catch(err){directoryReadIssues.push({path:itemPath,error:err});}
-  }
- }}catch(err){directoryReadIssues.push({path:path||'Selected folder',error:err});}
+ const stack=[{handle:root,path:'',depth:0}];
+ let visited=0;
+ directoryScanTruncated=false;
+ while(stack.length&&found.length<2000){
+  const current=stack.pop();
+  let iterator;
+  try{iterator=current.handle.entries();}
+  catch(err){directoryReadIssues.push({path:current.path,error:err});continue;}
+  try{
+   for await(const [name,handle] of iterator){
+    visited++;
+    const itemPath=current.path+name;
+    if(handle.kind==='directory'){
+     const normalized=name.toLocaleLowerCase();
+     if(name.startsWith('.')||ignoredDirectoryNames.has(normalized))continue;
+     if(current.depth<12)stack.push({handle,path:itemPath+'/',depth:current.depth+1});
+    }else if(/\.(md|markdown|txt)$/i.test(name)){
+     try{
+      const file=await handle.getFile();
+      Object.defineProperty(file,'webkitRelativePath',{value:itemPath,configurable:true});
+      found.push({file,handle});
+      if(found.length>=2000){directoryScanTruncated=true;break;}
+     }catch(err){directoryReadIssues.push({path:itemPath,error:err});}
+    }
+    if(visited%100===0){
+     $('status').textContent='Scanning folder · '+found.length+' Markdown files found';
+     await new Promise(resolve=>setTimeout(resolve,0));
+    }
+   }
+  }catch(err){directoryReadIssues.push({path:current.path||'Selected folder',error:err});}
+ }
+ if(stack.length)directoryScanTruncated=true;
  return found;
 }
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
@@ -419,8 +448,22 @@ $('openFiles').onclick=async()=>{
 };
 $('openFolder').onclick=async()=>{
  if(window.showDirectoryPicker){
-  try{const dir=await window.showDirectoryPicker({mode:'readwrite'});activeDirectoryHandle=dir;directoryReadIssues=[];const items=await walkDirectory(dir);docs=items.map(x=>x.file);window.fileHandles=new WeakMap(items.map(x=>[x.file,x.handle]));sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)await showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'';if(directoryReadIssues.length)$('status').textContent+=` · inaccessible item(s) ${directoryReadIssues.length} skipped`;}
-  catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
+  const button=$('openFolder');button.disabled=true;
+  try{
+   const dir=await window.showDirectoryPicker({mode:'readwrite'});
+   activeDirectoryHandle=dir;directoryReadIssues=[];
+   $('status').textContent='Scanning folder · Please wait';
+   const items=await walkDirectory(dir);
+   docs=items.map(x=>x.file);window.fileHandles=new WeakMap(items.map(x=>[x.file,x.handle]));
+   sortDocs();activeFile=docs[0]||null;drawList();
+   if(activeFile)await showDoc(activeFile,window.fileHandles.get(activeFile));
+   $('count').textContent=docs.length+'';
+   const notes=[];
+   if(directoryScanTruncated)notes.push('Scan limit reached · showing first 2,000 Markdown files');
+   if(directoryReadIssues.length)notes.push(directoryReadIssues.length+' inaccessible item(s) skipped');
+   if(notes.length)$('status').textContent+=' · '+notes.join(' · ');
+  }catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
+  finally{button.disabled=false;}
  }else $('folderInput').click();
 };
 $('fileInput').onchange=e=>loadFiles(e.target.files);$('folderInput').onchange=e=>{activeDirectoryHandle=null;loadFiles(e.target.files);};
@@ -440,7 +483,8 @@ $('refreshFolder').onclick=async()=>{
   docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
   activeFile=docs.find(f=>fileLabel(f)===oldLabel)||docs[0]||null;drawList();
   if(activeFile)await showDoc(activeFile,freshHandles.get(activeFile));else $('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected folder.</div>';
-  $('count').textContent=docs.length+'';$('status').textContent='Folder list refreshed · '+docs.length+''+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
+  $('count').textContent=docs.length+'';
+  $('status').textContent='Folder list refreshed · '+docs.length+(directoryScanTruncated?' · Scan limit reached (2,000 files)':'')+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
  }catch(err){$('status').textContent='Folder refresh failed: '+err.message;}
 };
 $('sortMode').onchange=e=>{sortMode=e.target.value;sortDocs();drawList();};
