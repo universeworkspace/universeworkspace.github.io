@@ -26,7 +26,7 @@ function fixedTableInfo(line){
  const re=/-{3,}/g, ranges=[];let m;
  while((m=re.exec(line))!==null) ranges.push([m.index,m.index+m[0].length]);
  if(ranges.length<2)return null;
- // 열 구분선 사이에 최소 두 칸의 공백이 있어야 고정폭 표로 판단한다.
+ // Require spacing between separator runs to recognize a fixed-width table.
  for(let n=1;n<ranges.length;n++) if(ranges[n][0]-ranges[n-1][1]<1)return null;
  return ranges;
 }
@@ -34,8 +34,8 @@ function fixedCells(line,ranges){
  return ranges.map(([start,end],idx)=>line.slice(start,idx===ranges.length-1?undefined:end).trim());
 }
 function simpleTableStart(lines,start){
- // Pandoc simple-table 형태: 상단 경계선, 한 줄 이상의 헤더,
- // 여러 열 구분선이 있는 헤더 하단 경계선 순서로 구성된다.
+ // Pandoc simple-table format: top border, one or more header lines,
+ // followed by a header separator containing multiple column dividers.
  if(start>=lines.length || !/^\s*-{5,}\s*$/.test(lines[start]))return null;
  const limit=Math.min(lines.length-1,start+4);
  for(let n=start+1;n<=limit;n++){
@@ -127,7 +127,7 @@ function renderMarkdown(src){
  const lineOffsets=[];let offset=0;
  for(let n=0;n<lines.length;n++){lineOffsets.push(offset);offset+=lines[n].length+(n<lines.length-1?(src.slice(offset+lines[n].length,offset+lines[n].length+2)==='\r\n'?2:1):0);}
  const sourceEnd=(line)=>lineOffsets[line]+(lines[line]||'').length;
- const add=(content,first,last)=>{const a=lineOffsets[first]??0,b=sourceEnd(last);html+=`<div class="md-block" data-start="${a}" data-end="${b}" data-first="${first+1}" data-last="${last+1}">${content}<button class="md-edit-trigger" type="button" title="이 영역의 Markdown 소스 편집">Edit</button></div>`;};
+ const add=(content,first,last)=>{const a=lineOffsets[first]??0,b=sourceEnd(last);html+=`<div class="md-block" data-start="${a}" data-end="${b}" data-first="${first+1}" data-last="${last+1}">${content}<button class="md-edit-trigger" type="button" title="Edit this Markdown section">Edit</button></div>`;};
  const slug=s=>{let base=s.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu,'').replace(/\s+/g,'-')||'section';slugCounts[base]=(slugCounts[base]||0)+1;return slugCounts[base]>1?base+'-'+slugCounts[base]:base};
  const isTable=(n)=>n+1<lines.length&&/^\s*\|?[\s:-]+(?:\|[\s:-]+)+\|?\s*$/.test(lines[n+1]);
  while(i<lines.length){
@@ -174,8 +174,8 @@ function renderMarkdown(src){
 }
 function fileLabel(f){return f.webkitRelativePath||f.name;}
 function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
-function loadFiles(fileList){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name));sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">선택한 위치에서 Markdown 파일을 찾지 못했습니다.</div>'}$('count').textContent=docs.length+'개';}
-function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">파일이 없습니다.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],window.fileHandles?.get(docs[i])||null));}
+function loadFiles(fileList){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name));sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected location.</div>'}$('count').textContent=docs.length+'';}
+function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],window.fileHandles?.get(docs[i])||null));}
 let activeHandle=null,editState=null;
 async function readHandle(handle){return await (await handle.getFile()).text();}
 async function showDoc(file,handle=null){
@@ -185,12 +185,12 @@ async function showDoc(file,handle=null){
  let read,readWarning='';
  try{read=handle?await readHandle(handle):await file.text();}
  catch(err){
-  if(handle){try{read=await file.text();readWarning=' · 파일 핸들 재조회 실패, 마지막 읽기본 표시';activeHandle=null;}
-   catch(fallbackErr){readWarning='';$('viewer').innerHTML='<div class="empty"><div><strong>문서를 읽을 수 없습니다.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'<br>파일이 이동·삭제되었거나 접근 권한이 만료되었을 수 있습니다. 폴더를 다시 열어주세요.</div></div>';$('status').textContent='문서 읽기 실패 · '+err.name;return;}}
-  else{$('viewer').innerHTML='<div class="empty"><div><strong>문서를 읽을 수 없습니다.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'</div></div>';$('status').textContent='문서 읽기 실패 · '+err.name;return;}
+  if(handle){try{read=await file.text();readWarning=' · Could not refresh the file handle; showing the last readable copy';activeHandle=null;}
+   catch(fallbackErr){readWarning='';$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'<br>The file may have been moved or deleted, or access permission may have expired. Please reopen the folder.</div></div>';$('status').textContent='Document read failed · '+err.name;return;}}
+  else{$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'</div></div>';$('status').textContent='Document read failed · '+err.name;return;}
  }
  lastText=String(read);$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';
- $('status').textContent=fileLabel(file)+(activeHandle?' · 편집 가능':' · 읽기 전용 (저장 시 파일 다운로드)')+readWarning;
+ $('status').textContent=fileLabel(file)+(activeHandle?' · Editable':' · Read-only (Save downloads a copy)')+readWarning;
  $('search').disabled=false;$('searchButton').disabled=false;$('searchClear').disabled=!$('search').value;buildToc();wireEditButtons();
 }
 function wireEditButtons(){
@@ -200,8 +200,8 @@ function wireEditButtons(){
 }
 function openBlockEditor(target){
  const blocks=[...$('viewer').querySelectorAll('.md-block')],index=blocks.indexOf(target);let first=index;
- // 위쪽 요소와의 실제 화면 간격이 가까운 동안 문맥을 함께 포함한다.
- // 표는 DOM에서 하나의 블록이므로 어느 셀에서든 표 전체가 선택된다.
+ // Include nearby preceding content when it is visually close.
+ // A table is one block, so selecting any cell selects the entire table.
  while(first>0){
   const current=blocks[first],previous=blocks[first-1];
   const gap=current.getBoundingClientRect().top-previous.getBoundingClientRect().bottom;
@@ -211,9 +211,9 @@ function openBlockEditor(target){
  const selected=blocks.slice(first,index+1),start=Number(selected[0].dataset.start),end=Number(selected[selected.length-1].dataset.end);
  editState={start,end,original:lastText.slice(start,end),file:activeFile,handle:activeHandle};
  selected.forEach(b=>b.classList.add('md-editing-target'));
- $('editTitle').textContent='Markdown 부분 편집';
- $('editRange').textContent=`원본 ${selected[0].dataset.first}–${selected[selected.length-1].dataset.last}행`;
- $('editHint').textContent=activeHandle?'저장하면 원본 파일의 선택 영역만 교체합니다.':'파일 핸들이 없어 Save 시 수정본을 다운로드합니다.';
+ $('editTitle').textContent='Edit Markdown section';
+ $('editRange').textContent=`Source lines ${selected[0].dataset.first}–${selected[selected.length-1].dataset.last}`;
+ $('editHint').textContent=activeHandle?'Save replaces only the selected section in the original file.':'No file handle is available. Save downloads the edited copy.';
  $('editSource').value=editState.original;$('editOverlay').classList.remove('hidden');$('editSource').focus();
 }
 function closeEditor(){ $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));editState=null;}
@@ -237,15 +237,15 @@ async function saveEditor(){
    activeFile=fresh;activeHandle=editState.handle;
    sortDocs();drawList();
    lastText=updated;$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';buildToc();wireEditButtons();
-   $('status').textContent=fileLabel(activeFile)+' · 저장 완료';
+   $('status').textContent=fileLabel(activeFile)+' · Saved successfully';
   }else{
    const blob=new Blob([updated],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
    a.href=url;a.download=activeFile?.name||'document.md';a.click();URL.revokeObjectURL(url);
    lastText=updated;$('viewer').innerHTML='<article class="doc">'+renderMarkdown(lastText)+'</article>';buildToc();wireEditButtons();
-   $('status').textContent='수정본 다운로드 완료 · 원본 파일은 변경되지 않았습니다';
+   $('status').textContent='Edited copy downloaded · Original file unchanged';
   }
   closeEditor();
- }catch(err){$('editHint').textContent='저장하지 못했습니다: '+err.message;}
+ }catch(err){$('editHint').textContent='Could not save: '+err.message;}
 }
 
 function highlightText(text,query){
@@ -264,7 +264,7 @@ async function runSearch(){
  const query=$('search').value.trim();
  if(!query||!docs.length){closeSearchDropdown();return;}
  $('searchButton').disabled=true;
- $('status').textContent='문서 검색 중...';
+ $('status').textContent='Searching documents...';
  const q=query.toLocaleLowerCase(), grouped=[],unreadable=[];
  try{for(const file of docs){
   let content;
@@ -292,10 +292,10 @@ async function runSearch(){
   <div class="search-result-title"><span class="file-icon">▧</span>${esc(group.file.name)}</div>
   ${group.file.webkitRelativePath?`<div class="search-result-path">${esc(group.file.webkitRelativePath)}</div>`:''}
   <div class="search-result-excerpt">${group.matches.map(m=>m.context.map(c=>`<span class="excerpt-line">${highlightText(c.text,query)}</span>`).join('')).join('<span class="excerpt-line" aria-hidden="true">&hellip;</span>')}</div>
- </div>`).join(''):'<div class="search-empty">검색어와 일치하는 문서를 찾지 못했습니다.</div>'}
+ </div>`).join(''):'<div class="search-empty">No documents matched your search.</div>'}
  </section>`;
  $('searchDropdown').classList.remove('hidden');
- $('status').textContent=`${total}개 문서에서 검색 결과를 찾았습니다.`+(unreadable.length?` · 읽지 못한 문서 ${unreadable.length}개 제외`:'');
+ $('status').textContent=`${total} document(s) matched your search.`+(unreadable.length?` · ${unreadable.length} unreadable document(s) skipped`:'');
  document.querySelectorAll('.search-result').forEach(el=>{
   const open=()=>openSearchResult(grouped[Number(el.dataset.result)],query);
   el.addEventListener('click',open);
@@ -331,7 +331,7 @@ async function openSearchResult(group,query){
   targetBlock.scrollIntoView({behavior:'smooth',block:'center'});
  }
 }
-function buildToc(){const hs=[...$('viewer').querySelectorAll('h1,h2,h3,h4,h5,h6')];$('toc').innerHTML=hs.length?hs.map(h=>`<a class="level-${h.tagName[1]}" href="#${h.id}">${h.textContent}</a>`).join(''):'<div class="status">제목이 없습니다.</div>';}
+function buildToc(){const hs=[...$('viewer').querySelectorAll('h1,h2,h3,h4,h5,h6')];$('toc').innerHTML=hs.length?hs.map(h=>`<a class="level-${h.tagName[1]}" href="#${h.id}">${h.textContent}</a>`).join(''):'<div class="status">No headings found.</div>';}
 let directoryReadIssues=[];
 async function walkDirectory(dir,path=''){
  const found=[];
@@ -343,42 +343,42 @@ async function walkDirectory(dir,path=''){
    try{const file=await handle.getFile();Object.defineProperty(file,'webkitRelativePath',{value:itemPath,configurable:true});found.push({file,handle});}
    catch(err){directoryReadIssues.push({path:itemPath,error:err});}
   }
- }}catch(err){directoryReadIssues.push({path:path||'선택한 폴더',error:err});}
+ }}catch(err){directoryReadIssues.push({path:path||'Selected folder',error:err});}
  return found;
 }
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  if(window.showOpenFilePicker){
   try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
-   docs=[];const pairs=[];for(const h of handles){const f=await h.getFile();docs.push(f);pairs.push([f,h]);}window.fileHandles=new WeakMap(pairs);sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'개';
-  }catch(e){if(e.name!=='AbortError')alert('파일을 열지 못했습니다: '+e.message);}
+   docs=[];const pairs=[];for(const h of handles){const f=await h.getFile();docs.push(f);pairs.push([f,h]);}window.fileHandles=new WeakMap(pairs);sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'';
+  }catch(e){if(e.name!=='AbortError')alert('Could not open file: '+e.message);}
  }else $('fileInput').click();
 };
 $('openFolder').onclick=async()=>{
  if(window.showDirectoryPicker){
-  try{const dir=await window.showDirectoryPicker({mode:'readwrite'});activeDirectoryHandle=dir;directoryReadIssues=[];const items=await walkDirectory(dir);docs=items.map(x=>x.file);window.fileHandles=new WeakMap(items.map(x=>[x.file,x.handle]));sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)await showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'개';if(directoryReadIssues.length)$('status').textContent+=` · 접근할 수 없는 항목 ${directoryReadIssues.length}개 제외`;}
-  catch(e){if(e.name!=='AbortError')alert('폴더를 열지 못했습니다: '+e.message);}
+  try{const dir=await window.showDirectoryPicker({mode:'readwrite'});activeDirectoryHandle=dir;directoryReadIssues=[];const items=await walkDirectory(dir);docs=items.map(x=>x.file);window.fileHandles=new WeakMap(items.map(x=>[x.file,x.handle]));sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)await showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'';if(directoryReadIssues.length)$('status').textContent+=` · inaccessible item(s) ${directoryReadIssues.length} skipped`;}
+  catch(e){if(e.name!=='AbortError')alert('Could not open folder: '+e.message);}
  }else $('folderInput').click();
 };
 $('fileInput').onchange=e=>loadFiles(e.target.files);$('folderInput').onchange=e=>{activeDirectoryHandle=null;loadFiles(e.target.files);};
 $('refreshPage').onclick=async()=>{
- if(!activeFile){$('status').textContent='새로고침할 문서가 없습니다.';return;}
+ if(!activeFile){$('status').textContent='There is no document to refresh.';return;}
  const handle=activeHandle||window.fileHandles?.get(activeFile)||null;
- if(!handle){$('status').textContent='읽기 전용으로 열린 파일은 원본 재조회가 불가능합니다. 폴더 열기 또는 파일 핸들로 다시 열어주세요.';return;}
- try{const fresh=await handle.getFile();const old=activeFile,index=docs.indexOf(old);if(index>=0)docs[index]=fresh;window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);activeFile=fresh;activeHandle=handle;await showDoc(fresh,handle);$('status').textContent=fileLabel(fresh)+' · 새로고침 완료';}
- catch(err){$('status').textContent='페이지 새로고침 실패: '+err.message;}
+ if(!handle){$('status').textContent='A file opened in read-only mode cannot be refreshed from its source. Reopen it using Open Folder or a file handle.';return;}
+ try{const fresh=await handle.getFile();const old=activeFile,index=docs.indexOf(old);if(index>=0)docs[index]=fresh;window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);activeFile=fresh;activeHandle=handle;await showDoc(fresh,handle);$('status').textContent=fileLabel(fresh)+' · Refresh complete';}
+ catch(err){$('status').textContent='Page refresh failed: '+err.message;}
 };
 $('refreshFolder').onclick=async()=>{
- if(!activeDirectoryHandle){$('status').textContent='폴더 핸들이 없습니다. 폴더 열기로 다시 선택해 주세요.';return;}
+ if(!activeDirectoryHandle){$('status').textContent='No folder handle is available. Please select the folder again using Open Folder.';return;}
  try{
   const oldLabel=activeFile?fileLabel(activeFile):null;
   directoryReadIssues=[];const items=await walkDirectory(activeDirectoryHandle);
   const freshDocs=items.map(x=>x.file),freshHandles=new WeakMap(items.map(x=>[x.file,x.handle]));
   docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
   activeFile=docs.find(f=>fileLabel(f)===oldLabel)||docs[0]||null;drawList();
-  if(activeFile)await showDoc(activeFile,freshHandles.get(activeFile));else $('viewer').innerHTML='<div class="empty">선택한 폴더에서 Markdown 파일을 찾지 못했습니다.</div>';
-  $('count').textContent=docs.length+'개';$('status').textContent='폴더 목록 새로고침 완료 · '+docs.length+'개'+(directoryReadIssues.length?` · 접근할 수 없는 항목 ${directoryReadIssues.length}개 제외`:'');
- }catch(err){$('status').textContent='폴더 새로고침 실패: '+err.message;}
+  if(activeFile)await showDoc(activeFile,freshHandles.get(activeFile));else $('viewer').innerHTML='<div class="empty">Selected folder에서 Markdown 파일을 찾지 못했습니다.</div>';
+  $('count').textContent=docs.length+'';$('status').textContent='폴더 목록 Refresh complete · '+docs.length+''+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
+ }catch(err){$('status').textContent='Folder refresh failed: '+err.message;}
 };
 $('sortMode').onchange=e=>{sortMode=e.target.value;sortDocs();drawList();};
 $('searchButton').onclick=runSearch;
