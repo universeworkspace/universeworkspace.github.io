@@ -149,7 +149,7 @@ function renderMarkdown(src){
    const bodyHtml=renderMarkdown(body.join('\n').replace(/\n+$/,''));
    add('<section class="md-admonition admonition-'+esc(type)+' admonition-'+tone+'"><div class="md-admonition-title"><span class="md-admonition-icon" aria-hidden="true">'+symbol+'</span><strong>'+inline(title)+'</strong></div><div class="md-admonition-body">'+bodyHtml+'</div></section>',first,Math.max(first,i-1));continue;
   }
-  if(/^```|^~~~/.test(l)){let fence=l.slice(0,3),lang=l.slice(3).trim().toLowerCase();i++;let code=[];while(i<lines.length&&!lines[i].startsWith(fence)){code.push(lines[i++])}if(i<lines.length)i++;if(lang==='mermaid'){add('<pre class="mermaid">'+esc(code.join('\n'))+'</pre>',first,Math.max(first,i-1));}else{add(`<pre><code class="language-${esc(lang)}">${esc(code.join('\n'))}</code></pre>`,first,Math.max(first,i-1));}continue}
+  if(/^```|^~~~/.test(l)){let fence=l.slice(0,3),lang=l.slice(3).trim().toLowerCase();i++;let code=[];while(i<lines.length&&!lines[i].startsWith(fence)){code.push(lines[i++])}if(i<lines.length)i++;const codeText=code.join('\n');const looksLikeMermaid=/^\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|quadrantChart|xychart-beta|block-beta|gitGraph|sankey-beta|architecture-beta)\b/m.test(codeText);if(lang==='mermaid'||looksLikeMermaid){add('<pre class="mermaid">'+esc(codeText)+'</pre>',first,Math.max(first,i-1));}else{add(`<pre><code class="language-${esc(lang)}">${esc(codeText)}</code></pre>`,first,Math.max(first,i-1));}continue}
   let hm=l.match(/^(#{1,6})\s+(.+?)\s*#*$/);
   if(hm){let level=hm[1].length,txt=hm[2];add(`<h${level} id="${slug(txt)}">${inline(txt)}</h${level}>`,first,first);i++;continue}
   if(isTable(i)){
