@@ -114,6 +114,7 @@
     "02 · Edit": "02 · 문서 수정",
     "Start creating →": "작성 시작 →",
     "Open the editor →": "편집기 열기 →",
-    "Choose a workspace": "작업 환경 선택"
+    "Choose a workspace": "작업 환경 선택",
+    "Create · Markdown Workspace": "새 문서 작성 · Markdown Workspace"
   }
 }
