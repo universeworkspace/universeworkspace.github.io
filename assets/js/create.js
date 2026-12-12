@@ -8,6 +8,7 @@ function inline(s){
   const brTokens=[];
   s=s.replace(/<br\s*\/?\s*>/gi,()=>{const key='\u0000BR_TOKEN_'+brTokens.length+'\u0000';brTokens.push('<br>');return key;});
   let out=esc(s);
+  out=out.replace(/\\\\\|/g,'|');
   out=out.replace(/\u0000BR_TOKEN_(\d+)\u0000/g,(m,n)=>brTokens[Number(n)]);
   out=out.replace(/\x60([^\x60]+)\x60/g,(m,c)=>hold('<code>'+esc(c)+'</code>'));
   out=out.replace(/!\[([^\]]*)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<img alt="'+esc(a)+'" src="'+esc(u)+'" title="'+esc(t||'')+'">'));
@@ -29,7 +30,13 @@ function fixedTableInfo(line){
  return ranges;
 }
 function fixedCells(line,ranges){
- return ranges.map(([start,end],idx)=>line.slice(start,idx===ranges.length-1?undefined:end).trim());
+ // The dashed ranges mark each column's width; split at the gaps between them.
+ const boundaries=[];
+ for(let i=1;i<ranges.length;i++)boundaries.push(Math.floor((ranges[i-1][1]+ranges[i][0])/2));
+ const cells=[];let start=0;
+ for(const end of boundaries){cells.push(line.slice(start,end).trim());start=end;}
+ cells.push(line.slice(start).trim());
+ return cells;
 }
 function simpleTableStart(lines,start){
  // Pandoc simple-table 형태: 상단 경계선, 한 줄 이상의 헤더,
