@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Create and refine Markdown documents with a live preview.">
+<title>Create · Markdown Workspace</title>
+<link rel="stylesheet" href="/assets/css/create.css">
+</head>
+<body>
+<header>
+ <a class="brand" href="/">Markdown <span>Workspace</span></a>
+ <nav class="workspace-nav" aria-label="Workspace navigation">
+  <a href="/" data-page="home">Home</a>
+  <a href="/create.html" data-page="create" aria-current="page">Create</a>
+  <a href="/edit.html" data-page="edit">Edit</a>
+  <a class="introduction-link" href="/introduction/">Introduction</a>
+  <a class="language-link" href="/create.html?lang=ko">Korean</a>
+ </nav>
+</header>
+<main class="create-layout">
+ <section class="create-head">
+  <input id="filename" class="create-name" value="Untitled.md" aria-label="Document filename">
+  <span id="status" class="create-status">Write a Markdown document and review it in the preview.</span>
+  <button class="btn" id="clear" type="button">New document</button>
+  <button class="btn primary" id="save" type="button">Save</button>
+ </section>
+ <section class="create-main">
+  <div class="create-pane">
+   <div class="create-pane-head">MARKDOWN</div>
+   <div class="markdown-toolbar">
+    <button type="button" data-before="**" data-after="**" title="Bold">B</button>
+    <button type="button" data-before="*" data-after="*" title="Italic"><i>I</i></button>
+    <button type="button" data-before="## " data-after="" title="Heading">H</button>
+    <button type="button" data-before="[" data-after="](https://)" title="Link">Link</button>
+    <button type="button" data-before="- " data-after="" title="List">List</button>
+    <button type="button" data-before="> " data-after="" title="Quote">Quote</button>
+    <button type="button" data-before="" data-after="" title="Code block">Code</button>
+   </div>
+   <textarea id="source" spellcheck="false" placeholder="# New document title
+
+Write your Markdown document here."></textarea>
+  </div>
+  <div class="create-pane">
+   <div class="create-pane-head">PREVIEW</div>
+   <div id="preview" class="doc"><div class="empty">Your document preview will appear here.</div></div>
+  </div>
+ </section>
+</main>
+<script src="/assets/js/i18n.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script src="/assets/js/create.js" defer></script>
+</body>
+</html>
