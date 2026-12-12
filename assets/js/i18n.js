@@ -39,6 +39,7 @@
  fetch(dictionaryUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Translation file unavailable');return r.json();}).then(data=>{
   const map=data.translations||{};
   document.documentElement.lang=locale;
+  document.title=translateText(document.title,map);
   apply(document.body,map);
   const languageLink=document.querySelector('.language-link');
   if(languageLink){
