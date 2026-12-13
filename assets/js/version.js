@@ -7,21 +7,15 @@
     const brand = document.querySelector(".brand");
     if (!brand || brand.querySelector(".product-version")) return;
 
-    brand.style.display = "inline-flex";
-    brand.style.alignItems = "center";
-    brand.style.flexWrap = "nowrap";
-    brand.style.whiteSpace = "nowrap";
-    brand.style.width = "max-content";
-    brand.style.flex = "0 0 auto";
-
+    // Keep the brand as normal inline text so the space between its text and span is preserved.
+    // The version is a separate inline badge with a deliberate left gap.
     const badge = document.createElement("small");
     badge.className = "product-version";
     badge.textContent = `v${version.version}`;
     badge.title = [version.releaseName, version.releaseDate].filter(Boolean).join(" · ");
-    badge.style.display = "inline-flex";
-    badge.style.alignItems = "center";
-    badge.style.flex = "0 0 auto";
-    badge.style.margin = "0";
+    badge.style.display = "inline-block";
+    badge.style.marginLeft = "8px";
+    badge.style.verticalAlign = "middle";
     badge.style.color = "#98a2b3";
     badge.style.fontSize = "11px";
     badge.style.fontWeight = "500";
