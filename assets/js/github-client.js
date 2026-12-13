@@ -38,7 +38,11 @@
     let host = document.getElementById("githubConnection");
     if (!host) {
       host = element("div", { id: "githubConnection", className: "uw-github-connection" });
-      header.appendChild(host);
+    }
+    // Keep GitHub account controls in their own full-width row below the site header.
+    // Appending them inside the header makes the controls wrap and breaks the header layout.
+    if (host.parentElement !== header.parentElement || host.previousElementSibling !== header) {
+      header.insertAdjacentElement("afterend", host);
     }
     host.replaceChildren();
     const label = element("span", { className: "uw-github-label" },
