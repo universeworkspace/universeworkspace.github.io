@@ -5,26 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Markdown Workspace</title>
 <link rel="stylesheet" href="/assets/css/workspace.css?v=1.0.9">
+<link rel="stylesheet" href="/assets/css/tokens.css?v=1.0.0">
+<link rel="stylesheet" href="/assets/css/site-shell.css?v=1.0.0">
 <link rel="stylesheet" href="/assets/css/github-client.css?v=1.0.4">
 </head>
 <body>
-<header>
- <a class="brand" href="/">Markdown <span>Workspace</span></a>
- <div class="toolbar">
-  <button class="btn primary" id="loadGitHubDocs" type="button">Reload GitHub Docs</button>
-  <button class="btn" id="openFiles">Open Files</button>
-  <button class="btn" id="openFolder">Open Folder</button>
-  <button class="btn" id="refreshPage" title="Reload the current document">Refresh Page</button>
-  <button class="btn" id="refreshFolder" title="Rescan documents in the open folder">Refresh Folder</button>
-  <button class="btn" id="saveAs" disabled>Save As</button>
-  <span class="status" id="status">Read and edit selected sections · Local processing</span>
-  <div class="search-tools">
-   <input class="search" id="search" placeholder="Search all documents..." disabled>
-   <button class="btn primary search-btn" id="searchButton" disabled type="button">Search</button>
-   <button class="btn search-clear" id="searchClear" disabled type="button" title="Clear search" aria-label="Clear search">×</button>
+<header class="uw-site-header uw-editor-header">
+ <div class="uw-header-inner">
+  <a class="brand" href="/">Markdown <span>Workspace</span></a>
+  <div class="toolbar">
+   <button class="btn primary" id="loadGitHubDocs" type="button">Reload GitHub Docs</button>
+   <button class="btn" id="openFiles">Open Files</button>
+   <button class="btn" id="openFolder">Open Folder</button>
+   <button class="btn" id="refreshPage" title="Reload the current document">Refresh Page</button>
+   <button class="btn" id="refreshFolder" title="Rescan documents in the open folder">Refresh Folder</button>
+   <button class="btn" id="saveAs" disabled>Save As</button>
+   <span class="status" id="status">Read and edit selected sections · Local processing</span>
+   <div class="search-tools">
+    <input class="search" id="search" placeholder="Search all documents..." disabled>
+    <button class="btn primary search-btn" id="searchButton" disabled type="button">Search</button>
+    <button class="btn search-clear" id="searchClear" disabled type="button" title="Clear search" aria-label="Clear search">×</button>
+   </div>
+  </div>
+  <div class="uw-header-actions">
+   <nav class="uw-primary-nav" aria-label="Workspace navigation">
+    <a href="/create.html" data-page="create">Create</a>
+    <a href="/edit.html" data-page="edit" aria-current="page">Edit</a>
+    <a class="introduction-link" href="/introduction/">Introduction</a>
+   </nav>
+   <div class="uw-locale-control"><a class="language-link" href="#">Korean</a></div>
   </div>
  </div>
- <nav class="workspace-nav" aria-label="Workspace navigation"><a href="/create.html" data-page="create">Create</a><a href="/edit.html" data-page="edit" aria-current="page">Edit</a><a class="introduction-link" href="/introduction/">Introduction</a><a class="language-link" href="#">Korean</a></nav>
 </header>
 <div class="folder-bar" id="folderBar"><span class="folder-bar-label">Selected folder</span><strong id="selectedFolder" aria-live="polite">No folder selected</strong></div>
 <div class="workspace-help" role="note"><strong>Folder &amp; search scope</strong><span>Open a folder to browse its Markdown files. The selected folder path is shown without the drive letter. Search checks files directly inside the current folder only; files in subfolders are not included.</span></div>
