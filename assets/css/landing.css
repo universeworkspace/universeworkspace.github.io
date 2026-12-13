@@ -15,9 +15,6 @@ h1{font-size:clamp(30px,4.5vw,44px);line-height:1.2;letter-spacing:-.035em;margi
 .site-footer{text-align:center;color:#98a2b3;font-size:12px;margin-top:58px}
 @media(max-width:680px){.choices{grid-template-columns:1fr}.choice-card{min-height:220px;padding:24px}main{padding-top:58px}}
 
-/* Keep the language switch at the far right on wide and narrow screens. */
-.header-actions{margin-left:auto;justify-content:flex-end}
-@media(max-width:680px){}
 
 
 /* Landing page layout */
