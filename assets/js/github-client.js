@@ -4,6 +4,7 @@
   const API = "https://universeworkspace-auth.jsootv.workers.dev";
   const state = { user: null, repositories: [], selectedRepository: null, ready: false };
   let initializationSequence = 0;
+  let authenticationResolved = false;
   let repositoryChangeInProgress = false;
   let activeWrites = 0;
 
@@ -45,6 +46,7 @@
       .catch(error => console.error(error))
       .finally(() => {
         state.user = null;
+        authenticationResolved = true;
         state.repositories = [];
         state.selectedRepository = null;
         state.ready = false;
@@ -76,7 +78,7 @@
     // Keep the static sign-out element in place; only update its visibility and state.
     if (signOut && actions && locale) {
       signOut.textContent = t("Sign out");
-      signOut.hidden = !state.user;
+      if (authenticationResolved) signOut.hidden = !state.user;
       signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
     }
 
@@ -166,6 +168,7 @@
       const me = await request("/api/me");
       if (requestId !== initializationSequence) return state;
       state.user = me.user || null;
+      authenticationResolved = true;
       state.selectedRepository = me.selectedRepository || null;
       state.repositories = [];
 
@@ -183,6 +186,7 @@
       if (requestId !== initializationSequence) return state;
       if (error.status !== 401) console.error("GitHub connection could not be loaded:", error);
       state.user = null;
+      authenticationResolved = true;
       state.repositories = [];
       state.selectedRepository = null;
       state.ready = false;
