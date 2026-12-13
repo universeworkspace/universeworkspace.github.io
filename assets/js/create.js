@@ -283,6 +283,7 @@ async function refreshExistingDocuments(){
  }catch(error){$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
 }
 async function openExistingDocument(path){
+ const requestId=++openDocumentSequence;
  if(!path){
   if(dirty&&!confirm('You have unsaved changes. Leave this document and start a new one?')){
    if($('existingDocument'))$('existingDocument').value=selectedGitHubPath||'';
@@ -295,11 +296,12 @@ async function openExistingDocument(path){
   return;
  }
  try{$('status').textContent='Loading document from GitHub…';const data=await window.UWGitHub.readDocument(path);
+  if(requestId!==openDocumentSequence)return;
   selectedGitHubPath=data.path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;$('filename').value=data.name||path.split('/').pop();$('filename').readOnly=true;$('source').value=data.content||'';
   $('preview').innerHTML=renderMarkdown($('source').value);renderMermaid($('preview'));dirty=false;clearDraft();
   $('documentMode').textContent='Editing existing GitHub document · '+data.path;
   $('status').textContent='Loaded from GitHub. Changes will update this document when you press Save.';
- }catch(error){$('status').textContent='Could not open document: '+error.message;}
+ }catch(error){if(requestId===openDocumentSequence)$('status').textContent='Could not open document: '+error.message;}
 }
 async function save(){
  const name=filename(),content=$('source').value;$('filename').value=name;
@@ -325,7 +327,7 @@ restoreDraft();
 $('filename').addEventListener('input',persistDraft);
 document.querySelectorAll('.workspace-nav a').forEach(link=>link.addEventListener('click',persistDraft));
 window.addEventListener('beforeunload',()=>{if(dirty)persistDraft();});
-$('save').onclick=save;$('clear').onclick=()=>{if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;if($('existingDocument'))$('existingDocument').value='';clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';$('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';$('documentMode').textContent='New document · Not yet saved';$('status').textContent='Start writing a new document.';dirty=false;};
+$('save').onclick=save;$('clear').onclick=()=>{openDocumentSequence++;if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;if($('existingDocument'))$('existingDocument').value='';clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';$('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';$('documentMode').textContent='New document · Not yet saved';$('status').textContent='Start writing a new document.';dirty=false;};
 $('existingDocument')?.addEventListener('change',()=>openExistingDocument($('existingDocument').value));
 $('saveAs')?.addEventListener('click',async()=>{
  const current=$('filename').value.trim();
