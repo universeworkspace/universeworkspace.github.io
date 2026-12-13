@@ -268,7 +268,8 @@ function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(
 let selectedGitHubPath=null;
 async function refreshExistingDocuments(){
  const select=$('existingDocument'); if(!select)return;
- select.innerHTML='<option value="">Choose a document from GitHub…</option>';\n $('documentMode').textContent='Loading documents from GitHub…';
+ select.innerHTML='<option value="">Choose a document from GitHub…</option>';
+ $('documentMode').textContent='Loading documents from GitHub…';
  if(!window.UWGitHub?.state?.ready){$('documentMode').textContent='Connect GitHub to open existing documents.';return;}
  try{const result=await window.UWGitHub.listDocuments();
   (result.entries||[]).filter(x=>x.type==='file'&&/\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
