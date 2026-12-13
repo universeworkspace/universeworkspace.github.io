@@ -247,14 +247,14 @@ function wireLocationActions(){
 function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
 function loadFiles(fileList,{topLevelOnly=false}={}){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)&&(!topLevelOnly||!f.webkitRelativePath||!f.webkitRelativePath.includes('/'))).slice(0,500);window.fileHandles=new WeakMap();sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found directly inside the selected folder.</div>'}$('count').textContent=docs.length+'';}
 function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],entryHandle(docs[i])));}
-let activeHandle=null,editState=null;
+let activeHandle=null,editState=null,documentLoadSequence=0;
 async function readHandle(handle){return await (await handle.getFile()).text();}
 async function showDoc(file,handle=null){
  closeSearchDropdown();
  handle=handle||entryHandle(file);
  if(handle&&!file?.text){
-  try{const fresh=await handle.getFile();const relativePath=file.webkitRelativePath||file.name;if(relativePath)Object.defineProperty(fresh,'webkitRelativePath',{value:relativePath,configurable:true});const index=docs.indexOf(file);if(index>=0)docs[index]=fresh;window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);file=fresh;}
-  catch(err){$('status').textContent='Could not access '+fileLabel(file)+' · '+err.name;return;}
+  try{const fresh=await handle.getFile();if(loadId!==documentLoadSequence)return;const relativePath=file.webkitRelativePath||file.name;if(relativePath)Object.defineProperty(fresh,'webkitRelativePath',{value:relativePath,configurable:true});const index=docs.indexOf(file);if(index>=0)docs[index]=fresh;window.fileHandles ||= new WeakMap();window.fileHandles.set(fresh,handle);file=fresh;}
+  catch(err){if(loadId!==documentLoadSequence)return;$('status').textContent='Could not access '+fileLabel(file)+' · '+err.name;return;}
  }
  activeFile=file;activeHandle=handle;drawList();
  let read,readWarning='';
