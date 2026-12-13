@@ -271,7 +271,7 @@ function makeUntitledFilename(date=new Date()){
  return 'Untitled_'+stamp+'.md';
 }
 function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
-let selectedGitHubPath=null,selectedGitHubRepository=null;
+let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0;
 async function refreshExistingDocuments(){
  const select=$('existingDocument'); if(!select)return;
  select.innerHTML='<option value="">Choose a document from GitHub…</option>';
