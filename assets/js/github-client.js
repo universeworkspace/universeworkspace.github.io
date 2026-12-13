@@ -79,7 +79,7 @@
           renderConnection();
           document.dispatchEvent(new CustomEvent("uw:repository-changed", { detail: state }));
         } catch (error) {
-          alert(error.message);
+          alert(window.UWI18n ? window.UWI18n.t(error.message) : error.message);
           select.value = state.selectedRepository || "";
         }
       });
