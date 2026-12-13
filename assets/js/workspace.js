@@ -228,7 +228,7 @@ function savedLocation(){return activeFile?(activeFile.githubPath||activeFile.we
 function renderDocumentView(text){
  const location=savedLocation(),ko=document.documentElement.lang==='ko';
  const saved=activeFile?.githubPath?(ko?'GitHub 저장소에 저장됨':'Saved in the selected GitHub repository'):(ko?'선택한 로컬 폴더에 저장됨':'Saved to the selected local folder');
- const readonly=activeFile?.githubPath?(ko?'GitHub 문서는 Save로 업데이트할 수 있습니다.':'GitHub document can be updated with Save.'):(ko?'원본 파일은 읽기 전용입니다. Save As로 편집본을 저장하세요.':'Original file is read-only; use Save As to create an editable copy');
+ const readonly=activeFile?.githubPath?(ko?'각 섹션의 Edit를 눌러 수정한 뒤 GitHub에 저장할 수 있습니다.':'Use Edit on a section to update this document in GitHub.'):(ko?'원본 파일은 읽기 전용입니다. Save As로 편집본을 저장하세요.':'Original file is read-only; use Save As to create an editable copy');
  const copy=ko?'위치 복사':'Copy location',saveAs=ko?'다른 이름으로 저장':'Save As';
  return '<div class="document-location"><div class="document-location-info"><strong>'+esc(activeFile?.name||(ko?'문서':'Document'))+'</strong><span>'+esc(location)+'</span><small>'+(activeHandle?saved:readonly)+'</small></div><div class="document-location-actions"><button class="btn" id="copyLocation" type="button">'+copy+'</button><button class="btn" id="documentSaveAs" type="button">'+saveAs+'</button></div></div><article class="doc">'+renderMarkdown(text)+'</article>';
 }
@@ -321,10 +321,11 @@ function openBlockEditor(target){
  selected.forEach(b=>b.classList.add('md-editing-target'));
  $('editTitle').textContent='Edit Markdown section';
  $('editRange').textContent=`Source lines ${selected[0].dataset.first}–${selected[selected.length-1].dataset.last}`;
- $('editHint').textContent=activeHandle?'Save replaces only the selected section in the original file.':'No file handle is available. Save downloads the edited copy.';
+ $('editHint').textContent=activeFile?.githubPath?'Save to GitHub updates only the selected section.':(activeHandle?'Save replaces only the selected section in the original file.':'No file handle is available. Save downloads the edited copy.');
+ $('editSave').textContent=activeFile?.githubPath?'Save to GitHub':'Save';
  $('editSource').value=editState.original;$('editOverlay').classList.remove('hidden');$('editSource').focus();
 }
-function closeEditor(){ $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));editState=null;}
+function closeEditor(){ $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));$('editSave').textContent='Save';editState=null;}
 async function saveEditor(){
  if(!editState)return;
  const replacement=$('editSource').value;
