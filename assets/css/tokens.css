@@ -26,14 +26,6 @@
   --uw-font-sans: "Segoe UI", Arial, sans-serif;
   --uw-font-mono: Consolas, "Cascadia Code", monospace;
 
-  /* Compatibility aliases retained during page stylesheet migration. */
-  --bg: var(--uw-bg);
-  --panel: var(--uw-panel);
-  --line: var(--uw-line);
-  --text: var(--uw-text);
-  --muted: var(--uw-muted);
-  --accent: var(--uw-accent);
-  --soft: var(--uw-soft);
 }
 
 *,
