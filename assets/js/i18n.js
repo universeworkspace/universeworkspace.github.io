@@ -20,8 +20,12 @@
   }
 
   function originalText(node) {
-    if (!textSources.has(node)) textSources.set(node, node.nodeValue);
-    return textSources.get(node);
+    const current = node.nodeValue;
+    const state = textSources.get(node);
+    if (!state || current !== state.rendered) {
+      textSources.set(node, { source: current, rendered: null });
+    }
+    return textSources.get(node).source;
   }
 
   function originalAttribute(element, name) {
@@ -108,6 +112,8 @@
     if (isExcluded(node)) return;
     const source = originalText(node);
     const next = translate(source);
+    const state = textSources.get(node);
+    state.rendered = next;
     if (node.nodeValue !== next) node.nodeValue = next;
   }
 
