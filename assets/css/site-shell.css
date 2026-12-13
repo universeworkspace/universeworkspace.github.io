@@ -118,34 +118,61 @@
   text-decoration: none;
 }
 
-/* Edit toolbar shares the header row on wide screens and moves below on narrow screens. */
-.uw-editor-header .uw-header-inner { gap: 14px; }
-
-.uw-editor-header .toolbar {
+/* Editor header: keep global navigation separate from page-specific tools. */
+.uw-editor-header .uw-header-inner {
   display: flex;
-  flex: 1 1 520px;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
 
-.uw-editor-header .toolbar .status {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.uw-editor-header .uw-header-inner > .brand {
+  order: 1;
 }
 
-.uw-editor-header .search-tools {
-  flex: 0 1 320px;
-  width: auto;
-  min-width: 150px;
+.uw-editor-header .uw-header-actions {
+  order: 2;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
-.uw-editor-header .uw-header-actions { flex: 0 0 auto; }
-.uw-editor-header .uw-primary-nav { flex-wrap: nowrap; }
+.uw-editor-header .uw-primary-nav {
+  flex-wrap: nowrap;
+}
 
 .uw-editor-header .uw-primary-nav > a {
   padding-right: 8px;
   padding-left: 8px;
+}
+
+.uw-editor-header .toolbar {
+  order: 3;
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.uw-editor-header .toolbar > .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.uw-editor-header .toolbar .status {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uw-editor-header .search-tools {
+  flex: 0 1 390px;
+  width: auto;
+  min-width: 220px;
+  margin-left: auto;
 }
 
 .page {
@@ -155,18 +182,9 @@
 }
 
 @media (max-width: 980px) {
-  .uw-editor-header .uw-header-inner { flex-wrap: wrap; }
-  .uw-editor-header .uw-header-inner > .brand { order: 1; }
-  .uw-editor-header .uw-header-actions {
-    order: 2;
-    margin-left: auto;
-  }
-  .uw-editor-header .toolbar {
-    order: 3;
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-  }
-  .uw-editor-header .search-tools { flex: 1 1 240px; }
+  .uw-editor-header .uw-header-inner { gap: 8px 12px; }
+  .uw-editor-header .toolbar .status { display: none; }
+  .uw-editor-header .search-tools { flex: 1 1 260px; }
 }
 
 @media (max-width: 680px) {
