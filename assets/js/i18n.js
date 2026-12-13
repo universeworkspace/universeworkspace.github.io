@@ -69,7 +69,7 @@
       if (template) return interpolate(template, { count: match[1], path: match[2] });
     }
 
-    match = trimmed.match(/^Folder list loaded · (\\d+) Markdown files in this folder$/);
+    match = trimmed.match(/^Folder list loaded · (\d+) Markdown files in this folder$/);
     if (match && dictionary["messages.folderListLoaded"]) {
       return interpolate(dictionary["messages.folderListLoaded"], { count: match[1] });
     }
@@ -97,7 +97,7 @@
       }
     }
 
-    match = trimmed.match(/^(\\d+) unreadable document\\(s\\) skipped$/);
+    match = trimmed.match(/^(\d+) unreadable document\(s\) skipped$/);
     if (match && dictionary["messages.unreadableSkipped"]) {
       return interpolate(dictionary["messages.unreadableSkipped"], { count: match[1] });
     }
