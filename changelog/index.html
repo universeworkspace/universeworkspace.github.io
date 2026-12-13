@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Markdown Workspace release history and version changes.">
+<title>Release History · Markdown Workspace</title>
+<link rel="stylesheet" href="/assets/css/introduction.css">
+</head>
+<body>
+<header class="site-header">
+ <a class="brand" href="/">Markdown <span>Workspace</span></a>
+ <nav class="header-links" aria-label="Main navigation">
+  <a href="/">Workspace</a>
+  <a href="/introduction/">Introduction</a>
+ </nav>
+</header>
+<main class="page">
+ <section class="hero">
+  <div class="eyebrow">Markdown Workspace</div>
+  <h1>Release history</h1>
+  <p class="lead">A record of notable features, improvements, and fixes in each release.</p>
+ </section>
+ <div class="content">
+  <article>
+   <section>
+    <h2>Version 1.0.0</h2>
+    <p><strong>Release date:</strong> December 14, 2026</p>
+    <p>This release establishes the project's centralized version and release-history policy.</p>
+    <h3>Added</h3>
+    <ul>
+     <li>Centralized release metadata in <code>assets/data/version.json</code>.</li>
+     <li>A shared version display for the workspace pages.</li>
+     <li>A dedicated release-history page.</li>
+     <li>GitHub repository connection and document management.</li>
+     <li>A unified Create workflow for creating new documents and editing selected existing documents.</li>
+     <li>Save As support for creating a separate copy of an existing document.</li>
+     <li>Document browsing, reading, searching, and section-level editing.</li>
+    </ul>
+    <h3>Improved</h3>
+    <ul>
+     <li>GitHub document search reads the actual contents of repository documents.</li>
+     <li>Repository switching protects the currently open document from being saved to a different repository accidentally.</li>
+     <li>Switching documents warns before discarding unsaved edits.</li>
+     <li>Creating a document prevents accidental overwriting when the target path already exists.</li>
+     <li>English and Korean usage guides describe the unified document workflow.</li>
+    </ul>
+   </section>
+   <section>
+    <h2>Versioning policy</h2>
+    <ul>
+     <li>The current release version is maintained in <code>assets/data/version.json</code>.</li>
+     <li>Every release must have a corresponding entry in <code>CHANGELOG.md</code>.</li>
+     <li>Use Semantic Versioning: MAJOR.MINOR.PATCH.</li>
+     <li>Update the version metadata and changelog together in the same release change.</li>
+    </ul>
+   </section>
+   <footer class="site-footer">Markdown Workspace · <a href="/">Workspace</a></footer>
+  </article>
+  <aside class="side">
+   <h2>Release</h2>
+   <a href="#version-1-0-0">Version 1.0.0</a>
+   <a href="#versioning-policy">Versioning policy</a>
+  </aside>
+ </div>
+</main>
+<script src="/assets/js/version.js" defer></script>
+</body>
+</html>
