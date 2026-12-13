@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Learn how to open, read, edit, search, and save local Markdown documents with Markdown Workspace.">
+<meta name="description" content="Learn how to connect GitHub, manage repository documents, and work with local Markdown files.">
 <title>Introduction · Markdown Workspace</title>
 <link rel="stylesheet" href="/assets/css/introduction.css">
+<link rel="stylesheet" href="/assets/css/github-client.css">
 </head>
 <body>
 <header class="site-header">
@@ -19,7 +20,7 @@
  <section class="hero">
   <div class="eyebrow">Introduction</div>
   <h1>Work with your Markdown files, right in your browser.</h1>
-  <p class="lead">Markdown Workspace is a lightweight browser-based tool for opening, reading, editing, searching, and saving Markdown documents stored on your own computer.</p>
+  <p class="lead">Markdown Workspace is a lightweight browser-based tool for creating, reading, editing, searching, and saving Markdown documents. Connect a GitHub repository to manage your documents centrally, or continue working with files stored on your own computer.</p>
   <div class="actions">
    <a class="action primary" href="/">Open Markdown Workspace</a>
    <a class="action" href="#getting-started">How to get started</a>
@@ -38,6 +39,13 @@
      <li>Search includes only files directly inside the current folder. For performance reasons, documents inside subfolders are not searched.</li>
     </ul>
     <div class="note">Opening a folder creates a list of file names and handles first. A document's contents are read only when you select that document.</div>
+   </section>
+   <section id="github">
+    <h2>Connect a GitHub repository</h2>
+    <p>Use <strong>Connect GitHub</strong> in the workspace header to sign in and authorize the UniverseWorkspace GitHub App. Select the private repository you want the workspace to manage.</p>
+    <p>On the Edit page, choose <strong>Load GitHub Docs</strong> to list Markdown documents stored in the repository's <code>documents</code> folder. Select a document to open it. Use the section-level <strong>Edit</strong> control and save your changes to update the GitHub document.</p>
+    <p>On the Create page, Save writes a new document to the selected repository. The document is stored under <code>documents/</code>.</p>
+    <div class="note">GitHub sign-in and repository authorization are handled by the UniverseWorkspace authentication service. The browser does not receive the GitHub App private key or installation access token.</div>
    </section>
    <section id="reading">
     <h2>Read and navigate</h2>
@@ -77,6 +85,7 @@
   <aside class="side">
    <h2>On this page</h2>
    <a href="#getting-started">Getting started</a>
+   <a href="#github">Connect a GitHub repository</a>
    <a href="#reading">Read and navigate</a>
    <a href="#editing">Edit Markdown sections</a>
    <a href="#saving">Save and file locations</a>
@@ -85,5 +94,6 @@
   </aside>
  </div>
 </main>
+<script src="/assets/js/github-client.js" defer></script>
 </body>
 </html>
