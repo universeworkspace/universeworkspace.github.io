@@ -396,6 +396,17 @@ function highlightText(text,query){
  out.push(esc(text.slice(from)));return out.join('');
 }
 let searchSequence=0,searchResultSequence=0;
+window.addEventListener('resize',()=>{if(!$('searchDropdown').classList.contains('hidden'))positionSearchDropdown();});
+function positionSearchDropdown(){
+ const header=document.querySelector('.uw-editor-header');
+ if(!header)return;
+ let bottom=header.getBoundingClientRect().bottom;
+ for(const selector of ['#githubConnectionRow','#folderBar.visible','.workspace-help']){
+  const el=document.querySelector(selector);
+  if(el)bottom=Math.max(bottom,el.getBoundingClientRect().bottom);
+ }
+ $('searchDropdown').style.setProperty('--uw-search-dropdown-top',Math.ceil(bottom)+'px');
+}
 function closeSearchDropdown(){
  $('searchDropdown').classList.add('hidden');
  $('searchDropdown').innerHTML='';
@@ -448,6 +459,7 @@ async function runSearch(){
   <div class="search-result-excerpt">${group.matches.map(m=>m.context.map(c=>`<span class="excerpt-line">${highlightText(c.text,query)}</span>`).join('')).join('<span class="excerpt-line" aria-hidden="true">&hellip;</span>')}</div>
  </div>`).join(''):'<div class="search-empty">No documents matched your search.</div>'}
  </section>`;
+ positionSearchDropdown();
  $('searchDropdown').classList.remove('hidden');
  $('status').textContent=`${total} document(s) matched your search.`+(unreadable.length?` · ${unreadable.length} unreadable document(s) skipped`:'');
  document.querySelectorAll('.search-result').forEach(el=>{
