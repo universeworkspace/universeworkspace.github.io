@@ -35,7 +35,7 @@
     return node;
   }
 
-  function renderConnection() {
+  function renderConnection(options = {}) {
     const header = document.querySelector("header");
     if (!header) return;
 
@@ -85,6 +85,10 @@
     } else if (signOut) {
       signOut.remove();
     }
+
+    // The account action can be rendered as soon as /api/me resolves.
+    // Repository controls wait until their own data request has completed.
+    if (options.accountOnly) return;
 
     // Repository selection and repository refresh are only relevant to document work pages.
     let row = document.getElementById("githubConnectionRow");
@@ -173,6 +177,11 @@
       state.user = me.user || null;
       state.selectedRepository = me.selectedRepository || null;
       state.repositories = [];
+
+      // Show or remove the account action immediately after authentication is known.
+      // Do not wait for the separate repository-list request.
+      renderConnection({ accountOnly: true });
+
       if (me.appInstalled) {
         const result = await request("/api/repositories");
         if (requestId !== initializationSequence) return state;
