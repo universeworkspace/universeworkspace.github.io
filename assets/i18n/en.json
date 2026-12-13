@@ -195,6 +195,7 @@
     "Markdown files found": "Markdown files found",
     "Scanning selected folder · {count} Markdown files found": "Scanning selected folder · {count} Markdown files found",
     "GitHub document": "GitHub document",
-    "messages.unreadableSkipped": "messages.unreadableSkipped"
+    "messages.unreadableSkipped": "messages.unreadableSkipped",
+    "messages.folderListLoaded": "messages.folderListLoaded"
   }
 }
