@@ -61,3 +61,31 @@
     flex: 1 1 220px;
   }
 }
+
+/* Global account action: immediately before the language switcher. */
+.uw-signout-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--uw-line-strong);
+  border-radius: var(--uw-radius-sm);
+  background: var(--uw-panel);
+  color: var(--uw-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.uw-signout-button:hover:not(:disabled) {
+  background: var(--uw-soft);
+  color: var(--uw-accent-hover);
+}
+
+.uw-signout-button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
