@@ -1,5 +1,3 @@
-
-:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#e4e7ec;--text:#20242b;--muted:#667085;--accent:#3569b7;--soft:#eef3fa}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 "Segoe UI",Arial,sans-serif}
 .toolbar{display:flex;gap:8px;align-items:center;flex:1}.btn{border:1px solid #d0d5dd;background:#fff;border-radius:6px;padding:7px 11px;color:#344054;cursor:pointer;font:inherit}.btn:hover{background:#f8fafc}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.search-tools{margin-left:auto;display:flex;align-items:center;gap:6px;width:min(390px,42%)}
 .search{min-width:0;flex:1;padding:8px 10px;border:1px solid #d0d5dd;border-radius:6px;font:inherit}
