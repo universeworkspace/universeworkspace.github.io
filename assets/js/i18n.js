@@ -159,7 +159,7 @@
   function updateLanguageControl() {
     const link = document.querySelector(".language-link");
     if (!link) return;
-    link.href = "#language";
+    link.href = window.location.pathname + (locale === "ko" ? "?lang=en" : "?lang=ko");
     link.textContent = locale === "ko" ? "English" : "Korean";
     link.setAttribute("aria-label", locale === "ko" ? "Switch to English" : "Switch to Korean");
   }
