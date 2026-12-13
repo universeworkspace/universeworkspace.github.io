@@ -180,6 +180,11 @@
     "MARKDOWN": "MARKDOWN",
     "PREVIEW": "미리보기",
     "Open existing document": "기존 문서 열기",
-    "Refresh list": "목록 새로고침"
+    "Refresh list": "목록 새로고침",
+    "messages.searchOneResult": "{count}개 문서 일치",
+    "messages.searchManyResults": "{count}개 문서 일치",
+    "messages.searchStatus": "검색어가 {count}개 문서에서 발견되었습니다.",
+    "messages.loadedDocuments": "{path}에서 {count}개 문서를 불러왔습니다.",
+    "messages.noMarkdownAtPath": "{path}에서 Markdown 문서를 찾지 못했습니다."
   }
 }
