@@ -277,7 +277,17 @@ async function refreshExistingDocuments(){
  }catch(error){$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
 }
 async function openExistingDocument(path){
- if(!path){selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;$('documentMode').textContent='New document · Not yet saved';return;}
+ if(!path){
+  if(dirty&&!confirm('You have unsaved changes. Leave this document and start a new one?')){
+   if($('existingDocument'))$('existingDocument').value=selectedGitHubPath||'';
+   return;
+  }
+  selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;$('documentMode').textContent='New document · Not yet saved';return;
+ }
+ if(dirty&&path!==selectedGitHubPath&&!confirm('You have unsaved changes. Discard them and open the selected document?')){
+  if($('existingDocument'))$('existingDocument').value=selectedGitHubPath||'';
+  return;
+ }
  try{$('status').textContent='Loading document from GitHub…';const data=await window.UWGitHub.readDocument(path);
   selectedGitHubPath=data.path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;$('filename').value=data.name||path.split('/').pop();$('filename').readOnly=true;$('source').value=data.content||'';
   $('preview').innerHTML=renderMarkdown($('source').value);renderMermaid($('preview'));dirty=false;clearDraft();
