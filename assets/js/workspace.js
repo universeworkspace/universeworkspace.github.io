@@ -645,7 +645,7 @@ document.addEventListener('uw:github-state-changed',event=>{
 document.addEventListener('uw:repository-changed',()=>{searchSequence++;directoryLoadSequence++;githubLoadSequence++;githubLoadInProgress=false;documentLoadSequence++;docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
- searchSequence++;
+ searchSequence++;directoryLoadSequence++;
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
  if(window.showOpenFilePicker){
   try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
@@ -655,6 +655,7 @@ $('openFiles').onclick=async()=>{
  }else $('fileInput').click();
 };
 $('openFolder').onclick=async()=>{
+ directoryLoadSequence++;
  if(window.showDirectoryPicker){
   const button=$('openFolder');button.disabled=true;
   try{
