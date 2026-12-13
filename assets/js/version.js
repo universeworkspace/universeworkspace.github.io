@@ -25,7 +25,7 @@
   }
 
   function addChangelogLink(url) {
-    const nav = document.querySelector(".header-actions, .workspace-nav, .header-links");
+    const nav = document.querySelector(".uw-primary-nav, .header-actions, .workspace-nav, .header-links");
     if (!nav || nav.querySelector(".release-history-link")) return;
 
     const link = document.createElement("a");
