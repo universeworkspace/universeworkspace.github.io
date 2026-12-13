@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 "Segoe UI",Arial,sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.page{max-width:1000px;margin:42px auto 72px;padding:0 24px}
+.page{margin:42px auto 72px;padding:0 var(--uw-page-gutter)}
 .hero{padding:38px 0 32px;border-bottom:1px solid var(--line)}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.18;letter-spacing:-.035em;margin:10px 0 14px}
@@ -31,3 +31,18 @@ code{font-family:Consolas,"Courier New",monospace;font-size:.9em;font-weight:600
 /* Keep the language switch at the far right on both introduction pages. */
 .header-links{margin-left:auto;justify-content:flex-end}
 @media(max-width:760px){}
+
+
+/* Shared content-page rhythm */
+body{min-height:100vh}
+.page{width:min(var(--uw-content-width),100%)}
+.hero{padding:42px 0 34px}
+.content{gap:clamp(28px,4vw,52px);padding-top:34px}
+article{min-width:0}
+.side{max-height:calc(100vh - 48px);overflow:auto}
+@media(max-width:760px){
+ .page{margin:20px auto 44px}
+ .hero{padding:26px 0}
+ .content{padding-top:24px;gap:20px}
+ .side{max-height:none}
+}
