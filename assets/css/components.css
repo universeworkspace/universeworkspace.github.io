@@ -8,7 +8,7 @@
   border: 1px solid var(--uw-line-strong);
   border-radius: var(--uw-radius-sm);
   background: var(--uw-panel);
-  color: #344054;
+  color: var(--uw-text-secondary);
   font: inherit;
   line-height: 1.25;
   text-decoration: none;
