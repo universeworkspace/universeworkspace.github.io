@@ -287,6 +287,7 @@ async function refreshExistingDocuments(){
 }
 async function openExistingDocument(path){
  const requestId=++openDocumentSequence;
+ const repository=window.UWGitHub?.state?.selectedRepository||null;
  if(!path){
   if(dirty&&!confirm('You have unsaved changes. Leave this document and start a new one?')){
    if($('existingDocument'))$('existingDocument').value=selectedGitHubPath||'';
@@ -299,7 +300,7 @@ async function openExistingDocument(path){
   return;
  }
  try{$('status').textContent='Loading document from GitHub…';const data=await window.UWGitHub.readDocument(path);
-  if(requestId!==openDocumentSequence)return;
+  if(requestId!==openDocumentSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
   selectedGitHubPath=data.path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;$('filename').value=data.name||path.split('/').pop();$('filename').readOnly=true;$('source').value=data.content||'';
   $('preview').innerHTML=renderMarkdown($('source').value);renderMermaid($('preview'));dirty=false;clearDraft();
   $('documentMode').textContent='Editing existing GitHub document · '+data.path;
@@ -369,11 +370,13 @@ function detachDocumentFromPreviousRepository(){
  $('status').textContent='Your current content is preserved. Save will create a new document in the selected repository.';
 }
 document.addEventListener('uw:github-state-changed',()=>{
+ openDocumentSequence++;
  const activeRepository=window.UWGitHub?.state?.selectedRepository||null;
  if(selectedGitHubPath&&(!window.UWGitHub?.state?.ready||activeRepository!==selectedGitHubRepository))detachDocumentFromPreviousRepository();
  refreshExistingDocuments();
 });
 document.addEventListener('uw:repository-changed',()=>{
+ openDocumentSequence++;
  detachDocumentFromPreviousRepository();
  refreshExistingDocuments();
 });
