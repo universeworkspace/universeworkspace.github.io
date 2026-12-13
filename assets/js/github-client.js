@@ -3,6 +3,9 @@
 
   const API = "https://universeworkspace-auth.jsootv.workers.dev";
   const state = { user: null, repositories: [], selectedRepository: null, ready: false };
+  let initializationSequence = 0;
+  let repositoryChangeInProgress = false;
+  let activeWrites = 0;
 
   async function request(path, options = {}) {
     const response = await fetch(API + path, {
@@ -68,12 +71,17 @@
         select.appendChild(option);
       });
       select.value = state.selectedRepository || "";
+      select.disabled = repositoryChangeInProgress || activeWrites > 0;
       select.addEventListener("change", async () => {
+        if (repositoryChangeInProgress || activeWrites > 0) { select.value = state.selectedRepository || ""; return; }
+        repositoryChangeInProgress = true;
+        select.disabled = true;
+        const requestedRepository = select.value;
         try {
           const result = await request("/api/select-repository", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ full_name: select.value })
+            body: JSON.stringify({ full_name: requestedRepository })
           });
           state.selectedRepository = result.selectedRepository;
           renderConnection();
@@ -81,6 +89,9 @@
         } catch (error) {
           alert(window.UWI18n ? window.UWI18n.t(error.message) : error.message);
           select.value = state.selectedRepository || "";
+        } finally {
+          repositoryChangeInProgress = false;
+          renderConnection();
         }
       });
       host.appendChild(select);
@@ -90,10 +101,14 @@
     }
 
     const refresh = element("button", { className: "btn", type: "button" }, "Refresh");
+    refresh.disabled = repositoryChangeInProgress;
     refresh.addEventListener("click", initialize);
     host.appendChild(refresh);
     const signOut = element("button", { className: "btn", type: "button" }, "Sign out");
+    signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
     signOut.addEventListener("click", async () => {
+      if (repositoryChangeInProgress || activeWrites > 0) return;
+      ++initializationSequence;
       try { await request("/auth/logout", { method: "POST" }); }
       catch (error) { console.error(error); }
       state.user = null; state.repositories = []; state.selectedRepository = null; state.ready = false;
@@ -104,23 +119,28 @@
   }
 
   async function initialize() {
+    const requestId = ++initializationSequence;
     try {
       const me = await request("/api/me");
+      if (requestId !== initializationSequence) return state;
       state.user = me.user || null;
       state.selectedRepository = me.selectedRepository || null;
       state.repositories = [];
       if (me.appInstalled) {
         const result = await request("/api/repositories");
+        if (requestId !== initializationSequence) return state;
         state.repositories = result.repositories || [];
       }
       state.ready = Boolean(state.user && state.selectedRepository);
     } catch (error) {
+      if (requestId !== initializationSequence) return state;
       if (error.status !== 401) console.error("GitHub connection could not be loaded:", error);
       state.user = null;
       state.repositories = [];
       state.selectedRepository = null;
       state.ready = false;
     }
+    if (requestId !== initializationSequence) return state;
     renderConnection();
     document.dispatchEvent(new CustomEvent("uw:github-state-changed", { detail: state }));
     return state;
@@ -138,11 +158,19 @@
 
   async function saveDocument(path, content, message) {
     if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
-    return request("/api/document", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path, content, message: message || "Update " + path })
-    });
+    if (repositoryChangeInProgress) throw new Error("Wait for the repository change to finish before saving.");
+    activeWrites++;
+    renderConnection();
+    try {
+      return await request("/api/document", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path, content, message: message || "Update " + path })
+      });
+    } finally {
+      activeWrites = Math.max(0, activeWrites - 1);
+      renderConnection();
+    }
   }
 
   window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument };
