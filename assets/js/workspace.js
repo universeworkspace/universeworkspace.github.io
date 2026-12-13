@@ -395,28 +395,36 @@ function highlightText(text,query){
  }
  out.push(esc(text.slice(from)));return out.join('');
 }
+let searchSequence=0,searchResultSequence=0;
 function closeSearchDropdown(){
+ searchResultSequence++;
  $('searchDropdown').classList.add('hidden');
  $('searchDropdown').innerHTML='';
 }
 async function runSearch(){
+ const requestId=++searchSequence;
  const query=$('search').value.trim();
- if(!query||!docs.length){closeSearchDropdown();return;}
+ const sourceDocs=[...docs];
+ const repository=window.UWGitHub?.state?.selectedRepository||null;
+ if(!query||!sourceDocs.length){closeSearchDropdown();return;}
  $('searchButton').disabled=true;
  $('status').textContent='Searching documents...';
  const q=query.toLocaleLowerCase(), grouped=[],unreadable=[];
- try{for(const file of docs){
+ try{for(const file of sourceDocs){
+  if(requestId!==searchSequence)return;
   let content;
   try{
    const handle=entryHandle(file);
    if(file.githubPath){
     const remote=await window.UWGitHub.readDocument(file.githubPath);
+    if(requestId!==searchSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
     content=remote.content||'';
     file.githubSha=remote.sha||file.githubSha||'';
    }else{
     content=handle?await readHandle(handle):await file.text();
+    if(requestId!==searchSequence)return;
    }
-  }catch(err){unreadable.push({file,error:err});continue;}
+  }catch(err){if(requestId!==searchSequence)return;unreadable.push({file,error:err});continue;}
   const lines=content.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
   const matches=[];
   for(let i=0;i<lines.length;i++){
@@ -429,7 +437,8 @@ async function runSearch(){
    }
   }
   if(matches.length)grouped.push({file,matches});
- }}finally{$('searchButton').disabled=!docs.length;}
+ }}finally{if(requestId===searchSequence)$('searchButton').disabled=!docs.length;}
+ if(requestId!==searchSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
  const total=grouped.length;
  $('searchDropdown').innerHTML=`<div class="search-summary">${total} matching document${total===1?'':'s'}</div>
  <section class="search-results">
@@ -449,9 +458,11 @@ async function runSearch(){
 }
 async function openSearchResult(group,query){
  if(!group)return;
+ const requestId=++searchResultSequence;
  closeSearchDropdown();
  const file=group.file;
  await showDoc(file,entryHandle(file));
+ if(requestId!==searchResultSequence||activeFile!==file)return;
  const firstMatch=group.matches[0];
  const blocks=[...$('viewer').querySelectorAll('.md-block')];
  let targetBlock=blocks.find(b=>{
