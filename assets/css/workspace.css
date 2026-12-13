@@ -107,3 +107,43 @@ body:has(.folder-bar.visible) main{height:calc(100vh - 96px)}
 /* Keep workspace navigation at the far right at every viewport width. */
 .workspace-nav{margin-left:auto;justify-content:flex-end}
 @media(max-width:760px){}
+
+
+/* Edit workspace: stable viewport frame and three purposeful work areas */
+body{min-height:100dvh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.uw-editor-header{flex:0 0 auto}
+.folder-bar{flex:0 0 auto}
+.workspace-help{flex:0 0 auto}
+main{height:auto;min-height:0;flex:1;grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(190px,220px);gap:12px;padding:12px clamp(10px,1.5vw,20px) 16px}
+.file-panel,.viewer,.toc-panel{min-width:0;min-height:0;border-radius:8px;box-shadow:0 1px 2px rgba(16,24,40,.035)}
+.file-panel,.toc-panel{display:flex;flex-direction:column;overflow:hidden}
+.file-panel .panel-head,.toc-panel .panel-head{flex:0 0 auto;min-height:42px;padding:10px 13px}
+.file-list,.toc{min-height:0;flex:1;overflow:auto}
+.file-list{padding:8px}
+.file{width:100%;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px}
+.folder-navigation{flex:0 0 auto;max-height:34%;overflow:auto}
+.viewer{padding:clamp(24px,3vw,48px);scrollbar-gutter:stable}
+.viewer .doc{max-width:980px}
+.toc{padding:9px 10px}
+.toc a{line-height:1.4;padding:6px 8px}
+.search-dropdown{top:var(--uw-header-height);max-height:calc(100dvh - var(--uw-header-height))}
+@media(max-width:1050px){
+ main{grid-template-columns:minmax(220px,260px) minmax(0,1fr)}
+ aside.toc-panel{display:none}
+}
+@media(max-width:760px){
+ body{height:100dvh;overflow:hidden}
+ main{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
+ .file-panel{display:flex;min-height:150px;max-height:34dvh}
+ .viewer{min-height:0;padding:22px 16px}
+ .folder-navigation{max-height:110px}
+ .workspace-help{font-size:11px}
+ .folder-bar{padding:7px 14px}
+}
+@media(max-width:480px){
+ main{padding:6px}
+ .file-panel{min-height:125px;max-height:29dvh}
+ .viewer{padding:18px 13px}
+ .panel-head{flex-wrap:wrap}
+ .sort-select{min-width:110px}
+}
