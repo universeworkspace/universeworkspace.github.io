@@ -306,7 +306,13 @@ async function openExistingDocument(path){
   $('status').textContent='Loaded from GitHub. Changes will update this document when you press Save.';
  }catch(error){if(requestId===openDocumentSequence)$('status').textContent='Could not open document: '+error.message;}
 }
+let saveInProgress=false;
 async function save(){
+ if(saveInProgress)return;
+ saveInProgress=true;
+ const saveButton=$('save'),saveAsButton=$('saveAs');
+ if(saveButton)saveButton.disabled=true;
+ if(saveAsButton)saveAsButton.disabled=true;
  const name=filename(),content=$('source').value;$('filename').value=name;
  try{
   if(window.UWGitHub?.state?.ready){
@@ -324,6 +330,7 @@ async function save(){
   else{const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   dirty=false;clearDraft();$('status').textContent='Saved locally.';
  }catch(err){if(err.name!=='AbortError')$('status').textContent='Could not save: '+err.message;}
+ finally{saveInProgress=false;if(saveButton)saveButton.disabled=false;if(saveAsButton)saveAsButton.disabled=false;}
 }
 $('filename').value=makeUntitledFilename();
 restoreDraft();
