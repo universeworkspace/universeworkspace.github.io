@@ -283,7 +283,7 @@ async function saveDocumentAs(){
    $('status').textContent=fileLabel(fresh)+' · Saved as a new local file';
   }else{
    const blob=new Blob([lastText],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download=activeFile.name||'document.md';a.click();URL.revokeObjectURL(url);
+   a.href=url;a.download=activeFile.name||'document.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
    $('status').textContent='Download started · The browser manages the download location';
   }
  }catch(err){if(err.name!=='AbortError')$('status').textContent='Save As failed: '+err.message;}
@@ -355,7 +355,7 @@ async function saveEditor(){
    $('status').textContent=fileLabel(activeFile)+' · Saved successfully';
   }else{
    const blob=new Blob([updated],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download=activeFile?.name||'document.md';a.click();URL.revokeObjectURL(url);
+   a.href=url;a.download=activeFile?.name||'document.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
    lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
    $('status').textContent='Edited copy downloaded · Original file unchanged';
   }
