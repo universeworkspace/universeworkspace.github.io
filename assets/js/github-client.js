@@ -38,42 +38,89 @@
   function renderConnection() {
     const header = document.querySelector("header");
     if (!header) return;
-    let host = document.getElementById("githubConnection");
-    if (!host) {
-      host = element("div", { id: "githubConnection", className: "uw-github-connection" });
+
+    const t = key => window.UWI18n && typeof window.UWI18n.t === "function"
+      ? window.UWI18n.t(key) : key;
+    const actions = header.querySelector(".uw-header-actions");
+    const locale = actions && actions.querySelector(".uw-locale-control");
+    const isDocumentPage = ["/create.html", "/edit.html"].includes(window.location.pathname);
+
+    // Account actions belong to the global header and stay immediately left of language switching.
+    let signOut = document.getElementById("githubSignOut");
+    if (state.user && actions && locale) {
+      if (!signOut) {
+        signOut = element("button", {
+          id: "githubSignOut",
+          className: "uw-signout-button",
+          type: "button"
+        }, t("Sign out"));
+        signOut.addEventListener("click", async () => {
+          if (repositoryChangeInProgress || activeWrites > 0) return;
+          signOut.disabled = true;
+          ++initializationSequence;
+          try { await request("/auth/logout", { method: "POST" }); }
+          catch (error) { console.error(error); }
+          state.user = null;
+          state.repositories = [];
+          state.selectedRepository = null;
+          state.ready = false;
+          renderConnection();
+          document.dispatchEvent(new CustomEvent("uw:github-state-changed", { detail: state }));
+        });
+      }
+      signOut.textContent = t("Sign out");
+      signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
+      if (signOut.parentElement !== actions || signOut.nextElementSibling !== locale) {
+        actions.insertBefore(signOut, locale);
+      }
+    } else if (signOut) {
+      signOut.remove();
     }
-    // Keep connection controls in a separate centered row below the site header.
-    // The wrapper supplies a full-width background; its contents align to the page container.
+
+    // Repository selection and repository refresh are only relevant to document work pages.
     let row = document.getElementById("githubConnectionRow");
-    if (!row) {
-      row = element("div", { id: "githubConnectionRow", className: "uw-github-row" });
+    if (!isDocumentPage) {
+      if (row) row.remove();
+      return;
     }
+
+    let host = document.getElementById("githubConnection");
+    if (!host) host = element("div", { id: "githubConnection", className: "uw-github-connection" });
+    if (!row) row = element("div", { id: "githubConnectionRow", className: "uw-github-row" });
     if (row.parentElement !== header.parentElement || row.previousElementSibling !== header) {
       header.insertAdjacentElement("afterend", row);
     }
     if (host.parentElement !== row) row.appendChild(host);
     host.replaceChildren();
-    const label = element("span", { className: "uw-github-label" },
-      state.user ? ("GitHub: " + (state.user.name || state.user.login)) : "GitHub not connected");
-    host.appendChild(label);
+
+    host.appendChild(element("span", { className: "uw-github-label" },
+      state.user ? ("GitHub: " + (state.user.name || state.user.login)) : t("GitHub not connected")));
 
     if (!state.user) {
-      const connect = element("a", { className: "btn primary", href: API + "/auth/github" }, "Connect GitHub");
-      host.appendChild(connect);
+      host.appendChild(element("a", {
+        className: "btn primary",
+        href: API + "/auth/github"
+      }, t("Connect GitHub")));
       return;
     }
 
     if (state.repositories.length) {
-      const select = element("select", { className: "uw-github-repository", "aria-label": "GitHub repository" });
+      const select = element("select", {
+        className: "uw-github-repository",
+        "aria-label": t("GitHub repository")
+      });
       state.repositories.forEach(repo => {
         const option = element("option", { value: repo.full_name },
-          repo.full_name + (repo.private ? " · Private" : " · Public"));
+          repo.full_name + (repo.private ? " · " + t("Private") : " · " + t("Public")));
         select.appendChild(option);
       });
       select.value = state.selectedRepository || "";
       select.disabled = repositoryChangeInProgress || activeWrites > 0;
       select.addEventListener("change", async () => {
-        if (repositoryChangeInProgress || activeWrites > 0) { select.value = state.selectedRepository || ""; return; }
+        if (repositoryChangeInProgress || activeWrites > 0) {
+          select.value = state.selectedRepository || "";
+          return;
+        }
         ++initializationSequence;
         repositoryChangeInProgress = true;
         select.disabled = true;
@@ -97,26 +144,16 @@
       });
       host.appendChild(select);
     } else {
-      const install = element("a", { className: "btn", href: API + "/auth/github/install" }, "Install GitHub App");
-      host.appendChild(install);
+      host.appendChild(element("a", {
+        className: "btn",
+        href: API + "/auth/github/install"
+      }, t("Install GitHub App")));
     }
 
-    const refresh = element("button", { className: "btn", type: "button" }, "Refresh");
+    const refresh = element("button", { className: "btn", type: "button" }, t("Refresh"));
     refresh.disabled = repositoryChangeInProgress;
     refresh.addEventListener("click", initialize);
     host.appendChild(refresh);
-    const signOut = element("button", { className: "btn", type: "button" }, "Sign out");
-    signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
-    signOut.addEventListener("click", async () => {
-      if (repositoryChangeInProgress || activeWrites > 0) return;
-      ++initializationSequence;
-      try { await request("/auth/logout", { method: "POST" }); }
-      catch (error) { console.error(error); }
-      state.user = null; state.repositories = []; state.selectedRepository = null; state.ready = false;
-      renderConnection();
-      document.dispatchEvent(new CustomEvent("uw:github-state-changed", { detail: state }));
-    });
-    host.appendChild(signOut);
   }
 
   async function initialize() {
@@ -174,7 +211,7 @@
     }
   }
 
-  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument };
+  document.addEventListener("uw:locale-changed", renderConnection);\n\n  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
   else initialize();
 })();
