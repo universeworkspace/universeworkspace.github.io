@@ -59,7 +59,7 @@
       return interpolate(dictionary["messages.githubDocumentsAvailable"], { count: match[1] });
     }
 
-    let match = trimmed.match(/^(\d+) matching documents?$/);
+    match = trimmed.match(/^(\d+) matching documents?$/);
     if (match) {
       const key = match[1] === "1" ? "messages.searchOneResult" : "messages.searchManyResults";
       const template = dictionary[key];
