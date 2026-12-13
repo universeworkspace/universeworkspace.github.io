@@ -117,3 +117,8 @@ body:has(.folder-bar.visible) main{height:calc(100vh - 96px)}
 .workspace-help strong{flex:0 0 auto;color:#475467;font-weight:650}
 .workspace-help span{min-width:0}
 @media(max-width:700px){.workspace-help{align-items:flex-start;flex-direction:column;gap:2px;padding:8px 14px}}
+
+/* Keep workspace navigation at the far right at every viewport width. */
+.workspace-nav{margin-left:auto;justify-content:flex-end}
+.workspace-nav .language-link{margin-left:6px;order:initial}
+@media(max-width:760px){.workspace-nav{width:100%;margin-left:0;justify-content:flex-end}}
