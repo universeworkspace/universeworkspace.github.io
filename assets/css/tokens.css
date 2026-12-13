@@ -14,4 +14,13 @@
   --uw-page-gutter:clamp(16px,3vw,32px);
   --uw-header-height:58px;
   --uw-radius:7px;
+
+  /* Compatibility aliases for page-level rules during the layout migration. */
+  --bg:var(--uw-bg);
+  --panel:var(--uw-panel);
+  --line:var(--uw-line);
+  --text:var(--uw-text);
+  --muted:var(--uw-muted);
+  --accent:var(--uw-accent);
+  --soft:var(--uw-soft);
 }
