@@ -24,12 +24,6 @@ code{font-family:Consolas,"Courier New",monospace;font-size:.9em;font-weight:600
 .site-footer{border-top:1px solid var(--line);padding-top:18px;margin-top:42px;color:var(--muted);font-size:13px}
 @media(max-width:760px){.page{margin:22px auto 48px;padding:0 18px}.content{grid-template-columns:1fr;gap:24px}.side{position:static;order:-1}.hero{padding:26px 0}.lead{font-size:16px}}
 
-/* Shared language switch control: identical across every workspace page and locale. */
-.language-link{display:inline-flex;align-items:center;justify-content:center;color:#475467;text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap;padding:6px 9px;border:1px solid #d0d5dd;border-radius:5px;margin-left:4px;order:99}
-
-/* Keep the language switch at the far right on both introduction pages. */
-.header-links{margin-left:auto;justify-content:flex-end}
-@media(max-width:760px){}
 
 
 /* Shared content-page rhythm */
