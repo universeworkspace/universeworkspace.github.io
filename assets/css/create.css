@@ -152,3 +152,64 @@ body{min-height:100dvh;display:flex;flex-direction:column}
  .create-buttons{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}
  .create-buttons .btn{padding:7px 6px}
 }
+
+
+/* Consistent full-width message rows on the Create page */
+.create-context {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.create-document-picker {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+}
+
+.create-document-picker select {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 auto;
+}
+
+.create-mode {
+  display: block;
+  width: 100%;
+  flex: 0 0 auto;
+  white-space: normal;
+  line-height: 1.5;
+}
+
+.create-actions {
+  flex-wrap: wrap;
+}
+
+.create-status {
+  order: 5;
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  margin: 2px 0 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.5;
+  padding-top: 7px;
+  border-top: 1px solid var(--uw-line);
+}
+
+@media (max-width: 760px) {
+  .create-document-picker {
+    display: flex;
+    width: 100%;
+  }
+
+  .create-document-picker label {
+    grid-column: auto;
+  }
+}
