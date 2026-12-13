@@ -140,6 +140,8 @@
       if (!window.__uwOriginalTitle) window.__uwOriginalTitle = document.title;
       document.title = translate(window.__uwOriginalTitle);
     }
+    const introductionLink = document.querySelector('.introduction-link');
+    if (introductionLink) introductionLink.href = locale === 'ko' ? '/ko/introduction/' : '/introduction/';
     updateLanguageControl();
   }
 
