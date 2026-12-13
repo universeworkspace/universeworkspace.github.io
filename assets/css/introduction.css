@@ -31,3 +31,7 @@ code{font-family:Consolas,"Courier New",monospace;font-size:.9em;font-weight:600
 /* Shared language switch control: identical across every workspace page and locale. */
 .language-link{display:inline-flex;align-items:center;justify-content:center;color:#475467;text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap;padding:6px 9px;border:1px solid #d0d5dd;border-radius:5px;margin-left:4px;order:99}
 .language-link:hover{background:#f8fafc;color:#1d4f91}
+
+/* Keep the language switch at the far right on both introduction pages. */
+.header-links{margin-left:auto;justify-content:flex-end}
+@media(max-width:760px){.site-header{height:auto;min-height:62px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.header-links{width:100%;margin-left:0;justify-content:flex-end}}
