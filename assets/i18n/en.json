@@ -180,6 +180,11 @@
     "MARKDOWN": "MARKDOWN",
     "PREVIEW": "PREVIEW",
     "Open existing document": "Open existing document",
-    "Refresh list": "Refresh list"
+    "Refresh list": "Refresh list",
+    "messages.searchOneResult": "messages.searchOneResult",
+    "messages.searchManyResults": "messages.searchManyResults",
+    "messages.searchStatus": "messages.searchStatus",
+    "messages.loadedDocuments": "messages.loadedDocuments",
+    "messages.noMarkdownAtPath": "messages.noMarkdownAtPath"
   }
 }
