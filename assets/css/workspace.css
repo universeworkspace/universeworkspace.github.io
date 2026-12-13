@@ -3,24 +3,20 @@
 .search{min-width:0;flex:1;padding:8px 10px;border:1px solid #d0d5dd;border-radius:6px;font:inherit}
 .search-btn{white-space:nowrap;padding:7px 12px}.search-clear{padding:7px 10px}
 .search-dropdown{position:fixed;z-index:20;top:58px;left:0;right:0;max-height:calc(100vh - 58px);overflow:auto;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 8px 18px rgba(16,24,40,.14)}
-.search-summary{padding:9px max(24px,calc((100vw - 1120px)/2));background:#f2f2f2;color:#667085;font-size:13px}
-.search-results{max-width:1120px;margin:0 auto;padding:0 0 12px}
-.search-result{padding:14px 12px;border-bottom:1px solid var(--line);cursor:pointer}
-.search-result:hover{background:#f8fafc}
-.search-result-title{display:flex;align-items:center;gap:10px;color:#245da6;font-size:16px;font-weight:500}
-.search-result-title .file-icon{color:#777;font-size:20px}
-.search-result-path{margin:2px 0 5px 30px;color:#98a2b3;font-size:11px}
-.search-result-excerpt{margin-left:30px;color:#667085;line-height:1.75;overflow-wrap:anywhere}
-.search-result-excerpt .excerpt-line{display:block;margin:2px 0}
-.search-result-excerpt mark{background:transparent;color:#2867d1;padding:0}
-.search-empty{padding:28px 24px;text-align:center;color:var(--muted)}
-.search-summary strong{color:#344054}
-.search-summary{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:0 auto 8px;padding:9px 12px;background:#f2f4f7;border-bottom:1px solid var(--line);color:#475467;font-size:13px}
-.search-summary strong{color:#182230}.search-result{padding:16px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:5px}
-.search-result:hover{background:#f8fafc}.search-result-title{display:flex;align-items:center;gap:9px;color:#245da6;font-size:15px;font-weight:650}
-.search-result-title .file-icon{color:#667085;font-size:17px}.search-result-meta{font-size:12px;color:#98a2b3;margin:3px 0 7px 27px}
+/* Workspace search results */
+.search-dropdown{position:fixed;z-index:20;top:var(--uw-header-height);left:0;right:0;max-height:calc(100dvh - var(--uw-header-height));overflow:auto;background:var(--uw-panel);border-bottom:1px solid var(--uw-line);box-shadow:var(--uw-shadow-popover)}
+.search-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--uw-content-width);margin:0 auto 8px;padding:9px 12px;border-bottom:1px solid var(--uw-line);background:var(--uw-panel-subtle);color:#475467;font-size:13px}
+.search-summary strong{color:var(--uw-text-strong)}
+.search-results{max-width:var(--uw-content-width);margin:0 auto;padding:0 0 12px}
+.search-result{padding:14px 10px;border-bottom:1px solid var(--uw-line);border-radius:var(--uw-radius-sm);cursor:pointer}
+.search-result:hover{background:var(--uw-panel-subtle)}
+.search-result-title{display:flex;align-items:center;gap:9px;color:var(--uw-accent-hover);font-size:15px;font-weight:650}
+.search-result-title .file-icon{color:var(--uw-muted);font-size:17px}
+.search-result-path,.search-result-meta{margin:3px 0 7px 27px;color:var(--uw-subtle);font-size:12px}
 .search-result-excerpt{margin-left:27px;color:#475467;line-height:1.7;overflow-wrap:anywhere}
-.search-result-excerpt mark{background:#ffe58f;color:#20242b;padding:0 2px}.search-empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.search-result-excerpt .excerpt-line{display:block;margin:2px 0}
+.search-result-excerpt mark{background:#ffe58f;color:var(--uw-text);padding:0 2px}
+.search-empty{padding:42px 20px;color:var(--uw-muted);text-align:center}
 main{height:calc(100vh - 58px);display:grid;grid-template-columns:minmax(320px,360px) minmax(0,1fr) 220px;gap:12px;padding:12px}
 aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:0;overflow:auto}
 .panel-head{padding:10px 12px;border-bottom:1px solid var(--line);font-weight:650;display:flex;justify-content:space-between;align-items:center;gap:8px}.sort-select{max-width:155px;min-width:125px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:5px;background:#fff;color:#344054;font:12px 'Segoe UI',Arial,sans-serif}
