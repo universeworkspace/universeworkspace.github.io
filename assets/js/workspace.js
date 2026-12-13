@@ -268,10 +268,12 @@ async function showDoc(file,handle=null){
   }else read=handle?await readHandle(handle):await file.text();
  }
  catch(err){
+  if(loadId!==documentLoadSequence)return;
   if(handle){try{read=await file.text();if(loadId!==documentLoadSequence)return;readWarning=' · Could not refresh the file handle; showing the last readable copy';activeHandle=null;}
    catch(fallbackErr){readWarning='';$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'<br>The file may have been moved or deleted, or access permission may have expired. Please reopen the folder.</div></div>';$('status').textContent='Document read failed · '+err.name;return;}}
   else{$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'</div></div>';$('status').textContent='Document read failed · '+err.name;return;}
  }
+ if(loadId!==documentLoadSequence)return;
  lastText=String(read);$('viewer').innerHTML=renderDocumentView(lastText);wireLocationActions();
  $('status').textContent=fileLabel(file)+(file?.githubPath?' · GitHub document':(activeHandle?' · Editable':' · Read-only (Save downloads a copy)'))+readWarning;
  $('search').disabled=false;$('searchButton').disabled=false;$('searchClear').disabled=!$('search').value;buildToc();wireEditButtons();
