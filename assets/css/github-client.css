@@ -1,8 +1,63 @@
 /* Shared GitHub repository connection row. */
-.uw-github-row{width:100%;border-bottom:1px solid var(--uw-line);background:var(--uw-panel)}
-.uw-github-connection{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;width:100%;max-width:var(--uw-header-max-width);margin:0 auto;padding:10px var(--uw-page-gutter);font-size:13px}
-.uw-github-label{color:#475467;font-weight:600}
-.uw-github-repository{width:min(320px,100%);min-width:220px;padding:7px 9px;border:1px solid var(--uw-line-strong);border-radius:var(--uw-radius-sm);background:var(--uw-panel);color:#344054}
-.uw-github-connection .btn{padding:7px 10px;border:1px solid var(--uw-line-strong);border-radius:var(--uw-radius-sm);background:var(--uw-panel);color:#344054;font:inherit;text-decoration:none;cursor:pointer}
-.uw-github-connection .btn.primary{border-color:var(--uw-accent);background:var(--uw-accent);color:#fff}
-@media(max-width:700px){.uw-github-connection{align-items:flex-start;justify-content:flex-start}.uw-github-repository{min-width:0;flex:1 1 220px}}
+.uw-github-row {
+  width: 100%;
+  border-bottom: 1px solid var(--uw-line);
+  background: var(--uw-panel);
+}
+
+.uw-github-connection {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: var(--uw-header-max-width);
+  margin: 0 auto;
+  padding: 10px var(--uw-page-gutter);
+  font-size: 13px;
+}
+
+.uw-github-label {
+  color: #475467;
+  font-weight: 600;
+}
+
+.uw-github-repository {
+  width: min(320px, 100%);
+  min-width: 220px;
+  padding: 7px 9px;
+  border: 1px solid var(--uw-line-strong);
+  border-radius: var(--uw-radius-sm);
+  background: var(--uw-panel);
+  color: #344054;
+}
+
+.uw-github-connection .btn {
+  padding: 7px 10px;
+  border: 1px solid var(--uw-line-strong);
+  border-radius: var(--uw-radius-sm);
+  background: var(--uw-panel);
+  color: #344054;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.uw-github-connection .btn.primary {
+  border-color: var(--uw-accent);
+  background: var(--uw-accent);
+  color: #fff;
+}
+
+@media (max-width: 700px) {
+  .uw-github-connection {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .uw-github-repository {
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+}
