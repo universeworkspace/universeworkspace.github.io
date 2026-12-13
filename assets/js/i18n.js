@@ -54,6 +54,11 @@
     const exact = dictionary[trimmed];
     if (typeof exact === "string") return value.replace(trimmed, exact);
 
+    let match = trimmed.match(/^(\d+) GitHub document\(s\) available · Select one to edit, or start a new document\.$/);
+    if (match && dictionary["messages.githubDocumentsAvailable"]) {
+      return interpolate(dictionary["messages.githubDocumentsAvailable"], { count: match[1] });
+    }
+
     let match = trimmed.match(/^(\d+) matching documents?$/);
     if (match) {
       const key = match[1] === "1" ? "messages.searchOneResult" : "messages.searchManyResults";
