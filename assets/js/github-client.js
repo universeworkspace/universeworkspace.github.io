@@ -39,11 +39,16 @@
     if (!host) {
       host = element("div", { id: "githubConnection", className: "uw-github-connection" });
     }
-    // Keep GitHub account controls in their own full-width row below the site header.
-    // Appending them inside the header makes the controls wrap and breaks the header layout.
-    if (host.parentElement !== header.parentElement || host.previousElementSibling !== header) {
-      header.insertAdjacentElement("afterend", host);
+    // Keep connection controls in a separate centered row below the site header.
+    // The wrapper supplies a full-width background; its contents align to the page container.
+    let row = document.getElementById("githubConnectionRow");
+    if (!row) {
+      row = element("div", { id: "githubConnectionRow", className: "uw-github-row" });
     }
+    if (row.parentElement !== header.parentElement || row.previousElementSibling !== header) {
+      header.insertAdjacentElement("afterend", row);
+    }
+    if (host.parentElement !== row) row.appendChild(host);
     host.replaceChildren();
     const label = element("span", { className: "uw-github-label" },
       state.user ? ("GitHub: " + (state.user.name || state.user.login)) : "GitHub not connected");
