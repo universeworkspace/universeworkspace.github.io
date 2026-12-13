@@ -1,0 +1,17 @@
+/* UniverseWorkspace design tokens.
+   Keep site-wide visual values here; page styles should consume these variables. */
+:root{
+  color-scheme:light;
+  --uw-bg:#f5f6f8;
+  --uw-panel:#fff;
+  --uw-line:#e4e7ec;
+  --uw-text:#20242b;
+  --uw-muted:#667085;
+  --uw-accent:#3569b7;
+  --uw-accent-hover:#1d4f91;
+  --uw-soft:#eef3fa;
+  --uw-content-width:1120px;
+  --uw-page-gutter:clamp(16px,3vw,32px);
+  --uw-header-height:58px;
+  --uw-radius:7px;
+}
