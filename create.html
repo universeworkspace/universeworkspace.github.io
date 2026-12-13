@@ -20,6 +20,8 @@
 </header>
 <main class="create-layout">
  <section class="create-head">
+  <label class="create-document-picker"><span>Open existing document</span><select id="existingDocument"><option value="">Choose a document from GitHub…</option></select><button class="btn" id="refreshDocuments" type="button">Refresh list</button></label>
+  <span id="documentMode" class="create-mode">New document · Not yet saved</span>
   <input id="filename" class="create-name" value="Untitled.md" aria-label="Document filename">
   <span id="status" class="create-status">Write a Markdown document and review it in the preview.</span>
   <button class="btn" id="clear" type="button">New document</button>
