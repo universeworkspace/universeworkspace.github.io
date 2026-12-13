@@ -302,6 +302,7 @@ async function save(){
    if(/[\\/\\\\]/.test(name))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
    const path=selectedGitHubPath||('documents/'+name);
    if(selectedGitHubPath&&name!==selectedGitHubPath.split('/').pop())throw new Error('The selected document name was changed. Restore its original name; rename is not available yet.');
+   if(!selectedGitHubPath&&$('existingDocument')&&Array.from($('existingDocument').options).some(option=>option.value===path))throw new Error('A document with this name already exists. Select it from the document list to update it, or choose a different name.');
    $('status').textContent='Saving to GitHub…';
    await window.UWGitHub.saveDocument(path,content,(selectedGitHubPath?'Update ':'Create ')+path);
    selectedGitHubPath=path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;dirty=false;clearDraft();$('documentMode').textContent='Editing GitHub document · '+path;$('status').textContent='Saved to GitHub · '+path;
