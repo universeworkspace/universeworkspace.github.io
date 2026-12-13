@@ -245,7 +245,7 @@ function wireLocationActions(){
  $('saveAs').disabled=!activeFile;
 }
 function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
-function loadFiles(fileList,{topLevelOnly=false}={}){docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)&&(!topLevelOnly||!f.webkitRelativePath||!f.webkitRelativePath.includes('/'))).slice(0,500);window.fileHandles=new WeakMap();sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found directly inside the selected folder.</div>'}$('count').textContent=docs.length+'';}
+function loadFiles(fileList,{topLevelOnly=false}={}){documentLoadSequence++;docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)&&(!topLevelOnly||!f.webkitRelativePath||!f.webkitRelativePath.includes('/'))).slice(0,500);window.fileHandles=new WeakMap();sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found directly inside the selected folder.</div>'}$('count').textContent=docs.length+'';}
 function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],entryHandle(docs[i])));}
 let activeHandle=null,editState=null,documentLoadSequence=0;
 async function readHandle(handle){return await (await handle.getFile()).text();}
@@ -588,13 +588,14 @@ document.addEventListener('uw:github-state-changed',event=>{
  const state=event.detail||window.UWGitHub?.state;
  if(state?.ready)loadGitHubDocuments();
  else{
+  documentLoadSequence++;
   docs=[];activeFile=null;activeHandle=null;lastText='';drawList();$('count').textContent='0';
   setSearchState('disconnected');
   $('status').textContent='Connect GitHub and select a repository to enable document search.';
   $('viewer').innerHTML='<div class="empty"><div><strong>Connect GitHub to search documents.</strong><br>Once connected and a repository is selected, documents will load automatically.</div></div>';
  }
 });
-document.addEventListener('uw:repository-changed',()=>{docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
+document.addEventListener('uw:repository-changed',()=>{documentLoadSequence++;docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
