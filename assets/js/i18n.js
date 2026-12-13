@@ -80,18 +80,17 @@
       }
     }
 
-    const suffixes = [
-      [" · Editable", " · Editable"],
-      [" · Read-only (Save downloads a copy)", " · Read-only (Save downloads a copy)"],
-      [" · Refresh complete", " · Refresh complete"]
-    ];
-    for (const [suffix] of suffixes) {
-      if (trimmed.endsWith(suffix)) {
-        const start = trimmed.slice(0, -suffix.length);
-        const translatedStart = dictionary[start] || start;
-        const translatedSuffix = dictionary[suffix.trim()] || suffix;
-        return value.replace(trimmed, translatedStart + translatedSuffix);
+    const separator = trimmed.lastIndexOf(" · ");
+    if (separator >= 0) {
+      const suffix = trimmed.slice(separator + 3);
+      if (dictionary[suffix]) {
+        return value.replace(trimmed, trimmed.slice(0, separator + 3) + dictionary[suffix]);
       }
+    }
+
+    match = trimmed.match(/^(\\d+) unreadable document\\(s\\) skipped$/);
+    if (match && dictionary["messages.unreadableSkipped"]) {
+      return interpolate(dictionary["messages.unreadableSkipped"], { count: match[1] });
     }
     return value;
   }
@@ -150,7 +149,9 @@
       const resource = await response.json();
       locale = nextLocale;
       dictionary = resource.translations || {};
-      if (persist) localStorage.setItem(storageKey, locale);
+      if (persist) {
+        try { localStorage.setItem(storageKey, locale); } catch (_) {}
+      }
       applyTranslations();
       document.dispatchEvent(new CustomEvent("uw:locale-changed", { detail: { locale } }));
     } catch (error) {
