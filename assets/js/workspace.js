@@ -335,7 +335,7 @@ function openBlockEditor(target){
  $('editSave').textContent=activeFile?.githubPath?'Save to GitHub':'Save';
  $('editSource').value=editState.original;$('editOverlay').classList.remove('hidden');$('editSource').focus();
 }
-function closeEditor(){ if(editorSaveInProgress)return; $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));$('editSave').textContent='Save';editState=null;}
+function closeEditor(force=false){ if(editorSaveInProgress&&!force)return; $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));$('editSave').textContent='Save';editState=null;}
 let editorSaveInProgress=false;
 async function saveEditor(){
  if(!editState||editorSaveInProgress)return;
@@ -356,7 +356,7 @@ async function saveEditor(){
     activeFile=stateAtStart.file;activeHandle=null;lastText=updated;
     $('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
     $('status').textContent=fileLabel(activeFile)+' · Saved to GitHub';
-    closeEditor();
+    closeEditor(true);
    }else $('status').textContent='The edited section was saved to GitHub. The current document view has changed; reopen the saved document to refresh it.';
   }else if(stateAtStart.handle){
    const writable=await stateAtStart.handle.createWritable();await writable.write(updated);await writable.close();
@@ -370,17 +370,19 @@ async function saveEditor(){
    }
    window.fileHandles ||= new WeakMap();
    window.fileHandles.set(fresh,stateAtStart.handle);
-   activeFile=fresh;activeHandle=stateAtStart.handle;
-   sortDocs();drawList();
-   lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
-   $('status').textContent=fileLabel(activeFile)+' · Saved successfully';
+   if(activeFile===previousFile&&editState===stateAtStart){
+    activeFile=fresh;activeHandle=stateAtStart.handle;
+    sortDocs();drawList();
+    lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
+    $('status').textContent=fileLabel(activeFile)+' · Saved successfully';
+   }else $('status').textContent=fileLabel(fresh)+' · Saved successfully. The current view has changed.';
   }else{
    const blob=new Blob([updated],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download=activeFile?.name||'document.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   a.href=url;a.download=stateAtStart.file?.name||'document.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
    lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
    $('status').textContent='Edited copy downloaded · Original file unchanged';
   }
-  if(!stateAtStart.file?.githubPath){closeEditor();}
+  if(!stateAtStart.file?.githubPath){closeEditor(true);}
  }catch(err){$('editHint').textContent='Could not save: '+err.message;}
  finally{editorSaveInProgress=false;if(saveButton)saveButton.disabled=false;if(editorSource)editorSource.disabled=false;}
 }
