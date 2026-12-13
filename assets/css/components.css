@@ -1,36 +1,69 @@
-/* Shared controls and empty states used by Create and Edit. */
-.btn{
- border:1px solid #d0d5dd;
- background:#fff;
- border-radius:6px;
- padding:7px 11px;
- color:#344054;
- cursor:pointer;
- font:inherit;
+/* Shared controls and state presentation for Create and Edit. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid var(--uw-line-strong);
+  border-radius: var(--uw-radius-sm);
+  background: var(--uw-panel);
+  color: #344054;
+  font: inherit;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
-.btn:hover{background:#f8fafc}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.status{font-size:12px;color:var(--muted);white-space:nowrap}
-.empty{
- height:100%;
- display:flex;
- align-items:center;
- justify-content:center;
- text-align:center;
- color:var(--muted);
- padding:30px;
+
+.btn:hover { background: var(--uw-panel-subtle); }
+
+.btn.primary {
+  border-color: var(--uw-accent);
+  background: var(--uw-accent);
+  color: #fff;
 }
-.empty strong{display:block;color:#344054;font-size:18px;margin-bottom:8px}
-.hidden{display:none!important}
 
+.btn.primary:hover {
+  border-color: var(--uw-accent-hover);
+  background: var(--uw-accent-hover);
+}
 
-/* Consistent keyboard focus for shared controls. */
+.btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.status {
+  color: var(--uw-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 30px;
+  color: var(--uw-muted);
+  text-align: center;
+}
+
+.empty strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--uw-text-strong);
+  font-size: 18px;
+}
+
+.hidden { display: none !important; }
+
 .btn:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-.markdown-toolbar button:focus-visible{
- outline:3px solid #9ab8df;
- outline-offset:2px;
+.markdown-toolbar button:focus-visible {
+  outline: 3px solid var(--uw-focus);
+  outline-offset: 2px;
 }

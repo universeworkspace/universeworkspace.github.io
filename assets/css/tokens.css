@@ -1,26 +1,91 @@
-/* UniverseWorkspace design tokens.
-   Keep site-wide visual values here; page styles should consume these variables. */
-:root{
-  color-scheme:light;
-  --uw-bg:#f5f6f8;
-  --uw-panel:#fff;
-  --uw-line:#e4e7ec;
-  --uw-text:#20242b;
-  --uw-muted:#667085;
-  --uw-accent:#3569b7;
-  --uw-accent-hover:#1d4f91;
-  --uw-soft:#eef3fa;
-  --uw-content-width:1120px;
-  --uw-page-gutter:clamp(16px,3vw,32px);
-  --uw-header-height:58px;
-  --uw-radius:7px;
+/* UniverseWorkspace visual foundation: shared design decisions belong here. */
+:root {
+  color-scheme: light;
+  --uw-bg: #f5f6f8;
+  --uw-panel: #ffffff;
+  --uw-panel-subtle: #f8fafc;
+  --uw-line: #e4e7ec;
+  --uw-line-strong: #d0d5dd;
+  --uw-text: #20242b;
+  --uw-text-strong: #182230;
+  --uw-muted: #667085;
+  --uw-subtle: #98a2b3;
+  --uw-accent: #3569b7;
+  --uw-accent-hover: #1d4f91;
+  --uw-soft: #eef3fa;
+  --uw-focus: #9ab8df;
+  --uw-content-width: 1120px;
+  --uw-header-max-width: 1440px;
+  --uw-page-gutter: clamp(16px, 3vw, 32px);
+  --uw-header-height: 58px;
+  --uw-radius-sm: 5px;
+  --uw-radius: 7px;
+  --uw-radius-lg: 10px;
+  --uw-shadow-panel: 0 1px 2px rgba(16, 24, 40, .035);
+  --uw-shadow-popover: 0 8px 18px rgba(16, 24, 40, .14);
+  --uw-font-sans: "Segoe UI", Arial, sans-serif;
+  --uw-font-mono: Consolas, "Cascadia Code", monospace;
 
-  /* Compatibility aliases for page-level rules during the layout migration. */
-  --bg:var(--uw-bg);
-  --panel:var(--uw-panel);
-  --line:var(--uw-line);
-  --text:var(--uw-text);
-  --muted:var(--uw-muted);
-  --accent:var(--uw-accent);
-  --soft:var(--uw-soft);
+  /* Compatibility aliases retained during page stylesheet migration. */
+  --bg: var(--uw-bg);
+  --panel: var(--uw-panel);
+  --line: var(--uw-line);
+  --text: var(--uw-text);
+  --muted: var(--uw-muted);
+  --accent: var(--uw-accent);
+  --soft: var(--uw-soft);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--uw-bg);
+  color: var(--uw-text);
+  font-family: var(--uw-font-sans);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--uw-bg);
+  color: var(--uw-text);
+  font-family: var(--uw-font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: var(--uw-accent); }
+
+:focus-visible {
+  outline: 3px solid var(--uw-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #dce9f8;
+  color: var(--uw-text-strong);
 }
