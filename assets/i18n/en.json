@@ -185,6 +185,16 @@
     "messages.searchManyResults": "messages.searchManyResults",
     "messages.searchStatus": "messages.searchStatus",
     "messages.loadedDocuments": "messages.loadedDocuments",
-    "messages.noMarkdownAtPath": "messages.noMarkdownAtPath"
+    "messages.noMarkdownAtPath": "messages.noMarkdownAtPath",
+    "Could not access": "Could not access",
+    "Diagram renderer could not be loaded; source remains visible.": "Diagram renderer could not be loaded; source remains visible.",
+    "Mermaid diagram could not be rendered:": "Mermaid diagram could not be rendered:",
+    "Invalid syntax": "Invalid syntax",
+    "Save to GitHub updates only the selected section.": "Save to GitHub updates only the selected section.",
+    "Select a Markdown file from the current folder to display it.": "Select a Markdown file from the current folder to display it.",
+    "Markdown files found": "Markdown files found",
+    "Scanning selected folder · {count} Markdown files found": "Scanning selected folder · {count} Markdown files found",
+    "GitHub document": "GitHub document",
+    "messages.unreadableSkipped": "messages.unreadableSkipped"
   }
 }
