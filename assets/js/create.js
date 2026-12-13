@@ -309,6 +309,17 @@ document.querySelectorAll('.workspace-nav a').forEach(link=>link.addEventListene
 window.addEventListener('beforeunload',()=>{if(dirty)persistDraft();});
 $('save').onclick=save;$('clear').onclick=()=>{if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;selectedGitHubPath=null;if($('existingDocument'))$('existingDocument').value='';clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';$('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';$('documentMode').textContent='New document · Not yet saved';$('status').textContent='Start writing a new document.';dirty=false;};
 $('existingDocument')?.addEventListener('change',()=>openExistingDocument($('existingDocument').value));
+$('saveAs')?.addEventListener('click',async()=>{
+ const current=$('filename').value.trim();
+ const proposed=prompt('Save a separate copy as a new filename:',current);
+ if(proposed===null)return;
+ const next=proposed.trim();
+ if(!next||next===current){$('status').textContent='Enter a different filename for Save As.';return;}
+ selectedGitHubPath=null;
+ $('existingDocument').value='';
+ $('filename').value=next;
+ await save();
+});
 $('refreshDocuments')?.addEventListener('click',refreshExistingDocuments);
 window.addEventListener('uw:github-state-changed',refreshExistingDocuments);
 window.addEventListener('uw:repository-changed',()=>{selectedGitHubPath=null;refreshExistingDocuments();});
