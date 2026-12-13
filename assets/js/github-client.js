@@ -52,11 +52,12 @@
     };
     const actions = header.querySelector(".uw-header-actions");
     const locale = actions && actions.querySelector(".uw-locale-control");
+    const accountSlot = actions && actions.querySelector(".uw-account-action-slot");
     const isDocumentPage = ["/create.html", "/edit.html"].includes(window.location.pathname);
 
     // Account actions belong to the global header and stay immediately left of language switching.
     let signOut = document.getElementById("githubSignOut");
-    if (state.user && actions && locale) {
+    if (state.user && actions && locale && accountSlot) {
       if (!signOut) {
         signOut = element("button", {
           id: "githubSignOut",
@@ -79,9 +80,7 @@
       }
       signOut.textContent = t("Sign out");
       signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
-      if (signOut.parentElement !== actions || signOut.nextElementSibling !== locale) {
-        actions.insertBefore(signOut, locale);
-      }
+      if (signOut.parentElement !== accountSlot) accountSlot.appendChild(signOut);
     } else if (signOut) {
       signOut.remove();
     }
