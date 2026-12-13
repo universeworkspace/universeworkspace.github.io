@@ -507,7 +507,7 @@ async function loadCurrentDirectory(){
  const requestId=++directoryLoadSequence;
  const current=directoryStack[directoryStack.length-1];if(!current)return;
  const root=current.handle;
- activeDirectoryHandle=root;setSelectedFolder(directoryStack.map(x=>x.name).join('\\\\'));
+ activeDirectoryHandle=root;setSelectedFolder(directoryStack.map(x=>x.name).join('\\'));
  // The folder chosen in the native picker is the actual working folder,
  // even when the user navigated several levels before selecting it.
  const items=await walkDirectory(root);
@@ -692,6 +692,7 @@ $('refreshFolder').onclick=async()=>{
   docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
   activeFile=docs.find(f=>fileLabel(f)===oldLabel)||docs[0]||null;drawList();
   if(activeFile)await showDoc(activeFile,entryHandle(activeFile));else $('viewer').innerHTML='<div class="empty">No Markdown files were found in the selected folder.</div>';
+  if(requestId!==directoryLoadSequence||root!==activeDirectoryHandle)return;
   $('count').textContent=docs.length+'';
   $('status').textContent='Folder list refreshed · '+docs.length+(directoryScanTruncated?' · Scan limit reached (100 files)':'')+(directoryReadIssues.length?` · inaccessible item(s) ${directoryReadIssues.length} skipped`:'');
  }catch(err){$('status').textContent='Folder refresh failed: '+err.message;}
@@ -699,6 +700,6 @@ $('refreshFolder').onclick=async()=>{
 $('sortMode').onchange=e=>{sortMode=e.target.value;sortDocs();drawList();};
 $('searchButton').onclick=runSearch;
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSearch();}});
-$('searchClear').onclick=()=>{$('search').value='';closeSearchDropdown();$('search').focus();if(activeFile)showDoc(activeFile,activeHandle);};
-$('search').oninput=()=>{$('searchButton').disabled=!docs.length;$('searchClear').disabled=!$('search').value;};
+$('searchClear').onclick=()=>{searchSequence++;searchResultSequence++;$('search').value='';closeSearchDropdown();$('search').focus();if(activeFile)showDoc(activeFile,activeHandle);};
+$('search').oninput=()=>{searchSequence++;searchResultSequence++;closeSearchDropdown();$('searchButton').disabled=!docs.length;$('searchClear').disabled=!$('search').value;};
 document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'&&activeFile){const i=docs.indexOf(activeFile);if(i>0)showDoc(docs[i-1]);}if(e.altKey&&e.key==='ArrowRight'&&activeFile){const i=docs.indexOf(activeFile);if(i>=0&&i<docs.length-1)showDoc(docs[i+1]);}});
