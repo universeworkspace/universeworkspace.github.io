@@ -1,4 +1,3 @@
-:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#e4e7ec;--text:#20242b;--muted:#667085;--accent:#3569b7;--soft:#eef3fa}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI",Arial,sans-serif}
 main{width:min(1040px,calc(100% - 40px));margin:0 auto;padding:clamp(64px,11vh,112px) 0}
