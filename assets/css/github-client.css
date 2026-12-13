@@ -89,3 +89,24 @@
   cursor: not-allowed;
   opacity: .55;
 }
+
+/* Reserve the account-action position before authentication finishes. */
+.uw-account-action-slot {
+  display: inline-flex;
+  flex: 0 0 76px;
+  width: 76px;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+
+.uw-account-action-slot:empty {
+  visibility: hidden;
+}
+
+.uw-account-action-slot .uw-signout-button {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
