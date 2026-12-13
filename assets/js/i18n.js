@@ -227,7 +227,8 @@
     if (legacyLocale === "ko") initialLocale = "ko";
   }
 
-  setLanguage(initialLocale, true).then(observeDynamicContent);
+  observeDynamicContent();
+  setLanguage(initialLocale, true);
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
       updateLanguageControl();
