@@ -245,7 +245,7 @@ function wireLocationActions(){
  $('saveAs').disabled=!activeFile;
 }
 function sortDocs(){docs.sort((a,b)=>sortMode==='date'?(b.lastModified-a.lastModified)||fileLabel(a).localeCompare(fileLabel(b)):fileLabel(a).localeCompare(fileLabel(b),undefined,{numeric:true,sensitivity:'base'}));}
-function loadFiles(fileList,{topLevelOnly=false}={}){searchSequence++;documentLoadSequence++;docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)&&(!topLevelOnly||!f.webkitRelativePath||!f.webkitRelativePath.includes('/'))).slice(0,500);window.fileHandles=new WeakMap();sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found directly inside the selected folder.</div>'}$('count').textContent=docs.length+'';}
+function loadFiles(fileList,{topLevelOnly=false}={}){searchSequence++;directoryLoadSequence++;documentLoadSequence++;docs=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)&&(!topLevelOnly||!f.webkitRelativePath||!f.webkitRelativePath.includes('/'))).slice(0,500);window.fileHandles=new WeakMap();sortDocs();activeFile=docs.length?docs[0]:null;drawList();if(activeFile)showDoc(activeFile);else{$('viewer').innerHTML='<div class="empty">No Markdown files were found directly inside the selected folder.</div>'}$('count').textContent=docs.length+'';}
 function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===activeFile?'active':''}" data-name="${esc(fileLabel(f))}" title="${esc(fileLabel(f))}">${esc(fileLabel(f))}</div>`).join('')||'<div class="empty">No files found.</div>';document.querySelectorAll('.file').forEach((el,i)=>el.onclick=()=>showDoc(docs[i],entryHandle(docs[i])));}
 let activeHandle=null,editState=null,documentLoadSequence=0;
 async function readHandle(handle){return await (await handle.getFile()).text();}
@@ -501,13 +501,22 @@ function renderFolderNavigation(){
  host.querySelectorAll('[data-folder-index]').forEach(button=>button.addEventListener('click',()=>navigateToFolder(Number(button.dataset.folderIndex))));
  host.querySelectorAll('[data-child-index]').forEach(button=>button.addEventListener('click',()=>navigateIntoFolder(Number(button.dataset.childIndex))));
 }
+let directoryLoadSequence=0;
 async function loadCurrentDirectory(){
  searchSequence++;
+ const requestId=++directoryLoadSequence;
  const current=directoryStack[directoryStack.length-1];if(!current)return;
- activeDirectoryHandle=current.handle;setSelectedFolder(directoryStack.map(x=>x.name).join('\\'));
+ const root=current.handle;
+ activeDirectoryHandle=root;setSelectedFolder(directoryStack.map(x=>x.name).join('\\\\'));
  // The folder chosen in the native picker is the actual working folder,
  // even when the user navigated several levels before selecting it.
- docs=await walkDirectory(activeDirectoryHandle);renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
+ const items=await walkDirectory(root);
+ if(requestId!==directoryLoadSequence||directoryStack[directoryStack.length-1]?.handle!==root)return;
+ docs=items;
+ directoryFolders=items.directoryFolders||[];
+ directoryReadIssues=items.directoryReadIssues||[];
+ directoryScanTruncated=Boolean(items.directoryScanTruncated);
+ renderFolderNavigation();sortDocs();activeFile=null;activeHandle=null;lastText='';
  drawList();
  $('viewer').innerHTML='<div class="empty"><div><strong>Folder opened.</strong><br>Select a Markdown file from the current folder to display it.</div></div>';
  $('search').disabled=docs.length===0;$('searchButton').disabled=docs.length===0;$('searchClear').disabled=docs.length===0;$('count').textContent=docs.length+'';
@@ -517,7 +526,7 @@ async function loadCurrentDirectory(){
 async function navigateIntoFolder(index){
  const child=directoryFolders[index];if(!child)return;
  directoryStack.push({name:child.name,handle:child.handle});
- try{await loadCurrentDirectory();}catch(err){directoryStack.pop();$('status').textContent='Could not open subfolder: '+err.message;}
+ try{await loadCurrentDirectory();}catch(err){if(directoryStack[directoryStack.length-1]?.handle===child.handle)directoryStack.pop();$('status').textContent='Could not open subfolder: '+err.message;}
 }
 async function navigateToFolder(index){
  if(index<0||index>=directoryStack.length)return;
@@ -525,33 +534,34 @@ async function navigateToFolder(index){
  try{await loadCurrentDirectory();}catch(err){$('status').textContent='Could not open folder: '+err.message;}
 }
 async function walkDirectory(root,options={}){
- const found=[];directoryFolders=[];
- let visited=0;
+ const found=[],folders=[],readIssues=[];
+ let visited=0,scanTruncated=false;
  const maxVisitedEntries=5000;
  const maxMarkdownFiles=100;
- directoryScanTruncated=false;
- directoryReadIssues=[];
  let iterator;
  try{iterator=root.entries();}
- catch(err){directoryReadIssues.push({path:'Selected folder',error:err});return found;}
+ catch(err){readIssues.push({path:'Selected folder',error:err});found.directoryFolders=folders;found.directoryReadIssues=readIssues;found.directoryScanTruncated=scanTruncated;return found;}
  try{
   for await(const [name,handle] of iterator){
    visited++;
-   if(visited>maxVisitedEntries){directoryScanTruncated=true;break;}
+   if(visited>maxVisitedEntries){scanTruncated=true;break;}
    if(visited%50===0){
-    $('status').textContent='Scanning selected folder · '+found.length+' Markdown files found';
+    if(root===activeDirectoryHandle)$('status').textContent='Scanning selected folder · '+found.length+' Markdown files found';
     await new Promise(resolve=>setTimeout(resolve,0));
    }
    // Show immediate subfolders for navigation; do not recurse into them.
-   if(handle.kind==='directory'){directoryFolders.push({name,handle});continue;}
+   if(handle.kind==='directory'){folders.push({name,handle});continue;}
    if(options.foldersOnly)continue;
-   if(handle.kind!=='file'||!(/\.(md|markdown|txt)$/i.test(name)))continue;
+   if(handle.kind!=='file'||!(/\\.(md|markdown|txt)$/i.test(name)))continue;
    // Keep only lightweight metadata and the FileSystemFileHandle.
    // Read the actual file only after the user selects it.
    found.push({name,handle,kind:'file',webkitRelativePath:name});
-   if(found.length>=maxMarkdownFiles){directoryScanTruncated=true;break;}
+   if(found.length>=maxMarkdownFiles){scanTruncated=true;break;}
   }
- }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:'Selected folder',error:err});}
+ }catch(err){if(readIssues.length<50)readIssues.push({path:'Selected folder',error:err});}
+ found.directoryFolders=folders;
+ found.directoryReadIssues=readIssues;
+ found.directoryScanTruncated=scanTruncated;
  return found;
 }
 let githubLoadInProgress=false,githubLoadSequence=0;
@@ -622,6 +632,7 @@ document.addEventListener('uw:github-state-changed',event=>{
  if(state?.ready)loadGitHubDocuments();
  else{
   searchSequence++;
+  directoryLoadSequence++;
   githubLoadSequence++;
   githubLoadInProgress=false;
   documentLoadSequence++;
@@ -631,13 +642,14 @@ document.addEventListener('uw:github-state-changed',event=>{
   $('viewer').innerHTML='<div class="empty"><div><strong>Connect GitHub to search documents.</strong><br>Once connected and a repository is selected, documents will load automatically.</div></div>';
  }
 });
-document.addEventListener('uw:repository-changed',()=>{searchSequence++;githubLoadSequence++;githubLoadInProgress=false;documentLoadSequence++;docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
+document.addEventListener('uw:repository-changed',()=>{searchSequence++;directoryLoadSequence++;githubLoadSequence++;githubLoadInProgress=false;documentLoadSequence++;docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  searchSequence++;
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
  if(window.showOpenFilePicker){
   try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
+   directoryLoadSequence++;
    docs=[];const pairs=[];for(const h of handles){const f=await h.getFile();docs.push(f);pairs.push([f,h]);}window.fileHandles=new WeakMap(pairs);sortDocs();activeFile=docs[0]||null;drawList();if(activeFile)showDoc(activeFile,window.fileHandles.get(activeFile));$('count').textContent=docs.length+'';
   }catch(e){if(e.name!=='AbortError')alert('Could not open file: '+e.message);}
  }else $('fileInput').click();
@@ -667,8 +679,14 @@ $('refreshFolder').onclick=async()=>{
  searchSequence++;
  if(!activeDirectoryHandle){$('status').textContent='No folder handle is available. Please select the folder again using Open Folder.';return;}
  try{
+  const requestId=++directoryLoadSequence;
+  const root=activeDirectoryHandle;
   const oldLabel=activeFile?fileLabel(activeFile):null;
-  directoryReadIssues=[];const items=await walkDirectory(activeDirectoryHandle);
+  const items=await walkDirectory(root);
+  if(requestId!==directoryLoadSequence||root!==activeDirectoryHandle)return;
+  directoryFolders=items.directoryFolders||[];
+  directoryReadIssues=items.directoryReadIssues||[];
+  directoryScanTruncated=Boolean(items.directoryScanTruncated);
   renderFolderNavigation();
   const freshDocs=items,freshHandles=new WeakMap();
   docs=freshDocs;window.fileHandles=freshHandles;sortDocs();
