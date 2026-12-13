@@ -30,8 +30,12 @@
       values = new Map();
       attributeSources.set(element, values);
     }
-    if (!values.has(name)) values.set(name, element.getAttribute(name));
-    return values.get(name);
+    const current = element.getAttribute(name);
+    const state = values.get(name);
+    if (!state || current !== state.rendered) {
+      values.set(name, { source: current, rendered: null });
+    }
+    return values.get(name).source;
   }
 
   function interpolate(template, values) {
@@ -63,6 +67,11 @@
     if (match) {
       const template = dictionary["messages.loadedDocuments"];
       if (template) return interpolate(template, { count: match[1], path: match[2] });
+    }
+
+    match = trimmed.match(/^Folder list loaded · (\\d+) Markdown files in this folder$/);
+    if (match && dictionary["messages.folderListLoaded"]) {
+      return interpolate(dictionary["messages.folderListLoaded"], { count: match[1] });
     }
 
     match = trimmed.match(/^No Markdown documents found in (.+)$/);
@@ -108,6 +117,8 @@
       if (!element.hasAttribute(name)) continue;
       const source = originalAttribute(element, name);
       const next = translate(source);
+      const state = attributeSources.get(element).get(name);
+      state.rendered = next;
       if (element.getAttribute(name) !== next) element.setAttribute(name, next);
     }
   }
