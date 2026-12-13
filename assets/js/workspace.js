@@ -336,8 +336,12 @@ function openBlockEditor(target){
  $('editSource').value=editState.original;$('editOverlay').classList.remove('hidden');$('editSource').focus();
 }
 function closeEditor(){ $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));$('editSave').textContent='Save';editState=null;}
+let editorSaveInProgress=false;
 async function saveEditor(){
- if(!editState)return;
+ if(!editState||editorSaveInProgress)return;
+ editorSaveInProgress=true;
+ const saveButton=$('editSave');
+ if(saveButton)saveButton.disabled=true;
  const replacement=$('editSource').value;
  const updated=lastText.slice(0,editState.start)+replacement+lastText.slice(editState.end);
  try{
@@ -371,6 +375,7 @@ async function saveEditor(){
   }
   closeEditor();
  }catch(err){$('editHint').textContent='Could not save: '+err.message;}
+ finally{editorSaveInProgress=false;if(saveButton)saveButton.disabled=false;}
 }
 
 function highlightText(text,query){
