@@ -322,7 +322,12 @@ async function save(){
    if(!selectedGitHubPath&&$('existingDocument')&&Array.from($('existingDocument').options).some(option=>option.value===path))throw new Error('A document with this name already exists. Select it from the document list to update it, or choose a different name.');
    $('status').textContent='Saving to GitHub…';
    await window.UWGitHub.saveDocument(path,content,(selectedGitHubPath?'Update ':'Create ')+path);
-   selectedGitHubPath=path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;dirty=false;clearDraft();$('documentMode').textContent='Editing GitHub document · '+path;$('status').textContent='Saved to GitHub · '+path;
+   selectedGitHubPath=path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;
+   const contentUnchanged=$('source').value===content;
+   dirty=!contentUnchanged;
+   if(contentUnchanged)clearDraft();else persistDraft();
+   $('documentMode').textContent='Editing GitHub document · '+path;
+   $('status').textContent=contentUnchanged?'Saved to GitHub · '+path:'Saved the submitted version · Newer edits remain unsaved.';
    if($('existingDocument')){let option=Array.from($('existingDocument').options).find(o=>o.value===path);if(!option){option=document.createElement('option');option.value=path;option.textContent=path;$('existingDocument').appendChild(option);} $('existingDocument').value=path;}
    return;
   }
