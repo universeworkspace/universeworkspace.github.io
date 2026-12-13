@@ -1,17 +1,126 @@
 /* Landing page: a quiet entry point with two clear work paths. */
-body{display:flex;min-height:100dvh;flex-direction:column}
-body>main{width:min(1040px,calc(100% - 40px));flex:1;margin:0 auto;padding:clamp(54px,9vh,96px) 0 28px}
-.intro{max-width:660px;margin:0 auto clamp(30px,5vh,48px);text-align:center}
-.eyebrow{margin-bottom:12px;color:var(--uw-accent);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-h1{margin:0 0 16px;color:var(--uw-text-strong);font-size:clamp(30px,4.5vw,44px);font-weight:700;line-height:1.2;letter-spacing:-.035em}
-.intro p{margin:0;color:var(--uw-muted);font-size:16px}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.choice-card{display:flex;min-height:240px;flex-direction:column;padding:28px;border:1px solid var(--uw-line);border-radius:var(--uw-radius-lg);background:var(--uw-panel);color:inherit;text-decoration:none;box-shadow:var(--uw-shadow-panel);transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
-.choice-card:hover{transform:translateY(-2px);border-color:#b7c9e2;box-shadow:0 10px 28px rgba(16,24,40,.07)}
-.choice-label{color:var(--uw-accent);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.choice-card h2{margin:22px 0 10px;color:var(--uw-text-strong);font-size:23px;line-height:1.3}
-.choice-card p{max-width:390px;margin:0;color:var(--uw-muted)}
-.choice-action{margin-top:auto;padding-top:26px;color:var(--uw-accent-hover);font-weight:650}
-.choice-card:focus-visible{outline:3px solid var(--uw-focus);outline-offset:3px}
-.site-footer{margin-top:58px;color:var(--uw-subtle);font-size:12px;text-align:center}
-@media(max-width:680px){body>main{width:calc(100% - 32px);padding:42px 0 20px}.choices{grid-template-columns:1fr;gap:12px}.choice-card{min-height:190px;padding:22px}}
+body {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+body > main {
+  width: min(1040px, calc(100% - 40px));
+  flex: 1;
+  margin: 0 auto;
+  padding: clamp(54px, 9vh, 96px) 0 28px;
+}
+
+.intro {
+  max-width: 660px;
+  margin: 0 auto clamp(30px, 5vh, 48px);
+  text-align: center;
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: var(--uw-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 16px;
+  color: var(--uw-text-strong);
+  font-size: clamp(30px, 4.5vw, 44px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--uw-muted);
+  font-size: 16px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.choice-card {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  padding: 28px;
+  border: 1px solid var(--uw-line);
+  border-radius: var(--uw-radius-lg);
+  background: var(--uw-panel);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--uw-shadow-panel);
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.choice-card:hover {
+  transform: translateY(-2px);
+  border-color: #b7c9e2;
+  box-shadow: 0 10px 28px rgba(16, 24, 40, .07);
+}
+
+.choice-label {
+  color: var(--uw-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.choice-card h2 {
+  margin: 22px 0 10px;
+  color: var(--uw-text-strong);
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.choice-card p {
+  max-width: 390px;
+  margin: 0;
+  color: var(--uw-muted);
+}
+
+.choice-action {
+  margin-top: auto;
+  padding-top: 26px;
+  color: var(--uw-accent-hover);
+  font-weight: 650;
+}
+
+.choice-card:focus-visible {
+  outline: 3px solid var(--uw-focus);
+  outline-offset: 3px;
+}
+
+.site-footer {
+  margin-top: 58px;
+  color: var(--uw-subtle);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  body > main {
+    width: calc(100% - 32px);
+    padding: 42px 0 20px;
+  }
+
+  .choices {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .choice-card {
+    min-height: 190px;
+    padding: 22px;
+  }
+}
