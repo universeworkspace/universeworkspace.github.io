@@ -250,6 +250,7 @@ function drawList(){$('files').innerHTML=docs.map((f)=>`<div class="file ${f===a
 let activeHandle=null,editState=null,documentLoadSequence=0;
 async function readHandle(handle){return await (await handle.getFile()).text();}
 async function showDoc(file,handle=null){
+ const loadId=++documentLoadSequence;
  closeSearchDropdown();
  handle=handle||entryHandle(file);
  if(handle&&!file?.text){
@@ -261,12 +262,13 @@ async function showDoc(file,handle=null){
  try{
   if(file?.githubPath){
    const remote=await window.UWGitHub.readDocument(file.githubPath);
+   if(loadId!==documentLoadSequence)return;
    read=remote.content||'';
    file.githubSha=remote.sha||file.githubSha||'';
   }else read=handle?await readHandle(handle):await file.text();
  }
  catch(err){
-  if(handle){try{read=await file.text();readWarning=' · Could not refresh the file handle; showing the last readable copy';activeHandle=null;}
+  if(handle){try{read=await file.text();if(loadId!==documentLoadSequence)return;readWarning=' · Could not refresh the file handle; showing the last readable copy';activeHandle=null;}
    catch(fallbackErr){readWarning='';$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'<br>The file may have been moved or deleted, or access permission may have expired. Please reopen the folder.</div></div>';$('status').textContent='Document read failed · '+err.name;return;}}
   else{$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'</div></div>';$('status').textContent='Document read failed · '+err.name;return;}
  }
