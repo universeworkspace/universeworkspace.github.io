@@ -397,12 +397,12 @@ function highlightText(text,query){
 }
 let searchSequence=0,searchResultSequence=0;
 function closeSearchDropdown(){
- searchResultSequence++;
  $('searchDropdown').classList.add('hidden');
  $('searchDropdown').innerHTML='';
 }
 async function runSearch(){
  const requestId=++searchSequence;
+ searchResultSequence++;
  const query=$('search').value.trim();
  const sourceDocs=[...docs];
  const repository=window.UWGitHub?.state?.selectedRepository||null;
