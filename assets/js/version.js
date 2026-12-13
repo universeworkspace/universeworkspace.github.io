@@ -31,7 +31,7 @@
     const link = document.createElement("a");
     link.className = "release-history-link";
     link.href = url || "/changelog/";
-    link.textContent = "Release history";
+    link.textContent = document.documentElement.lang === "ko" ? "업데이트 내역" : "Release history";
     link.style.cssText = "color:#667085;text-decoration:none;font-size:12px;white-space:nowrap";
     nav.appendChild(link);
   }
