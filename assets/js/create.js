@@ -270,7 +270,7 @@ async function save(){
  $('filename').value=name;
  try{
   if(window.UWGitHub?.state?.ready){
-   if(name.includes('/')||name.includes('\\\\'))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
+   if(/[\/\\\\]/.test(name))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
    const path='documents/'+name;
    await window.UWGitHub.saveDocument(path,content,'Create '+path);
    dirty=false;clearDraft();
