@@ -6,10 +6,10 @@
 .search-dropdown {
   position: fixed;
   z-index: 20;
-  top: var(--uw-header-height);
+  top: var(--uw-search-dropdown-top, var(--uw-header-height));
   right: 0;
   left: 0;
-  max-height: calc(100dvh - var(--uw-header-height));
+  max-height: calc(100dvh - var(--uw-search-dropdown-top, var(--uw-header-height)));
   overflow: auto;
   border-bottom: 1px solid var(--uw-line);
   background: var(--uw-panel);
