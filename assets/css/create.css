@@ -213,3 +213,27 @@ body{min-height:100dvh;display:flex;flex-direction:column}
     grid-column: auto;
   }
 }
+
+
+/* Keep Create status rows visually identical to the shared Edit status row. */
+.create-mode.uw-status-message,
+.create-status.uw-status-message {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--uw-line);
+  border-radius: var(--uw-radius-sm);
+  background: var(--uw-panel-subtle);
+  color: var(--uw-text-body);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.create-status.uw-status-message {
+  order: 5;
+  flex: 1 0 100%;
+}
