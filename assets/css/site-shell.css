@@ -124,6 +124,4 @@
   .uw-editor-header .toolbar{order:3;width:100%;flex:1 0 100%;gap:6px}
   .uw-editor-header .toolbar>.status{display:none}
   .uw-editor-header .search-tools{flex:1 1 100%;width:100%}
-  .create-layout{height:calc(100dvh - 104px)}
-  .uw-editor-header~.folder-bar+ .workspace-help+ #searchDropdown + input + input + main{height:calc(100dvh - 220px)}
 }
