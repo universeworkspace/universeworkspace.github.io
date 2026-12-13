@@ -22,3 +22,7 @@ h1{font-size:clamp(30px,4.5vw,44px);line-height:1.2;letter-spacing:-.035em;margi
 .choice-action{margin-top:auto;padding-top:26px;color:#245da6;font-weight:650}
 .site-footer{text-align:center;color:#98a2b3;font-size:12px;margin-top:58px}
 @media(max-width:680px){.site-header{padding:0 18px}.choices{grid-template-columns:1fr}.choice-card{min-height:220px;padding:24px}main{padding-top:58px}.header-actions{gap:10px}}
+
+/* Keep the language switch at the far right on wide and narrow screens. */
+.header-actions{margin-left:auto;justify-content:flex-end}
+@media(max-width:680px){.site-header{height:auto;min-height:64px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.header-actions{width:100%;margin-left:0;justify-content:flex-end}}
