@@ -401,7 +401,7 @@ function positionSearchDropdown(){
  const header=document.querySelector('.uw-editor-header');
  if(!header)return;
  let bottom=header.getBoundingClientRect().bottom;
- for(const selector of ['#githubConnectionRow','#folderBar.visible','.workspace-help']){
+ for(const selector of ['.uw-editor-header .toolbar','#githubConnectionRow','#folderBar.visible','.workspace-help']){
   const el=document.querySelector(selector);
   if(el)bottom=Math.max(bottom,el.getBoundingClientRect().bottom);
  }
