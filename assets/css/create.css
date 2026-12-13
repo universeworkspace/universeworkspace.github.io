@@ -82,7 +82,7 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 
 
 /* Shared page navigation and language controls */
-.language-link,.introduction-link{color:#475467;text-decoration:none;font-size:13px;white-space:nowrap;padding:6px 8px;border:1px solid #d0d5dd;border-radius:5px}
+.language-link,.introduction-link{display:inline-flex;align-items:center;justify-content:center;color:#475467;text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap;padding:6px 9px;border:1px solid #d0d5dd;border-radius:5px}
 .language-link:hover,.introduction-link:hover{background:#f8fafc;color:#1d4f91}
 
 /* Keep the Create page header usable at narrow viewport widths. */
