@@ -265,7 +265,28 @@ function makeUntitledFilename(date=new Date()){
  return 'Untitled_'+stamp+'.md';
 }
 function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
-async function save(){const name=filename(),content=$('source').value;$('filename').value=name;try{if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});const w=await handle.createWritable();await w.write(content);await w.close();}else{const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}dirty=false;clearDraft();$('status').textContent='Saved successfully.';}catch(err){if(err.name!=='AbortError')$('status').textContent='Could not save: '+err.message;}}
+async function save(){
+ const name=filename(),content=$('source').value;
+ $('filename').value=name;
+ try{
+  if(window.UWGitHub?.state?.ready){
+   if(name.includes('/')||name.includes('\\\\'))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
+   const path='documents/'+name;
+   await window.UWGitHub.saveDocument(path,content,'Create '+path);
+   dirty=false;clearDraft();
+   $('status').textContent='Saved to GitHub · '+path;
+   return;
+  }
+  if(window.showSaveFilePicker){
+   const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
+   const w=await handle.createWritable();await w.write(content);await w.close();
+  }else{
+   const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  dirty=false;clearDraft();$('status').textContent='Saved locally.';
+ }catch(err){if(err.name!=='AbortError')$('status').textContent='Could not save: '+err.message;}
+}
 $('filename').value=makeUntitledFilename();
 restoreDraft();
 $('filename').addEventListener('input',persistDraft);
