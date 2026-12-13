@@ -265,25 +265,40 @@ function makeUntitledFilename(date=new Date()){
  return 'Untitled_'+stamp+'.md';
 }
 function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
+let selectedGitHubPath=null;
+async function refreshExistingDocuments(){
+ const select=$('existingDocument'); if(!select)return;
+ select.innerHTML='<option value="">Choose a document from GitHub…</option>';
+ if(!window.UWGitHub?.state?.ready){$('documentMode').textContent='Connect GitHub to open existing documents.';return;}
+ try{const result=await window.UWGitHub.listDocuments();
+  (result.entries||[]).filter(x=>x.type==='file'&&/\\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
+  $('documentMode').textContent='Select an existing document to edit it here, or start a new document.';
+ }catch(error){$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
+}
+async function openExistingDocument(path){
+ if(!path){selectedGitHubPath=null;$('documentMode').textContent='New document · Not yet saved';return;}
+ try{$('status').textContent='Loading document from GitHub…';const data=await window.UWGitHub.readDocument(path);
+  selectedGitHubPath=data.path;$('filename').value=data.name;$('source').value=data.content||'';
+  $('preview').innerHTML=renderMarkdown($('source').value);renderMermaid($('preview'));dirty=false;clearDraft();
+  $('documentMode').textContent='Editing existing GitHub document · '+data.path;
+  $('status').textContent='Loaded from GitHub. Changes will update this document when you press Save.';
+ }catch(error){$('status').textContent='Could not open document: '+error.message;}
+}
 async function save(){
- const name=filename(),content=$('source').value;
- $('filename').value=name;
+ const name=filename(),content=$('source').value;$('filename').value=name;
  try{
   if(window.UWGitHub?.state?.ready){
-   if(/[\/\\\\]/.test(name))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
-   const path='documents/'+name;
-   await window.UWGitHub.saveDocument(path,content,'Create '+path);
-   dirty=false;clearDraft();
-   $('status').textContent='Saved to GitHub · '+path;
+   if(/[\\/\\\\]/.test(name))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
+   const path=selectedGitHubPath||('documents/'+name);
+   if(selectedGitHubPath&&name!==selectedGitHubPath.split('/').pop())throw new Error('The selected document name was changed. Restore its original name; rename is not available yet.');
+   $('status').textContent='Saving to GitHub…';
+   await window.UWGitHub.saveDocument(path,content,(selectedGitHubPath?'Update ':'Create ')+path);
+   selectedGitHubPath=path;dirty=false;clearDraft();$('documentMode').textContent='Editing GitHub document · '+path;$('status').textContent='Saved to GitHub · '+path;
+   if($('existingDocument')){let option=Array.from($('existingDocument').options).find(o=>o.value===path);if(!option){option=document.createElement('option');option.value=path;option.textContent=path;$('existingDocument').appendChild(option);} $('existingDocument').value=path;}
    return;
   }
-  if(window.showSaveFilePicker){
-   const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
-   const w=await handle.createWritable();await w.write(content);await w.close();
-  }else{
-   const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
+  if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});const w=await handle.createWritable();await w.write(content);await w.close();}
+  else{const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   dirty=false;clearDraft();$('status').textContent='Saved locally.';
  }catch(err){if(err.name!=='AbortError')$('status').textContent='Could not save: '+err.message;}
 }
@@ -292,4 +307,9 @@ restoreDraft();
 $('filename').addEventListener('input',persistDraft);
 document.querySelectorAll('.workspace-nav a').forEach(link=>link.addEventListener('click',persistDraft));
 window.addEventListener('beforeunload',()=>{if(dirty)persistDraft();});
-$('save').onclick=save;$('clear').onclick=()=>{if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';update();$('status').textContent='Start writing a new document.';};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}});
+$('save').onclick=save;$('clear').onclick=()=>{if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;selectedGitHubPath=null;if($('existingDocument'))$('existingDocument').value='';clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';$('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';$('documentMode').textContent='New document · Not yet saved';$('status').textContent='Start writing a new document.';dirty=false;};
+$('existingDocument')?.addEventListener('change',()=>openExistingDocument($('existingDocument').value));
+$('refreshDocuments')?.addEventListener('click',refreshExistingDocuments);
+window.addEventListener('uw:github-state-changed',refreshExistingDocuments);
+window.addEventListener('uw:repository-changed',()=>{selectedGitHubPath=null;refreshExistingDocuments();});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refreshExistingDocuments);else refreshExistingDocuments();document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}});
