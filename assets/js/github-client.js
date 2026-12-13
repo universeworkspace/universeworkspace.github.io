@@ -60,7 +60,10 @@
     if (!header) return;
 
     const t = key => {
-      if (window.UWI18n && typeof window.UWI18n.t === "function") return window.UWI18n.t(key);
+      if (window.UWI18n && typeof window.UWI18n.t === "function") {
+        const translated = window.UWI18n.t(key);
+        if (translated !== key) return translated;
+      }
       if (document.documentElement.lang === "ko") {
         const ko = { "Sign out": "로그아웃", "GitHub not connected": "GitHub 연결 안 됨",
           "Connect GitHub": "GitHub 연결", "Install GitHub App": "GitHub 앱 설치",
