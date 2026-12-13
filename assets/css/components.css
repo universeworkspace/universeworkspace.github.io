@@ -23,3 +23,14 @@
 }
 .empty strong{display:block;color:#344054;font-size:18px;margin-bottom:8px}
 .hidden{display:none!important}
+
+
+/* Consistent keyboard focus for shared controls. */
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.markdown-toolbar button:focus-visible{
+ outline:3px solid #9ab8df;
+ outline-offset:2px;
+}
