@@ -73,17 +73,91 @@
     const signOut = document.getElementById("githubSignOut");
     const isDocumentPage = ["/create.html", "/edit.html"].includes(window.location.pathname);
 
-    // The sign-out control is static HTML. Update its state without creating or removing it.
+    // Keep the static sign-out element in place; only update its visibility and state.
     if (signOut && actions && locale) {
       signOut.textContent = t("Sign out");
       signOut.hidden = !state.user;
       signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
     }
 
-    // Repository controls wait until their own data request has completed.
     if (options.accountOnly) return;
 
-    // Repository selection and repository refresh are only relevant to document work pages.
+    let row = document.getElementById("githubConnectionRow");
+    if (!isDocumentPage) {
+      if (row) row.remove();
+      return;
+    }
+
+    let host = document.getElementById("githubConnection");
+    if (!host) host = element("div", { id: "githubConnection", className: "uw-github-connection" });
+    if (!row) row = element("div", { id: "githubConnectionRow", className: "uw-github-row" });
+    if (row.parentElement !== header.parentElement || row.previousElementSibling !== header) {
+      header.insertAdjacentElement("afterend", row);
+    }
+    if (host.parentElement !== row) row.appendChild(host);
+    host.replaceChildren();
+
+    host.appendChild(element("span", { className: "uw-github-label" },
+      state.user ? ("GitHub: " + (state.user.name || state.user.login)) : t("GitHub not connected")));
+
+    if (!state.user) {
+      host.appendChild(element("a", {
+        className: "btn primary",
+        href: API + "/auth/github"
+      }, t("Connect GitHub")));
+      return;
+    }
+
+    if (state.repositories.length) {
+      const select = element("select", {
+        className: "uw-github-repository",
+        "aria-label": t("GitHub repository")
+      });
+      state.repositories.forEach(repo => {
+        const option = element("option", { value: repo.full_name },
+          repo.full_name + (repo.private ? " · " + t("Private") : " · " + t("Public")));
+        select.appendChild(option);
+      });
+      select.value = state.selectedRepository || "";
+      select.disabled = repositoryChangeInProgress || activeWrites > 0;
+      select.addEventListener("change", async () => {
+        if (repositoryChangeInProgress || activeWrites > 0) {
+          select.value = state.selectedRepository || "";
+          return;
+        }
+        ++initializationSequence;
+        repositoryChangeInProgress = true;
+        select.disabled = true;
+        const requestedRepository = select.value;
+        try {
+          const result = await request("/api/select-repository", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ full_name: requestedRepository })
+          });
+          state.selectedRepository = result.selectedRepository;
+          renderConnection();
+          document.dispatchEvent(new CustomEvent("uw:repository-changed", { detail: state }));
+        } catch (error) {
+          alert(window.UWI18n ? window.UWI18n.t(error.message) : error.message);
+          select.value = state.selectedRepository || "";
+        } finally {
+          repositoryChangeInProgress = false;
+          renderConnection();
+        }
+      });
+      host.appendChild(select);
+    } else {
+      host.appendChild(element("a", {
+        className: "btn",
+        href: API + "/auth/github/install"
+      }, t("Install GitHub App")));
+    }
+
+    const refresh = element("button", { className: "btn", type: "button" }, t("Refresh"));
+    refresh.disabled = repositoryChangeInProgress;
+    refresh.addEventListener("click", initialize);
+    host.appendChild(refresh);
   }
 
   async function initialize() {
