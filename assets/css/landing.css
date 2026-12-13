@@ -19,3 +19,16 @@ h1{font-size:clamp(30px,4.5vw,44px);line-height:1.2;letter-spacing:-.035em;margi
 /* Keep the language switch at the far right on wide and narrow screens. */
 .header-actions{margin-left:auto;justify-content:flex-end}
 @media(max-width:680px){}
+
+
+/* Landing page layout */
+body{min-height:100dvh;display:flex;flex-direction:column}
+body>main{width:min(1040px,calc(100% - 40px));flex:1;margin:0 auto;padding:clamp(54px,9vh,96px) 0 28px}
+.intro{margin-bottom:clamp(30px,5vh,48px)}
+.choice-card{border-radius:var(--uw-radius);box-shadow:0 1px 2px rgba(16,24,40,.025)}
+.choice-card:focus-visible{outline:3px solid #9ab8df;outline-offset:3px}
+@media(max-width:680px){
+ body>main{width:calc(100% - 32px);padding:42px 0 20px}
+ .choices{gap:12px}
+ .choice-card{min-height:190px;padding:22px}
+}
