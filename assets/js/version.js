@@ -7,13 +7,26 @@
     const brand = document.querySelector(".brand");
     if (!brand || brand.querySelector(".product-version")) return;
 
-    brand.style.cssText += ";display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:0 0 auto";
+    brand.style.display = "inline-flex";
+    brand.style.alignItems = "center";
+    brand.style.flexWrap = "nowrap";
+    brand.style.whiteSpace = "nowrap";
+    brand.style.width = "max-content";
+    brand.style.flex = "0 0 auto";
 
     const badge = document.createElement("small");
     badge.className = "product-version";
     badge.textContent = `v${version.version}`;
     badge.title = [version.releaseName, version.releaseDate].filter(Boolean).join(" · ");
-    badge.style.cssText = "display:inline-flex;align-items:center;margin:0;color:#98a2b3;font-size:11px;font-weight:500;white-space:nowrap;line-height:1.2";
+    badge.style.display = "inline-flex";
+    badge.style.alignItems = "center";
+    badge.style.flex = "0 0 auto";
+    badge.style.margin = "0";
+    badge.style.color = "#98a2b3";
+    badge.style.fontSize = "11px";
+    badge.style.fontWeight = "500";
+    badge.style.whiteSpace = "nowrap";
+    badge.style.lineHeight = "1.2";
     brand.appendChild(badge);
   }
 
