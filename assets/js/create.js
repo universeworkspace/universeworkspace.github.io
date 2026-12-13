@@ -330,12 +330,13 @@ async function save(){
    $('documentMode').textContent='Editing GitHub document · '+path;
    $('status').textContent=contentUnchanged?'Saved to GitHub · '+path:'Saved the submitted version · Newer edits remain unsaved.';
    if($('existingDocument')){let option=Array.from($('existingDocument').options).find(o=>o.value===path);if(!option){option=document.createElement('option');option.value=path;option.textContent=path;$('existingDocument').appendChild(option);} $('existingDocument').value=path;}
-   return;
+   return true;
   }
   if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});const w=await handle.createWritable();await w.write(content);await w.close();}
   else{const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   dirty=false;clearDraft();$('status').textContent='Saved locally.';
- }catch(err){if(err.name!=='AbortError')$('status').textContent='Could not save: '+err.message;}
+  return true;
+ }catch(err){if(err.name!=='AbortError')$('status').textContent='Could not save: '+err.message;return false;}
  finally{saveInProgress=false;if(saveButton)saveButton.disabled=false;if(saveAsButton)saveAsButton.disabled=false;}
 }
 $('filename').value=makeUntitledFilename();
@@ -351,11 +352,20 @@ $('saveAs')?.addEventListener('click',async()=>{
  if(proposed===null)return;
  const next=proposed.trim();
  if(!next||next===current){$('status').textContent='Enter a different filename for Save As.';return;}
+ const previous={path:selectedGitHubPath,repository:selectedGitHubRepository,filename:$('filename').value,readOnly:$('filename').readOnly,documentValue:$('existingDocument')?.value||''};
  selectedGitHubPath=null;
+ selectedGitHubRepository=null;
  $('filename').readOnly=false;
  $('existingDocument').value='';
  $('filename').value=next;
- await save();
+ const saved=await save();
+ if(!saved){
+  selectedGitHubPath=previous.path;
+  selectedGitHubRepository=previous.repository;
+  $('filename').value=previous.filename;
+  $('filename').readOnly=previous.readOnly;
+  $('existingDocument').value=previous.documentValue;
+ }
 });
 $('refreshDocuments')?.addEventListener('click',refreshExistingDocuments);
 function detachDocumentFromPreviousRepository(){
