@@ -196,6 +196,9 @@
     "Scanning selected folder · {count} Markdown files found": "Scanning selected folder · {count} Markdown files found",
     "GitHub document": "GitHub document",
     "messages.unreadableSkipped": "messages.unreadableSkipped",
-    "messages.folderListLoaded": "messages.folderListLoaded"
+    "messages.folderListLoaded": "messages.folderListLoaded",
+    "Saved in the selected GitHub repository": "Saved in the selected GitHub repository",
+    "Use Edit on a section to update this document in GitHub.": "Use Edit on a section to update this document in GitHub.",
+    "# New document title\n\nWrite your Markdown document here.": "# New document title\n\nWrite your Markdown document here."
   }
 }
