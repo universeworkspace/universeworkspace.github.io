@@ -517,13 +517,34 @@ async function walkDirectory(root,options={}){
  }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:'Selected folder',error:err});}
  return found;
 }
+let githubLoadInProgress=false;
+function setSearchState(mode){
+ const input=$('search'),button=$('searchButton'),clear=$('searchClear');
+ if(mode==='loading'){
+  input.disabled=true;button.disabled=true;clear.disabled=true;
+  input.placeholder='Loading documents from GitHub...';
+ }else if(mode==='ready'){
+  input.disabled=false;button.disabled=false;clear.disabled=!input.value;
+  input.placeholder='Search all documents...';
+ }else if(mode==='empty'){
+  input.disabled=true;button.disabled=true;clear.disabled=true;
+  input.placeholder='No Markdown documents in this repository';
+ }else{
+  input.disabled=true;button.disabled=true;clear.disabled=true;
+  input.placeholder='Connect GitHub to search documents...';
+ }
+}
 async function loadGitHubDocuments(){
  const button=$('loadGitHubDocs');
+ if(githubLoadInProgress)return;
  if(!window.UWGitHub?.state?.ready){
-  $('status').textContent='Connect GitHub and select a repository before loading documents.';
+  setSearchState('disconnected');
+  $('status').textContent='Connect GitHub and select a repository to search its Markdown documents.';
+  $('viewer').innerHTML='<div class="empty"><div><strong>Connect GitHub to search documents.</strong><br>After connecting and selecting a repository, its Markdown documents will load automatically.</div></div>';
   return;
  }
- button.disabled=true;$('status').textContent='Loading documents from GitHub...';
+ githubLoadInProgress=true;
+ button.disabled=true;setSearchState('loading');$('status').textContent='Loading documents from the selected GitHub repository...';
  try{
   const result=await window.UWGitHub.listDocuments();
   const entries=(result.entries||[]).filter(item=>item.type==='file'&&/\.(md|markdown|txt)$/i.test(item.name||item.path||''));
@@ -540,14 +561,31 @@ async function loadGitHubDocuments(){
   window.fileHandles=new WeakMap();activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];
   setSelectedFolder(result.path||'documents');sortDocs();activeFile=null;activeHandle=null;lastText='';
   drawList();$('count').textContent=docs.length+'';
-  $('search').disabled=!docs.length;$('searchButton').disabled=!docs.length;$('searchClear').disabled=true;
-  $('viewer').innerHTML='<div class="empty"><div><strong>GitHub documents loaded.</strong><br>Select a document from the list to open it.</div></div>';
-  $('status').textContent='Loaded '+docs.length+' document(s) from '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository;
- }catch(error){$('status').textContent='Could not load GitHub documents: '+error.message;}
- finally{button.disabled=false;}
+  setSearchState(docs.length?'ready':'empty');
+  $('viewer').innerHTML=docs.length
+   ?'<div class="empty"><div><strong>GitHub documents loaded.</strong><br>Select a document from the list to read it, or search its contents above.</div></div>'
+   :'<div class="empty"><div><strong>No Markdown documents found.</strong><br>The selected repository does not currently contain searchable Markdown or text files in its documents folder.</div></div>';
+  $('status').textContent=docs.length
+   ?'Loaded '+docs.length+' document(s) from '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository
+   :'No Markdown documents found in '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository;
+ }catch(error){
+  setSearchState('disconnected');
+  $('status').textContent='Could not load GitHub documents: '+error.message;
+  $('viewer').innerHTML='<div class="empty"><div><strong>Could not load GitHub documents.</strong><br>'+esc(error.message)+'</div></div>';
+ }finally{githubLoadInProgress=false;button.disabled=false;}
 }
 $('loadGitHubDocs').onclick=loadGitHubDocuments;
-document.addEventListener('uw:repository-changed',()=>{docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';$('viewer').innerHTML='<div class="empty">Repository changed. Load GitHub documents again.</div>';});
+document.addEventListener('uw:github-state-changed',event=>{
+ const state=event.detail||window.UWGitHub?.state;
+ if(state?.ready)loadGitHubDocuments();
+ else{
+  docs=[];activeFile=null;activeHandle=null;lastText='';drawList();$('count').textContent='0';
+  setSearchState('disconnected');
+  $('status').textContent='Connect GitHub and select a repository to enable document search.';
+  $('viewer').innerHTML='<div class="empty"><div><strong>Connect GitHub to search documents.</strong><br>Once connected and a repository is selected, documents will load automatically.</div></div>';
+ }
+});
+document.addEventListener('uw:repository-changed',()=>{docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
