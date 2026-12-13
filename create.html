@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Create and refine Markdown documents with a live preview.">
 <title>Create · Markdown Workspace</title>
-<link rel="stylesheet" href="/assets/css/create.css?v=1.0.3">
+<link rel="stylesheet" href="/assets/css/create.css?v=1.1.0">
 <link rel="stylesheet" href="/assets/css/tokens.css?v=1.0.0">
 <link rel="stylesheet" href="/assets/css/site-shell.css?v=1.0.0">
 <link rel="stylesheet" href="/assets/css/github-client.css?v=1.0.4">
@@ -25,14 +25,21 @@
  </div>
 </header>
 <main class="create-layout">
- <section class="create-head">
-  <div class="create-document-picker"><label for="existingDocument">Open existing document</label><select id="existingDocument"><option value="">Choose a document from GitHub…</option></select><button class="btn" id="refreshDocuments" type="button">Refresh list</button></div>
-  <span id="documentMode" class="create-mode">New document · Not yet saved</span>
-  <input id="filename" class="create-name" value="Untitled.md" aria-label="Document filename">
-  <span id="status" class="create-status">Write a Markdown document and review it in the preview.</span>
-  <button class="btn" id="clear" type="button">New document</button>
-  <button class="btn" id="saveAs" type="button">Save As</button>
-  <button class="btn primary" id="save" type="button">Save</button>
+ <section class="create-head" aria-label="Document controls">
+  <div class="create-context">
+   <div class="create-document-picker"><label for="existingDocument">Open existing document</label><select id="existingDocument"><option value="">Choose a document from GitHub…</option></select><button class="btn" id="refreshDocuments" type="button">Refresh list</button></div>
+   <span id="documentMode" class="create-mode">New document · Not yet saved</span>
+  </div>
+  <div class="create-actions">
+   <label class="create-filename-label" for="filename">Document filename</label>
+   <input id="filename" class="create-name" value="Untitled.md" aria-label="Document filename">
+   <span id="status" class="create-status">Write a Markdown document and review it in the preview.</span>
+   <div class="create-buttons">
+    <button class="btn" id="clear" type="button">New document</button>
+    <button class="btn" id="saveAs" type="button">Save As</button>
+    <button class="btn primary" id="save" type="button">Save</button>
+   </div>
+  </div>
  </section>
  <section class="create-main">
   <div class="create-pane">
