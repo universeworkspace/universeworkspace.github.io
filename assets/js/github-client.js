@@ -39,8 +39,17 @@
     const header = document.querySelector("header");
     if (!header) return;
 
-    const t = key => window.UWI18n && typeof window.UWI18n.t === "function"
-      ? window.UWI18n.t(key) : key;
+    const t = key => {
+      if (window.UWI18n && typeof window.UWI18n.t === "function") return window.UWI18n.t(key);
+      if (document.documentElement.lang === "ko") {
+        const ko = { "Sign out": "로그아웃", "GitHub not connected": "GitHub 연결 안 됨",
+          "Connect GitHub": "GitHub 연결", "Install GitHub App": "GitHub 앱 설치",
+          "Refresh": "새로고침", "Private": "비공개", "Public": "공개",
+          "GitHub repository": "GitHub 저장소" };
+        return ko[key] || key;
+      }
+      return key;
+    };
     const actions = header.querySelector(".uw-header-actions");
     const locale = actions && actions.querySelector(".uw-locale-control");
     const isDocumentPage = ["/create.html", "/edit.html"].includes(window.location.pathname);
