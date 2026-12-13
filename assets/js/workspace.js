@@ -541,7 +541,7 @@ async function walkDirectory(root,options={}){
  }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:'Selected folder',error:err});}
  return found;
 }
-let githubLoadInProgress=false;
+let githubLoadInProgress=false,githubLoadSequence=0;
 function setSearchState(mode){
  const input=$('search'),button=$('searchButton'),clear=$('searchClear');
  if(mode==='loading'){
@@ -559,8 +559,9 @@ function setSearchState(mode){
  }
 }
 async function loadGitHubDocuments(){
+ const requestId=++githubLoadSequence;
+ const repository=window.UWGitHub?.state?.selectedRepository||null;
  const button=$('loadGitHubDocs');
- if(githubLoadInProgress)return;
  if(!window.UWGitHub?.state?.ready){
   setSearchState('disconnected');
   $('status').textContent='Connect GitHub and select a repository to search its Markdown documents.';
@@ -571,6 +572,7 @@ async function loadGitHubDocuments(){
  button.disabled=true;setSearchState('loading');$('status').textContent='Loading documents from the selected GitHub repository...';
  try{
   const result=await window.UWGitHub.listDocuments();
+  if(requestId!==githubLoadSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
   const entries=(result.entries||[]).filter(item=>item.type==='file'&&/\.(md|markdown|txt)$/i.test(item.name||item.path||''));
   docs=entries.map(item=>{
    const path=item.path;
@@ -593,10 +595,11 @@ async function loadGitHubDocuments(){
    ?'Loaded '+docs.length+' document(s) from '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository
    :'No Markdown documents found in '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository;
  }catch(error){
+  if(requestId!==githubLoadSequence)return;
   setSearchState('disconnected');
   $('status').textContent='Could not load GitHub documents: '+error.message;
   $('viewer').innerHTML='<div class="empty"><div><strong>Could not load GitHub documents.</strong><br>'+esc(error.message)+'</div></div>';
- }finally{githubLoadInProgress=false;button.disabled=false;}
+ }finally{if(requestId===githubLoadSequence){githubLoadInProgress=false;button.disabled=false;}}
 }
 $('loadGitHubDocs').onclick=loadGitHubDocuments;
 setSearchState('disconnected');
@@ -604,6 +607,8 @@ document.addEventListener('uw:github-state-changed',event=>{
  const state=event.detail||window.UWGitHub?.state;
  if(state?.ready)loadGitHubDocuments();
  else{
+  githubLoadSequence++;
+  githubLoadInProgress=false;
   documentLoadSequence++;
   docs=[];activeFile=null;activeHandle=null;lastText='';drawList();$('count').textContent='0';
   setSearchState('disconnected');
@@ -611,7 +616,7 @@ document.addEventListener('uw:github-state-changed',event=>{
   $('viewer').innerHTML='<div class="empty"><div><strong>Connect GitHub to search documents.</strong><br>Once connected and a repository is selected, documents will load automatically.</div></div>';
  }
 });
-document.addEventListener('uw:repository-changed',()=>{documentLoadSequence++;docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
+document.addEventListener('uw:repository-changed',()=>{githubLoadSequence++;githubLoadInProgress=false;documentLoadSequence++;docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
