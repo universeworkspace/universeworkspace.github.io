@@ -39,6 +39,7 @@
 
 .uw-header-actions {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: flex-end;
   gap: 14px;
@@ -89,7 +90,7 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: flex-end;
-  margin-left: 4px;
+  margin-left: auto;
   padding-left: 10px;
   border-left: 1px solid var(--uw-line);
 }
@@ -186,7 +187,8 @@
     justify-content: flex-end;
   }
   .uw-locale-control {
-    margin-left: 2px;
+    flex: 0 0 auto;
+    margin-left: auto;
     padding-left: 8px;
   }
   .uw-primary-nav > a {
