@@ -462,7 +462,8 @@ async function openSearchResult(group,query){
  const requestId=++searchResultSequence;
  const file=group.file;
  await showDoc(file,entryHandle(file));
- if(requestId!==searchResultSequence||activeFile!==file)return;
+ const sameDocument=activeFile===file||(file.githubPath&&activeFile?.githubPath===file.githubPath)||(file.webkitRelativePath&&activeFile?.webkitRelativePath===file.webkitRelativePath);
+ if(requestId!==searchResultSequence||!sameDocument)return;
  const firstMatch=group.matches[0];
  const blocks=[...$('viewer').querySelectorAll('.md-block')];
  let targetBlock=blocks.find(b=>{
@@ -633,6 +634,7 @@ document.addEventListener('uw:github-state-changed',event=>{
 document.addEventListener('uw:repository-changed',()=>{searchSequence++;githubLoadSequence++;githubLoadInProgress=false;documentLoadSequence++;docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';setSearchState('loading');$('viewer').innerHTML='<div class="empty">Loading documents from the newly selected repository...</div>';loadGitHubDocuments();});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
+ searchSequence++;
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
  if(window.showOpenFilePicker){
   try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Markdown files',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});
@@ -662,6 +664,7 @@ $('refreshPage').onclick=async()=>{
  catch(err){$('status').textContent='Page refresh failed: '+err.message;}
 };
 $('refreshFolder').onclick=async()=>{
+ searchSequence++;
  if(!activeDirectoryHandle){$('status').textContent='No folder handle is available. Please select the folder again using Open Folder.';return;}
  try{
   const oldLabel=activeFile?fileLabel(activeFile):null;
