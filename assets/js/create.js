@@ -268,17 +268,17 @@ function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(
 let selectedGitHubPath=null;
 async function refreshExistingDocuments(){
  const select=$('existingDocument'); if(!select)return;
- select.innerHTML='<option value="">Choose a document from GitHub…</option>';
+ select.innerHTML='<option value="">Choose a document from GitHub…</option>';\n $('documentMode').textContent='Loading documents from GitHub…';
  if(!window.UWGitHub?.state?.ready){$('documentMode').textContent='Connect GitHub to open existing documents.';return;}
  try{const result=await window.UWGitHub.listDocuments();
-  (result.entries||[]).filter(x=>x.type==='file'&&/\\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
-  $('documentMode').textContent='Select an existing document to edit it here, or start a new document.';
+  (result.entries||[]).filter(x=>x.type==='file'&&/\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
+  $('documentMode').textContent=(select.options.length-1)+' GitHub document(s) available · Select one to edit, or start a new document.';
  }catch(error){$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
 }
 async function openExistingDocument(path){
  if(!path){selectedGitHubPath=null;$('filename').readOnly=false;$('documentMode').textContent='New document · Not yet saved';return;}
  try{$('status').textContent='Loading document from GitHub…';const data=await window.UWGitHub.readDocument(path);
-  selectedGitHubPath=data.path;$('filename').value=data.name;$('filename').readOnly=true;$('source').value=data.content||'';
+  selectedGitHubPath=data.path;$('filename').value=data.name||path.split('/').pop();$('filename').readOnly=true;$('source').value=data.content||'';
   $('preview').innerHTML=renderMarkdown($('source').value);renderMermaid($('preview'));dirty=false;clearDraft();
   $('documentMode').textContent='Editing existing GitHub document · '+data.path;
   $('status').textContent='Loaded from GitHub. Changes will update this document when you press Save.';
