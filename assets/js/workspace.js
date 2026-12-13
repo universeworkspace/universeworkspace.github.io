@@ -4,7 +4,7 @@ let docs=[],activeFile=null,lastText="",sortMode='name',activeDirectoryHandle=nu
 let selectedFolderName='';
 let directoryStack=[];
 let directoryFolders=[];
-function setSelectedFolder(name){selectedFolderName=name||'';const el=$('selectedFolder'),bar=$('folderBar');if(el){el.textContent=selectedFolderName|| (document.documentElement.lang==='ko'?'선택된 폴더 없음':'No folder selected');el.title=selectedFolderName;}if(bar){bar.classList.toggle('visible',!!selectedFolderName);bar.setAttribute('aria-hidden',String(!selectedFolderName));}renderFolderNavigation();}
+function setSelectedFolder(name){selectedFolderName=name||'';const el=$('selectedFolder'),bar=$('folderBar');if(el){el.textContent=selectedFolderName||'No folder selected';el.title=selectedFolderName;}if(bar){bar.classList.toggle('visible',!!selectedFolderName);bar.setAttribute('aria-hidden',String(!selectedFolderName));}renderFolderNavigation();}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function inline(s){
   // Protect inline code from later emphasis/link transformations.
@@ -226,11 +226,11 @@ function fileLabel(f){return f.githubPath||f.webkitRelativePath||f.name;}
 function entryHandle(entry){return entry?.handle||window.fileHandles?.get(entry)||null;}
 function savedLocation(){return activeFile?(activeFile.githubPath||activeFile.webkitRelativePath||activeFile.name):'';}
 function renderDocumentView(text){
- const location=savedLocation(),ko=document.documentElement.lang==='ko';
- const saved=activeFile?.githubPath?(ko?'GitHub 저장소에 저장됨':'Saved in the selected GitHub repository'):(ko?'선택한 로컬 폴더에 저장됨':'Saved to the selected local folder');
- const readonly=activeFile?.githubPath?(ko?'각 섹션의 Edit를 눌러 수정한 뒤 GitHub에 저장할 수 있습니다.':'Use Edit on a section to update this document in GitHub.'):(ko?'원본 파일은 읽기 전용입니다. Save As로 편집본을 저장하세요.':'Original file is read-only; use Save As to create an editable copy');
- const copy=ko?'위치 복사':'Copy location',saveAs=ko?'다른 이름으로 저장':'Save As';
- return '<div class="document-location"><div class="document-location-info"><strong>'+esc(activeFile?.name||(ko?'문서':'Document'))+'</strong><span>'+esc(location)+'</span><small>'+(activeHandle?saved:readonly)+'</small></div><div class="document-location-actions"><button class="btn" id="copyLocation" type="button">'+copy+'</button><button class="btn" id="documentSaveAs" type="button">'+saveAs+'</button></div></div><article class="doc">'+renderMarkdown(text)+'</article>';
+ const location=savedLocation();
+ const saved=activeFile?.githubPath?'Saved in the selected GitHub repository':'Saved to the selected local folder';
+ const readonly=activeFile?.githubPath?'Use Edit on a section to update this document in GitHub.':'Original file is read-only; use Save As to create an editable copy';
+ const copy='Copy location',saveAs='Save As';
+ return '<div class="document-location"><div class="document-location-info"><strong>'+esc(activeFile?.name||'Document')+'</strong><span>'+esc(location)+'</span><small>'+(activeHandle?saved:readonly)+'</small></div><div class="document-location-actions"><button class="btn" id="copyLocation" type="button">'+copy+'</button><button class="btn" id="documentSaveAs" type="button">'+saveAs+'</button></div></div><article class="doc">'+renderMarkdown(text)+'</article>';
 }
 function wireLocationActions(){
  const copy=$('copyLocation'),save=$('documentSaveAs');
