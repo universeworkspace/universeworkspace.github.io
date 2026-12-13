@@ -385,7 +385,13 @@ async function runSearch(){
   let content;
   try{
    const handle=entryHandle(file);
-   content=handle?await readHandle(handle):await file.text();
+   if(file.githubPath){
+    const remote=await window.UWGitHub.readDocument(file.githubPath);
+    content=remote.content||'';
+    file.githubSha=remote.sha||file.githubSha||'';
+   }else{
+    content=handle?await readHandle(handle):await file.text();
+   }
   }catch(err){unreadable.push({file,error:err});continue;}
   const lines=content.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
   const matches=[];
@@ -541,7 +547,7 @@ async function loadGitHubDocuments(){
  finally{button.disabled=false;}
 }
 $('loadGitHubDocs').onclick=loadGitHubDocuments;
-window.addEventListener('uw:repository-changed',()=>{docs=[];activeFile=null;activeHandle=null;lastText='';drawList();$('count').textContent='0';$('viewer').innerHTML='<div class="empty">Repository changed. Load GitHub documents again.</div>';});
+document.addEventListener('uw:repository-changed',()=>{docs=[];activeFile=null;activeHandle=null;lastText='';directoryStack=[];directoryFolders=[];setSelectedFolder('');drawList();$('count').textContent='0';$('viewer').innerHTML='<div class="empty">Repository changed. Load GitHub documents again.</div>';});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
