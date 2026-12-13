@@ -1,0 +1,25 @@
+/* Shared controls and empty states used by Create and Edit. */
+.btn{
+ border:1px solid #d0d5dd;
+ background:#fff;
+ border-radius:6px;
+ padding:7px 11px;
+ color:#344054;
+ cursor:pointer;
+ font:inherit;
+}
+.btn:hover{background:#f8fafc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.status{font-size:12px;color:var(--muted);white-space:nowrap}
+.empty{
+ height:100%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ color:var(--muted);
+ padding:30px;
+}
+.empty strong{display:block;color:#344054;font-size:18px;margin-bottom:8px}
+.hidden{display:none!important}
