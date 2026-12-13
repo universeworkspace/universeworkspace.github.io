@@ -199,6 +199,8 @@
     "messages.folderListLoaded": "Loaded {count} Markdown file(s) in this folder.",
     "Saved in the selected GitHub repository": "Saved in the selected GitHub repository",
     "Use Edit on a section to update this document in GitHub.": "Use Edit on a section to update this document in GitHub.",
-    "# New document title\n\nWrite your Markdown document here.": "# New document title\n\nWrite your Markdown document here."
+    "# New document title\n\nWrite your Markdown document here.": "# New document title\n\nWrite your Markdown document here.",
+    "messages": {},
+    "messages.githubDocumentsAvailable": "{count} GitHub document(s) available · Select one to edit, or start a new document."
   }
 }
