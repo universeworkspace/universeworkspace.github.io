@@ -20,6 +20,7 @@ article h3{font-size:17px;margin:20px 0 5px}
 article p{margin:8px 0 14px}
 article ul,article ol{padding-left:23px;margin:8px 0 16px}
 article li{margin:6px 0}
+code{font-family:Consolas,"Courier New",monospace;font-size:.9em;font-weight:600;color:#a61e55;background:#fce7ef;padding:2px 6px;border:1px solid #f5c6d8;border-radius:4px;overflow-wrap:anywhere}
 .note{padding:14px 16px;background:#eef3fa;border-left:3px solid #7b9bc8;border-radius:3px;margin:18px 0;color:#344054}
 .side{align-self:start;position:sticky;top:24px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px}
 .side h2{font-size:15px;margin:0 0 10px}
