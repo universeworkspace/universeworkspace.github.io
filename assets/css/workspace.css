@@ -19,7 +19,7 @@ header{height:58px;background:#fff;border-bottom:1px solid var(--line);display:f
 .search-result-excerpt mark{background:transparent;color:#2867d1;padding:0}
 .search-empty{padding:28px 24px;text-align:center;color:var(--muted)}
 .search-summary strong{color:#344054}
-.search-summary{display:flex;justify-content:space-between;align-items:center;padding:8px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px;color:#475467}
+.search-summary{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:0 auto 8px;padding:9px 12px;background:#f2f4f7;border-bottom:1px solid var(--line);color:#475467;font-size:13px}
 .search-summary strong{color:#182230}.search-result{padding:16px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:5px}
 .search-result:hover{background:#f8fafc}.search-result-title{display:flex;align-items:center;gap:9px;color:#245da6;font-size:15px;font-weight:650}
 .search-result-title .file-icon{color:#667085;font-size:17px}.search-result-meta{font-size:12px;color:#98a2b3;margin:3px 0 7px 27px}
