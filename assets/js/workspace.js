@@ -222,13 +222,13 @@ function renderMarkdown(src){
  }
  return html;
 }
-function fileLabel(f){return f.webkitRelativePath||f.name;}
+function fileLabel(f){return f.githubPath||f.webkitRelativePath||f.name;}
 function entryHandle(entry){return entry?.handle||window.fileHandles?.get(entry)||null;}
-function savedLocation(){return activeFile?(activeFile.webkitRelativePath||activeFile.name):'';}
+function savedLocation(){return activeFile?(activeFile.githubPath||activeFile.webkitRelativePath||activeFile.name):'';}
 function renderDocumentView(text){
  const location=savedLocation(),ko=document.documentElement.lang==='ko';
- const saved=ko?'선택한 로컬 폴더에 저장됨':'Saved to the selected local folder';
- const readonly=ko?'원본 파일은 읽기 전용입니다. Save As로 편집본을 저장하세요.':'Original file is read-only; use Save As to create an editable copy';
+ const saved=activeFile?.githubPath?(ko?'GitHub 저장소에 저장됨':'Saved in the selected GitHub repository'):(ko?'선택한 로컬 폴더에 저장됨':'Saved to the selected local folder');
+ const readonly=activeFile?.githubPath?(ko?'GitHub 문서는 Save로 업데이트할 수 있습니다.':'GitHub document can be updated with Save.'):(ko?'원본 파일은 읽기 전용입니다. Save As로 편집본을 저장하세요.':'Original file is read-only; use Save As to create an editable copy');
  const copy=ko?'위치 복사':'Copy location',saveAs=ko?'다른 이름으로 저장':'Save As';
  return '<div class="document-location"><div class="document-location-info"><strong>'+esc(activeFile?.name||(ko?'문서':'Document'))+'</strong><span>'+esc(location)+'</span><small>'+(activeHandle?saved:readonly)+'</small></div><div class="document-location-actions"><button class="btn" id="copyLocation" type="button">'+copy+'</button><button class="btn" id="documentSaveAs" type="button">'+saveAs+'</button></div></div><article class="doc">'+renderMarkdown(text)+'</article>';
 }
@@ -252,14 +252,20 @@ async function showDoc(file,handle=null){
  }
  activeFile=file;activeHandle=handle;drawList();
  let read,readWarning='';
- try{read=handle?await readHandle(handle):await file.text();}
+ try{
+  if(file?.githubPath){
+   const remote=await window.UWGitHub.readDocument(file.githubPath);
+   read=remote.content||'';
+   file.githubSha=remote.sha||file.githubSha||'';
+  }else read=handle?await readHandle(handle):await file.text();
+ }
  catch(err){
   if(handle){try{read=await file.text();readWarning=' · Could not refresh the file handle; showing the last readable copy';activeHandle=null;}
    catch(fallbackErr){readWarning='';$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'<br>The file may have been moved or deleted, or access permission may have expired. Please reopen the folder.</div></div>';$('status').textContent='Document read failed · '+err.name;return;}}
   else{$('viewer').innerHTML='<div class="empty"><div><strong>Unable to read the document.</strong>'+esc(fileLabel(file))+'<br>'+esc(err.name+': '+err.message)+'</div></div>';$('status').textContent='Document read failed · '+err.name;return;}
  }
  lastText=String(read);$('viewer').innerHTML=renderDocumentView(lastText);wireLocationActions();
- $('status').textContent=fileLabel(file)+(activeHandle?' · Editable':' · Read-only (Save downloads a copy)')+readWarning;
+ $('status').textContent=fileLabel(file)+(file?.githubPath?' · GitHub document':(activeHandle?' · Editable':' · Read-only (Save downloads a copy)'))+readWarning;
  $('search').disabled=false;$('searchButton').disabled=false;$('searchClear').disabled=!$('search').value;buildToc();wireEditButtons();
 }
 
@@ -324,7 +330,13 @@ async function saveEditor(){
  const replacement=$('editSource').value;
  const updated=lastText.slice(0,editState.start)+replacement+lastText.slice(editState.end);
  try{
-  if(editState.handle){
+  if(editState.file?.githubPath){
+   const result=await window.UWGitHub.saveDocument(editState.file.githubPath,updated,'Update '+editState.file.githubPath);
+   editState.file.githubSha=result.sha||editState.file.githubSha;
+   activeFile=editState.file;activeHandle=null;lastText=updated;
+   $('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
+   $('status').textContent=fileLabel(activeFile)+' · Saved to GitHub';
+  }else if(editState.handle){
    const writable=await editState.handle.createWritable();await writable.write(updated);await writable.close();
    const fresh=await editState.handle.getFile();
    const previousFile=editState.file;
@@ -498,6 +510,37 @@ async function walkDirectory(root,options={}){
  }catch(err){if(directoryReadIssues.length<50)directoryReadIssues.push({path:'Selected folder',error:err});}
  return found;
 }
+async function loadGitHubDocuments(){
+ const button=$('loadGitHubDocs');
+ if(!window.UWGitHub?.state?.ready){
+  $('status').textContent='Connect GitHub and select a repository before loading documents.';
+  return;
+ }
+ button.disabled=true;$('status').textContent='Loading documents from GitHub...';
+ try{
+  const result=await window.UWGitHub.listDocuments();
+  const entries=(result.entries||[]).filter(item=>item.type==='file'&&/\.(md|markdown|txt)$/i.test(item.name||item.path||''));
+  docs=entries.map(item=>{
+   const path=item.path;
+   const name=item.name||path.split('/').pop();
+   const file=new File([''],name,{type:'text/markdown',lastModified:Date.now()});
+   Object.defineProperties(file,{
+    githubPath:{value:path,configurable:true},
+    githubSha:{value:item.sha||'',writable:true,configurable:true}
+   });
+   return file;
+  });
+  window.fileHandles=new WeakMap();activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];
+  setSelectedFolder(result.path||'documents');sortDocs();activeFile=null;activeHandle=null;lastText='';
+  drawList();$('count').textContent=docs.length+'';
+  $('search').disabled=!docs.length;$('searchButton').disabled=!docs.length;$('searchClear').disabled=true;
+  $('viewer').innerHTML='<div class="empty"><div><strong>GitHub documents loaded.</strong><br>Select a document from the list to open it.</div></div>';
+  $('status').textContent='Loaded '+docs.length+' document(s) from '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository;
+ }catch(error){$('status').textContent='Could not load GitHub documents: '+error.message;}
+ finally{button.disabled=false;}
+}
+$('loadGitHubDocs').onclick=loadGitHubDocuments;
+window.addEventListener('uw:repository-changed',()=>{docs=[];activeFile=null;activeHandle=null;lastText='';drawList();$('count').textContent='0';$('viewer').innerHTML='<div class="empty">Repository changed. Load GitHub documents again.</div>';});
 $('editCancel').onclick=closeEditor;$('editSave').onclick=saveEditor;$('saveAs').onclick=saveDocumentAs;$('editOverlay').addEventListener('click',e=>{if(e.target===$('editOverlay'))closeEditor();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editOverlay').classList.contains('hidden'))closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('editOverlay').classList.contains('hidden')){e.preventDefault();saveEditor();}});
 $('openFiles').onclick=async()=>{
  activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];setSelectedFolder('');
