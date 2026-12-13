@@ -249,3 +249,35 @@
     flex: 1 1 100%;
   }
 }
+
+
+/* Shared status-message presentation for Create and Edit workspaces */
+.uw-status-message {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--uw-line);
+  border-radius: var(--uw-radius-sm);
+  background: var(--uw-panel-subtle);
+  color: var(--uw-text-body);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.uw-editor-header .toolbar .uw-status-message {
+  order: 20;
+  flex: 1 0 100%;
+  padding: 9px 12px;
+}
+
+@media (max-width: 680px) {
+  .uw-editor-header .toolbar > .status.uw-status-message {
+    display: block;
+    flex-basis: 100%;
+  }
+}
