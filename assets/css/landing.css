@@ -1,13 +1,6 @@
 :root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#e4e7ec;--text:#20242b;--muted:#667085;--accent:#3569b7;--soft:#eef3fa}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI",Arial,sans-serif}
-.site-header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,64px);background:#fff;border-bottom:1px solid var(--line)}
-.brand{font-size:19px;font-weight:700;color:var(--text);text-decoration:none;white-space:nowrap}
-.brand span{color:var(--accent)}
-.header-actions{display:flex;align-items:center;gap:18px}
-.header-actions a{color:#475467;text-decoration:none;font-size:13px}
-.header-actions a:hover{color:#1d4f91}
-.language-link{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #d0d5dd;border-radius:5px;color:#475467;text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap}.language-link:hover{background:#f8fafc;color:#1d4f91}
 main{width:min(1040px,calc(100% - 40px));margin:0 auto;padding:clamp(64px,11vh,112px) 0}
 .intro{text-align:center;margin:0 auto 44px;max-width:660px}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
@@ -21,8 +14,8 @@ h1{font-size:clamp(30px,4.5vw,44px);line-height:1.2;letter-spacing:-.035em;margi
 .choice-card p{margin:0;color:var(--muted);max-width:390px}
 .choice-action{margin-top:auto;padding-top:26px;color:#245da6;font-weight:650}
 .site-footer{text-align:center;color:#98a2b3;font-size:12px;margin-top:58px}
-@media(max-width:680px){.site-header{padding:0 18px}.choices{grid-template-columns:1fr}.choice-card{min-height:220px;padding:24px}main{padding-top:58px}.header-actions{gap:10px}}
+@media(max-width:680px){.choices{grid-template-columns:1fr}.choice-card{min-height:220px;padding:24px}main{padding-top:58px}}
 
 /* Keep the language switch at the far right on wide and narrow screens. */
 .header-actions{margin-left:auto;justify-content:flex-end}
-@media(max-width:680px){.site-header{height:auto;min-height:64px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.header-actions{width:100%;margin-left:0;justify-content:flex-end}}
+@media(max-width:680px){}
