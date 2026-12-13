@@ -220,7 +220,9 @@
     }
   }
 
-  document.addEventListener("uw:locale-changed", renderConnection);\n\n  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument };
+  document.addEventListener("uw:locale-changed", renderConnection);
+
+  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
   else initialize();
 })();
