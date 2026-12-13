@@ -75,7 +75,7 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 
 
 /* Workspace page navigation */
-.workspace-nav{display:flex;gap:6px;margin-left:8px;flex:0 0 auto}
+.workspace-nav{display:flex;gap:6px;margin-left:auto;flex:0 0 auto}
 .workspace-nav a{padding:7px 12px;border-radius:6px;text-decoration:none;color:#475467;white-space:nowrap}
 .workspace-nav a:hover{background:#f2f4f7;color:#1d4f91}
 .workspace-nav a[aria-current="page"]{background:var(--soft);color:#1d4f91;font-weight:650}
@@ -83,8 +83,8 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 
 /* The editor brand returns to the new landing page. */
 .brand{text-decoration:none;color:var(--text)}
-.workspace-nav{gap:4px}
-.workspace-nav a{padding:6px 9px;font-size:12px}
+.workspace-nav{gap:4px;margin-left:auto}
+.workspace-nav a{padding:6px 9px;font-size:12px}.workspace-nav .language-link{margin-left:10px;order:99}
 
 
 /* Display the currently selected local folder in the editor toolbar. */
