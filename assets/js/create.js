@@ -271,16 +271,19 @@ function makeUntitledFilename(date=new Date()){
  return 'Untitled_'+stamp+'.md';
 }
 function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
-let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0;
+let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0,documentListSequence=0;
 async function refreshExistingDocuments(){
+ const requestId=++documentListSequence;
+ const repository=window.UWGitHub?.state?.selectedRepository||null;
  const select=$('existingDocument'); if(!select)return;
  select.innerHTML='<option value="">Choose a document from GitHub…</option>';
  $('documentMode').textContent='Loading documents from GitHub…';
  if(!window.UWGitHub?.state?.ready){$('documentMode').textContent='Connect GitHub to open existing documents.';return;}
  try{const result=await window.UWGitHub.listDocuments();
+  if(requestId!==documentListSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
   (result.entries||[]).filter(x=>x.type==='file'&&/\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
   $('documentMode').textContent=(select.options.length-1)+' GitHub document(s) available · Select one to edit, or start a new document.';
- }catch(error){$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
+ }catch(error){if(requestId===documentListSequence)$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
 }
 async function openExistingDocument(path){
  const requestId=++openDocumentSequence;
