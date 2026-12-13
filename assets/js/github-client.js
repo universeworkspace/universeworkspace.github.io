@@ -84,6 +84,7 @@
     if (options.accountOnly) return;
 
     // Repository selection and repository refresh are only relevant to document work pages.
+  }
 
   async function initialize() {
     const requestId = ++initializationSequence;
