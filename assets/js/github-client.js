@@ -74,6 +74,7 @@
       select.disabled = repositoryChangeInProgress || activeWrites > 0;
       select.addEventListener("change", async () => {
         if (repositoryChangeInProgress || activeWrites > 0) { select.value = state.selectedRepository || ""; return; }
+        ++initializationSequence;
         repositoryChangeInProgress = true;
         select.disabled = true;
         const requestedRepository = select.value;
