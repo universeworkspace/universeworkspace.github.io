@@ -80,6 +80,10 @@
   cursor: pointer;
 }
 
+.uw-signout-button[hidden] {
+  display: none;
+}
+
 .uw-signout-button:hover:not(:disabled) {
   background: var(--uw-soft);
   color: var(--uw-accent-hover);
