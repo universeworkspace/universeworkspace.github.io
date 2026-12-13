@@ -235,6 +235,11 @@
     if (legacyLocale === "ko") initialLocale = "ko";
   }
 
+  // Apply the stored locale synchronously before deferred page scripts run.
+  // This prevents account controls from briefly rendering in the default language.
+  locale = initialLocale;
+  document.documentElement.lang = locale;
+
   observeDynamicContent();
   setLanguage(initialLocale, true);
   if (document.readyState === "loading") {
