@@ -335,26 +335,33 @@ function openBlockEditor(target){
  $('editSave').textContent=activeFile?.githubPath?'Save to GitHub':'Save';
  $('editSource').value=editState.original;$('editOverlay').classList.remove('hidden');$('editSource').focus();
 }
-function closeEditor(){ $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));$('editSave').textContent='Save';editState=null;}
+function closeEditor(){ if(editorSaveInProgress)return; $('editOverlay').classList.add('hidden');$('viewer').querySelectorAll('.md-editing-target').forEach(b=>b.classList.remove('md-editing-target'));$('editSave').textContent='Save';editState=null;}
 let editorSaveInProgress=false;
 async function saveEditor(){
  if(!editState||editorSaveInProgress)return;
  editorSaveInProgress=true;
  const saveButton=$('editSave');
  if(saveButton)saveButton.disabled=true;
+ const stateAtStart=editState;
+ const baseText=lastText;
  const replacement=$('editSource').value;
- const updated=lastText.slice(0,editState.start)+replacement+lastText.slice(editState.end);
+ const updated=baseText.slice(0,stateAtStart.start)+replacement+baseText.slice(stateAtStart.end);
+ const editorSource=$('editSource');
+ if(editorSource)editorSource.disabled=true;
  try{
-  if(editState.file?.githubPath){
-   const result=await window.UWGitHub.saveDocument(editState.file.githubPath,updated,'Update '+editState.file.githubPath);
-   editState.file.githubSha=result.sha||editState.file.githubSha;
-   activeFile=editState.file;activeHandle=null;lastText=updated;
-   $('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
-   $('status').textContent=fileLabel(activeFile)+' · Saved to GitHub';
-  }else if(editState.handle){
-   const writable=await editState.handle.createWritable();await writable.write(updated);await writable.close();
-   const fresh=await editState.handle.getFile();
-   const previousFile=editState.file;
+  if(stateAtStart.file?.githubPath){
+   const result=await window.UWGitHub.saveDocument(stateAtStart.file.githubPath,updated,'Update '+stateAtStart.file.githubPath);
+   stateAtStart.file.githubSha=result.sha||stateAtStart.file.githubSha;
+   if(activeFile===stateAtStart.file&&lastText===baseText&&editState===stateAtStart){
+    activeFile=stateAtStart.file;activeHandle=null;lastText=updated;
+    $('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
+    $('status').textContent=fileLabel(activeFile)+' · Saved to GitHub';
+    closeEditor();
+   }else $('status').textContent='The edited section was saved to GitHub. The current document view has changed; reopen the saved document to refresh it.';
+  }else if(stateAtStart.handle){
+   const writable=await stateAtStart.handle.createWritable();await writable.write(updated);await writable.close();
+   const fresh=await stateAtStart.handle.getFile();
+   const previousFile=stateAtStart.file;
    const previousIndex=docs.indexOf(previousFile);
    if(previousIndex>=0){
     const relativePath=previousFile.webkitRelativePath;
@@ -362,8 +369,8 @@ async function saveEditor(){
     docs[previousIndex]=fresh;
    }
    window.fileHandles ||= new WeakMap();
-   window.fileHandles.set(fresh,editState.handle);
-   activeFile=fresh;activeHandle=editState.handle;
+   window.fileHandles.set(fresh,stateAtStart.handle);
+   activeFile=fresh;activeHandle=stateAtStart.handle;
    sortDocs();drawList();
    lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
    $('status').textContent=fileLabel(activeFile)+' · Saved successfully';
@@ -373,9 +380,9 @@ async function saveEditor(){
    lastText=updated;$('viewer').innerHTML=renderDocumentView(lastText);buildToc();wireEditButtons();wireLocationActions();
    $('status').textContent='Edited copy downloaded · Original file unchanged';
   }
-  closeEditor();
+  if(!stateAtStart.file?.githubPath){closeEditor();}
  }catch(err){$('editHint').textContent='Could not save: '+err.message;}
- finally{editorSaveInProgress=false;if(saveButton)saveButton.disabled=false;}
+ finally{editorSaveInProgress=false;if(saveButton)saveButton.disabled=false;if(editorSource)editorSource.disabled=false;}
 }
 
 function highlightText(text,query){
