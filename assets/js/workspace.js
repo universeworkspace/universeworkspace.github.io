@@ -552,7 +552,7 @@ async function walkDirectory(root,options={}){
    // Show immediate subfolders for navigation; do not recurse into them.
    if(handle.kind==='directory'){folders.push({name,handle});continue;}
    if(options.foldersOnly)continue;
-   if(handle.kind!=='file'||!(/\\.(md|markdown|txt)$/i.test(name)))continue;
+   if(handle.kind!=='file'||!(/\.(md|markdown|txt)$/i.test(name)))continue;
    // Keep only lightweight metadata and the FileSystemFileHandle.
    // Read the actual file only after the user selects it.
    found.push({name,handle,kind:'file',webkitRelativePath:name});
