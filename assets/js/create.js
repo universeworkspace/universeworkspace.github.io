@@ -323,6 +323,6 @@ $('saveAs')?.addEventListener('click',async()=>{
  await save();
 });
 $('refreshDocuments')?.addEventListener('click',refreshExistingDocuments);
-window.addEventListener('uw:github-state-changed',refreshExistingDocuments);
-window.addEventListener('uw:repository-changed',()=>{selectedGitHubPath=null;refreshExistingDocuments();});
+document.addEventListener('uw:github-state-changed',refreshExistingDocuments);
+document.addEventListener('uw:repository-changed',()=>{selectedGitHubPath=null;refreshExistingDocuments();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refreshExistingDocuments);else refreshExistingDocuments();document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}});
