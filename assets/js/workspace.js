@@ -575,6 +575,7 @@ async function loadGitHubDocuments(){
  }finally{githubLoadInProgress=false;button.disabled=false;}
 }
 $('loadGitHubDocs').onclick=loadGitHubDocuments;
+setSearchState('disconnected');
 document.addEventListener('uw:github-state-changed',event=>{
  const state=event.detail||window.UWGitHub?.state;
  if(state?.ready)loadGitHubDocuments();
