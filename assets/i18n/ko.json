@@ -129,7 +129,7 @@
     "Private": "비공개",
     "Public": "공개",
     "GitHub repository": "GitHub 저장소",
-    "Release history": "변경 이력",
+    "Release history": "업데이트 내역",
     "Folder & search scope": "폴더 및 검색 범위",
     "Open a folder to browse its Markdown files. The selected folder path is shown without the drive letter. Search checks files directly inside the current folder only; files in subfolders are not included.": "폴더를 열어 Markdown 파일을 확인하세요. 선택한 폴더 경로는 드라이브 문자를 제외하고 표시됩니다. 검색은 현재 폴더 바로 아래의 파일만 대상으로 하며 하위 폴더의 파일은 포함하지 않습니다.",
     "No folder selected": "선택된 폴더 없음",
@@ -199,6 +199,11 @@
     "messages.folderListLoaded": "이 폴더에 Markdown 파일 {count}개를 불러왔습니다.",
     "Saved in the selected GitHub repository": "선택한 GitHub 저장소에 저장됨",
     "Use Edit on a section to update this document in GitHub.": "각 영역의 Edit를 눌러 이 문서를 GitHub에서 수정하세요.",
-    "# New document title\n\nWrite your Markdown document here.": "# 새 문서 제목\n\n여기에 Markdown 문서를 작성하세요."
+    "# New document title\n\nWrite your Markdown document here.": "# 새 문서 제목\n\n여기에 Markdown 문서를 작성하세요.",
+    "Release History · Markdown Workspace": "업데이트 내역 · Markdown Workspace",
+    "A record of notable features, improvements, and fixes in each release.": "각 버전에서 새롭게 추가된 기능과 개선 사항, 수정 내용을 기록합니다.",
+    "Version 1.0.0": "버전 1.0.0",
+    "Versioning policy": "버전 관리 정책",
+    "Release": "릴리스"
   }
 }
