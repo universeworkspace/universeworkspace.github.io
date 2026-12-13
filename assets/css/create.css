@@ -73,14 +73,6 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 .doc .mermaid{margin:1.2em 0;padding:18px 14px;border:1px solid #e1e6ed;border-radius:8px;background:#fff;overflow-x:auto;text-align:center}
 .doc .mermaid svg{max-width:100%;height:auto}
 
-/* Shared page navigation and language controls */
-.language-link,.introduction-link{display:inline-flex;align-items:center;justify-content:center;color:#475467;text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap;padding:6px 9px;border:1px solid #d0d5dd;border-radius:5px}
-.language-link:hover,.introduction-link:hover{background:#f8fafc;color:#1d4f91}
-
-/* Keep the Create page header usable at narrow viewport widths. */
-.brand{text-decoration:none;color:var(--text)}
-@media(max-width:760px){
-}
 
 /* GitHub document selection and clear editing context */
 .create-document-picker{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;flex-wrap:wrap;width:max-content;max-width:100%}
@@ -90,9 +82,6 @@ aside,.viewer{background:var(--panel);border:1px solid var(--line);border-radius
 .create-head{flex-wrap:wrap}
 @media(max-width:760px){.create-document-picker{width:100%}.create-document-picker select{min-width:0}}
 
-/* Keep workspace navigation at the far right, including its language switch. */
-.workspace-nav{margin-left:auto;justify-content:flex-end}
-@media(max-width:760px){}
 
 
 /* Create workspace layout */
