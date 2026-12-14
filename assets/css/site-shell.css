@@ -394,7 +394,7 @@ body.uw-create-head-collapsed .create-head-content { display: none; }
 .uw-editor-header .uw-tools-toggle { order: 2; flex: 0 0 auto; white-space: nowrap; }
 .uw-editor-header .uw-header-actions { order: 3; }
 .uw-editor-header .toolbar { order: 4; }
-body.uw-edit-tools-collapsed .uw-editor-header .toolbar > :not(.search-tools) { display: none !important; }
+body.uw-edit-tools-collapsed .uw-editor-header .toolbar > .status { display: none !important; }
 body.uw-edit-tools-collapsed .uw-editor-header .toolbar { padding-top: 0; gap: 0; }
 body.uw-edit-tools-collapsed .uw-editor-header .search-tools { display: flex; flex: 1 1 100%; width: 100%; min-width: 0; margin: 0; }
 body.uw-edit-tools-collapsed .folder-bar,
