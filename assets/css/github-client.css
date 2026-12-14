@@ -114,3 +114,6 @@
   min-width: 0;
   white-space: nowrap;
 }
+
+/* Hide the account action until the authentication check confirms a session. */
+.uw-account-action-slot[hidden] { display: none !important; }
