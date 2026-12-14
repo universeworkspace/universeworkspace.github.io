@@ -39,20 +39,19 @@
 
 .uw-header-actions {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 14px;
   min-width: 0;
-  margin-left: 0;
+  margin-left: auto;
 }
 
 .uw-primary-nav {
   display: flex;
   flex: 0 1 auto;
   align-items: center;
-  justify-content: flex-start;
-  margin-right: auto;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 4px;
   min-width: 0;
