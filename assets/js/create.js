@@ -4,9 +4,12 @@ function safeMarkdownUrl(value,isImage=false){
  const url=String(value||'').trim().replace(/[\u0000-\u0020]+/g,'');
  if(!url)return '#';
  if(/^[a-z][a-z0-9+.-]*:/i.test(url)&&!/^(https?|mailto|tel):/i.test(url))return '#';
- // Uploaded images are stored under documents/assets/, while Markdown keeps
+ // Uploaded images are stored under the selected document root; Markdown keeps
  // the document-relative reference assets/<filename>.
- if(isImage&&/^(?:\.\/)?assets\//i.test(url))return '/documents/'+url.replace(/^(?:\.\/)+/,'');
+ if(isImage&&/^(?:\.\/)?assets\//i.test(url)){
+  const root=window.UWGitHub?.state?.documentRoot||'docs';
+  return '/'+root+'/'+url.replace(/^(?:\.\/)+/,'');
+ }
  return url;
  }
 function inline(s){
@@ -329,7 +332,7 @@ function makeUntitledFilename(date=new Date()){
  return 'Untitled_'+stamp+'.md';
 }
 function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
-let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0,documentListSequence=0,documentRoot='documents';
+let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0,documentListSequence=0,documentRoot='docs',documentFolderExists=false,hasMarkdownDocuments=false;
 async function refreshExistingDocuments(){
  const requestId=++documentListSequence;
  const repository=window.UWGitHub?.state?.selectedRepository||null;
@@ -338,10 +341,17 @@ async function refreshExistingDocuments(){
  $('documentMode').textContent='Loading documents from GitHub…';
  if(!window.UWGitHub?.state?.ready){$('documentMode').textContent='Connect GitHub to open existing documents.';return;}
  try{const result=await window.UWGitHub.listDocuments();
-  documentRoot=result.path||'documents';
+  documentRoot=result.docsRoot||result.path||'docs';
+  documentFolderExists=result.folderExists!==false;
+  hasMarkdownDocuments=result.hasMarkdownDocuments===true;
   if(requestId!==documentListSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
   (result.entries||[]).filter(x=>x.type==='file'&&/\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
-  $('documentMode').textContent=(select.options.length-1)+' GitHub document(s) available · Select one to edit, or start a new document.';
+  const documentCount=select.options.length-1;
+  $('documentMode').textContent=documentCount
+   ?documentCount+' GitHub document(s) available · Select one to edit, or start a new document.'
+   :(!documentFolderExists
+    ?'No document folder exists yet. The docs/ folder will be created when you save your first document.'
+    :'The '+documentRoot+'/ folder exists, but no Markdown documents have been added yet.');
  }catch(error){if(requestId===documentListSequence)$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
 }
 async function openExistingDocument(path){
