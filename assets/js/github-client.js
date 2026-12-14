@@ -83,7 +83,7 @@
     if (signOut && actions && locale) {
       signOut.textContent = t("Sign out");
       if (authenticationResolved) signOut.hidden = !state.user;
-      if (accountSlot) accountSlot.hidden = authenticationResolved && !state.user;
+      if (accountSlot) accountSlot.hidden = !authenticationResolved || !state.user;
       signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
     }
 
