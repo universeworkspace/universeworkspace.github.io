@@ -28,6 +28,8 @@
 </header>
 <main class="create-layout">
  <section class="create-head" aria-label="Document controls">
+  <button class="btn create-head-toggle" type="button" data-collapse-target=".create-head-content" data-collapse-key="uw-create-head-collapsed" data-label-expanded="Hide controls" data-label-collapsed="Show controls" data-label-expanded-ko="설정 접기" data-label-collapsed-ko="설정 펼치기" aria-expanded="true">Hide controls</button>
+  <div class="create-head-content">
   <div class="create-context">
    <div class="create-document-picker"><label for="existingDocument">Open existing document</label><select id="existingDocument"><option value="">Choose a document from GitHub…</option></select><button class="btn" id="refreshDocuments" type="button">Refresh list</button></div>
    <span id="documentMode" class="create-mode uw-status-message">New document · Not yet saved</span>
@@ -41,6 +43,7 @@
     <button class="btn" id="saveAs" type="button">Save As</button>
     <button class="btn primary" id="save" type="button">Save</button>
    </div>
+  </div>
   </div>
  </section>
  <section class="create-main">
@@ -75,6 +78,7 @@ Write your Markdown document here."></textarea>
  <div class="uw-footer-bottom"><span>© 2026 UniverseWorkspace. <span>All rights reserved.</span></span><span>Markdown Workspace</span></div>
 </footer>
 <script src="/assets/js/i18n.js?v=2.0.7" defer></script>
+<script src="/assets/js/panel-toggle.js?v=1.0.0" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
 <script src="/assets/js/github-client.js?v=1.0.15" defer></script>
 <script src="/assets/js/create.js?v=1.0.7" defer></script>
