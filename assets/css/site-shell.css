@@ -368,3 +368,7 @@
 @media (max-width: 380px) {
   .uw-footer-inner { grid-template-columns: 1fr 1fr; }
 }
+
+/* Keep documentation and release pages tall enough to anchor the footer. */
+.uw-content-page { display: flex; min-height: 100dvh; flex-direction: column; }
+.uw-content-page > .page { flex: 1 0 auto; }
