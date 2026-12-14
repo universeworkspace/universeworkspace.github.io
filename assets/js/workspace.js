@@ -10,9 +10,12 @@ function safeMarkdownUrl(value,isImage=false){
  const url=String(value||'').trim().replace(/[\u0000-\u0020]+/g,'');
  if(!url)return '#';
  if(/^[a-z][a-z0-9+.-]*:/i.test(url)&&!/^(https?|mailto|tel):/i.test(url))return '#';
- // Uploaded images are stored under documents/assets/, while Markdown keeps
+ // Uploaded images are stored under the selected document root; Markdown keeps
  // the document-relative reference assets/<filename>.
- if(isImage&&/^(?:\.\/)?assets\//i.test(url))return '/documents/'+url.replace(/^(?:\.\/)+/,'');
+ if(isImage&&/^(?:\.\/)?assets\//i.test(url)){
+  const root=window.UWGitHub?.state?.documentRoot||'docs';
+  return '/'+root+'/'+url.replace(/^(?:\.\/)+/,'');
+ }
  return url;
  }
 function inline(s){
@@ -624,15 +627,16 @@ async function loadGitHubDocuments(){
    return file;
   });
   window.fileHandles=new WeakMap();activeDirectoryHandle=null;directoryStack=[];directoryFolders=[];
-  setSelectedFolder(result.path||'documents');sortDocs();activeFile=null;activeHandle=null;lastText='';
+  const docsRoot=result.docsRoot||result.path||'docs';
+  setSelectedFolder('');sortDocs();activeFile=null;activeHandle=null;lastText='';
   drawList();$('count').textContent=docs.length+'';
   setSearchState(docs.length?'ready':'empty');
   $('viewer').innerHTML=docs.length
    ?'<div class="empty"><div><strong>GitHub documents loaded.</strong><br>Select a document from the list to read it, or search its contents above.</div></div>'
    :'<div class="empty"><div><strong>No Markdown documents found.</strong><br>The selected repository does not currently contain searchable Markdown or text files in its documents folder.</div></div>';
   $('status').textContent=docs.length
-   ?'Loaded '+docs.length+' document(s) from '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository
-   :'No Markdown documents found in '+(result.path||'documents')+' · '+window.UWGitHub.state.selectedRepository;
+   ?'Loaded '+docs.length+' document(s) from '+(result.docsRoot||result.path||'docs')+' · '+window.UWGitHub.state.selectedRepository
+    :'No Markdown documents found in '+docsRoot+' · '+window.UWGitHub.state.selectedRepository;
  }catch(error){
   if(requestId!==githubLoadSequence)return;
   setSearchState('disconnected');
