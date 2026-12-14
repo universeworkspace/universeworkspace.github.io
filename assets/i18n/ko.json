@@ -206,6 +206,13 @@
     "Versioning policy": "버전 관리 정책",
     "Release": "릴리스",
     "messages": {},
-    "messages.githubDocumentsAvailable": "{count}개의 GitHub 문서를 사용할 수 있습니다 · 문서를 선택해 수정하거나 새 문서를 시작하세요."
+    "messages.githubDocumentsAvailable": "{count}개의 GitHub 문서를 사용할 수 있습니다 · 문서를 선택해 수정하거나 새 문서를 시작하세요.",
+    "A focused browser workspace for creating and working with Markdown documents.": "Markdown 문서를 브라우저에서 작성하고 관리하기 위한 작업 공간입니다.",
+    "Workspace": "작업 공간",
+    "Resources": "자료",
+    "Project": "프로젝트",
+    "Release History": "릴리스 기록",
+    "GitHub Repository": "GitHub 저장소",
+    "All rights reserved.": "All rights reserved."
   }
 }
