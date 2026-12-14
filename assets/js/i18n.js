@@ -5,7 +5,7 @@
   const supportedLocales = ["en", "ko"];
   const textSources = new WeakMap();
   const attributeSources = new WeakMap();
-  const excludedSelector = ".language-link,.edit-source,.search-result-excerpt";
+  const excludedSelector = ".brand,.uw-footer-brand > a,.language-link,.edit-source,.search-result-excerpt";
 
   let locale = "en";
   let dictionary = {};
