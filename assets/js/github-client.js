@@ -2,7 +2,7 @@
   "use strict";
 
   const API = "https://universeworkspace-auth.jsootv.workers.dev";
-  const state = { user: null, repositories: [], selectedRepository: null, repositoryError: null, ready: false };
+  const state = { user: null, repositories: [], selectedRepository: null, repositoryError: null, documentRoot: "docs", documentFolderExists: false, hasMarkdownDocuments: false, ready: false };
   let initializationSequence = 0;
   let authenticationResolved = false;
   let repositoryChangeInProgress = false;
@@ -258,7 +258,11 @@
 
   async function listDocuments() {
     if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
-    return request("/api/documents");
+    const result = await request("/api/documents");
+    state.documentRoot = result.docsRoot || result.path || "docs";
+    state.documentFolderExists = result.folderExists === true;
+    state.hasMarkdownDocuments = result.hasMarkdownDocuments === true;
+    return result;
   }
 
   async function readDocument(path) {
