@@ -123,6 +123,7 @@
 
       const loginUrl = new URL(API + "/auth/github");
       loginUrl.searchParams.set("return_to", returnTo);
+      loginUrl.searchParams.set("select_account", "1");
 
       host.appendChild(element("a", {
         className: "btn primary",
