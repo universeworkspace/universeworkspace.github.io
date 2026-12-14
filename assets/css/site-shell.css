@@ -384,3 +384,23 @@
 }
 .uw-footer-brand a span { color: var(--uw-accent); }
 .uw-footer-brand a:hover { text-decoration: none; }
+
+
+/* Collapsible controls: Create card and Edit ribbon. */
+.create-head-toggle { align-self: flex-end; flex: 0 0 auto; }
+.create-head-content { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+body.uw-create-head-collapsed .create-head { gap: 0; padding: 6px 10px; }
+body.uw-create-head-collapsed .create-head-content { display: none; }
+.uw-editor-header .uw-tools-toggle { order: 2; flex: 0 0 auto; white-space: nowrap; }
+.uw-editor-header .uw-header-actions { order: 4; }
+.uw-editor-header .toolbar { order: 3; }
+body.uw-edit-tools-collapsed .uw-editor-header .toolbar > :not(.search-tools) { display: none !important; }
+body.uw-edit-tools-collapsed .uw-editor-header .toolbar { padding-top: 0; gap: 0; }
+body.uw-edit-tools-collapsed .uw-editor-header .search-tools { display: flex; flex: 1 1 100%; width: 100%; min-width: 0; margin: 0; }
+body.uw-edit-tools-collapsed .folder-bar,
+body.uw-edit-tools-collapsed .workspace-help { display: none !important; }
+@media (max-width: 680px) {
+  .uw-editor-header .uw-tools-toggle { order: 2; margin-left: auto; }
+  .uw-editor-header .uw-header-actions { order: 4; }
+  body.uw-edit-tools-collapsed .uw-editor-header .search-tools { flex-basis: 100%; }
+}
