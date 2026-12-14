@@ -633,7 +633,7 @@ async function loadGitHubDocuments(){
   setSearchState(docs.length?'ready':'empty');
   $('viewer').innerHTML=docs.length
    ?'<div class="empty"><div><strong>GitHub documents loaded.</strong><br>Select a document from the list to read it, or search its contents above.</div></div>'
-   :'<div class="empty"><div><strong>No Markdown documents found.</strong><br>The selected repository does not currently contain searchable Markdown or text files in its documents folder.</div></div>';
+   :'<div class="empty"><div><strong>No Markdown documents found.</strong><br>'+(result.folderExists===false?'No document folder exists yet. The docs/ folder will be created when you save your first document.':'The '+esc(docsRoot)+'/ folder exists, but no Markdown documents have been added yet.')+'</div></div>';
   $('status').textContent=docs.length
    ?'Loaded '+docs.length+' document(s) from '+(result.docsRoot||result.path||'docs')+' · '+window.UWGitHub.state.selectedRepository
     :'No Markdown documents found in '+docsRoot+' · '+window.UWGitHub.state.selectedRepository;
