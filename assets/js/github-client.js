@@ -204,13 +204,18 @@
         if (requestId !== initializationSequence) return state;
         state.repositories = result.repositories || [];
 
-        // Automatically select the only available repository.
-        // When multiple repositories are available, keep the user's
-        // existing selection; otherwise require an explicit first choice.
-        if (
-          state.repositories.length === 1 &&
-          !state.selectedRepository
-        ) {
+        // Keep the previous selection only when it is still available.
+        const hasValidSelection = state.repositories.some(
+          repo => repo.full_name === state.selectedRepository
+        );
+
+        if (!hasValidSelection) {
+          state.selectedRepository = null;
+        }
+
+        // Automatically select and persist the only available repository.
+        // With multiple repositories, require an explicit first selection.
+        if (state.repositories.length === 1 && !state.selectedRepository) {
           const onlyRepository = state.repositories[0].full_name;
           const selection = await request("/api/select-repository", {
             method: "POST",
