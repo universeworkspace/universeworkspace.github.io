@@ -76,12 +76,14 @@
     const actions = header.querySelector(".uw-header-actions");
     const locale = actions && actions.querySelector(".uw-locale-control");
     const signOut = document.getElementById("githubSignOut");
+    const accountSlot = signOut && signOut.closest(".uw-account-action-slot");
     const isDocumentPage = ["/create.html", "/edit.html"].includes(window.location.pathname);
 
     // Keep the static sign-out element in place; only update its visibility and state.
     if (signOut && actions && locale) {
       signOut.textContent = t("Sign out");
       if (authenticationResolved) signOut.hidden = !state.user;
+      if (accountSlot) accountSlot.hidden = authenticationResolved && !state.user;
       signOut.disabled = repositoryChangeInProgress || activeWrites > 0;
     }
 
