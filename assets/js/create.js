@@ -234,19 +234,26 @@ function renderMarkdown(src){
 
 if(window.mermaid){mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'default'});}
 const $=id=>document.getElementById(id);let dirty=false;
-const draftStorageKey='markdownWorkspace.createDraft.v1';
+const draftStoragePrefix='markdownWorkspace.createDraft.v1';
+let activeDraftStorageKey=null;
+let draftInitialized=false;
+function getDraftStorageKey(owner){
+ return draftStoragePrefix+'.'+(owner||'local');
+}
 function persistDraft(){
+ const key=activeDraftStorageKey||getDraftStorageKey('local');
+ const draft={filename:$('filename').value,source:$('source').value,updatedAt:new Date().toISOString()};
  try{
-  const draft={filename:$('filename').value,source:$('source').value,updatedAt:new Date().toISOString()};
-  localStorage.setItem(draftStorageKey,JSON.stringify(draft));
+  localStorage.setItem(key,JSON.stringify(draft));
  }catch(error){
-  try{sessionStorage.setItem(draftStorageKey,JSON.stringify({filename:$('filename').value,source:$('source').value,updatedAt:new Date().toISOString()}));}catch(ignore){}
+  try{sessionStorage.setItem(key,JSON.stringify(draft));}catch(ignore){}
  }
 }
 function restoreDraft(){
+ const key=activeDraftStorageKey||getDraftStorageKey('local');
  let raw=null;
- try{raw=localStorage.getItem(draftStorageKey);}catch(error){}
- if(!raw){try{raw=sessionStorage.getItem(draftStorageKey);}catch(error){}}
+ try{raw=localStorage.getItem(key);}catch(error){}
+ if(!raw){try{raw=sessionStorage.getItem(key);}catch(error){}}
  if(!raw)return;
  try{
   const draft=JSON.parse(raw);
@@ -257,13 +264,40 @@ function restoreDraft(){
    $('preview').innerHTML=renderMarkdown(draft.source);
    renderMermaid($('preview'));
    dirty=true;
-   $('status').textContent='Your previous draft has been restored. It has not been saved yet.';
+   $('status').textContent='Your previous draft for this GitHub account has been restored. It has not been saved yet.';
   }
- }catch(error){console.warn('Could not restore the current draft.',error);}
+ }catch(error){console.warn('Could not restore the current account draft.',error);}
 }
 function clearDraft(){
- try{localStorage.removeItem(draftStorageKey);}catch(error){}
- try{sessionStorage.removeItem(draftStorageKey);}catch(error){}
+ const key=activeDraftStorageKey||getDraftStorageKey('local');
+ try{localStorage.removeItem(key);}catch(error){}
+ try{sessionStorage.removeItem(key);}catch(error){}
+}
+function initializeDraftForCurrentAccount(){
+ const user=window.UWGitHub?.state?.user||null;
+ const owner=user?.login?String(user.login).toLowerCase():'local';
+ const nextKey=getDraftStorageKey(owner);
+ if(draftInitialized&&nextKey===activeDraftStorageKey)return;
+ const accountChanged=draftInitialized&&nextKey!==activeDraftStorageKey;
+ if(draftInitialized&&activeDraftStorageKey&&dirty){
+  // Preserve unsaved work under the account that created it before switching.
+  persistDraft();
+ }
+ activeDraftStorageKey=nextKey;
+ draftInitialized=true;
+ if(!accountChanged&&dirty&&$('source').value.trim()){
+  // If typing began before authentication finished, keep it under the
+  // account that has just been confirmed instead of overwriting it.
+  persistDraft();
+  return;
+ }
+ if(accountChanged){
+  $('filename').value=makeUntitledFilename();
+  $('source').value='';
+  $('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';
+  dirty=false;
+ }
+ restoreDraft();
 }
 function update(){const value=$('source').value;$('preview').innerHTML=value.trim()?renderMarkdown(value):'<div class="empty workspace-ui">Your document preview will appear here.</div>';renderMermaid($('preview'));dirty=true;persistDraft();$('status').textContent='You have unsaved changes.';}
 $('source').addEventListener('input',update);
@@ -364,7 +398,6 @@ async function save(){
  finally{saveInProgress=false;if(saveButton)saveButton.disabled=false;if(saveAsButton)saveAsButton.disabled=false;}
 }
 $('filename').value=makeUntitledFilename();
-restoreDraft();
 $('filename').addEventListener('input',persistDraft);
 document.querySelectorAll('.workspace-nav a').forEach(link=>link.addEventListener('click',persistDraft));
 window.addEventListener('beforeunload',()=>{if(dirty)persistDraft();});
@@ -404,6 +437,7 @@ function detachDocumentFromPreviousRepository(){
  $('status').textContent='Your current content is preserved. Save will create a new document in the selected repository.';
 }
 document.addEventListener('uw:github-state-changed',()=>{
+ initializeDraftForCurrentAccount();
  openDocumentSequence++;
  const activeRepository=window.UWGitHub?.state?.selectedRepository||null;
  if(selectedGitHubPath&&(!window.UWGitHub?.state?.ready||activeRepository!==selectedGitHubRepository))detachDocumentFromPreviousRepository();
