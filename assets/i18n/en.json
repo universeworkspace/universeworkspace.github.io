@@ -201,6 +201,13 @@
     "Use Edit on a section to update this document in GitHub.": "Use Edit on a section to update this document in GitHub.",
     "# New document title\n\nWrite your Markdown document here.": "# New document title\n\nWrite your Markdown document here.",
     "messages": {},
-    "messages.githubDocumentsAvailable": "{count} GitHub document(s) available · Select one to edit, or start a new document."
+    "messages.githubDocumentsAvailable": "{count} GitHub document(s) available · Select one to edit, or start a new document.",
+    "A focused browser workspace for creating and working with Markdown documents.": "A focused browser workspace for creating and working with Markdown documents.",
+    "Workspace": "Workspace",
+    "Resources": "Resources",
+    "Project": "Project",
+    "Release History": "Release History",
+    "GitHub Repository": "GitHub Repository",
+    "All rights reserved.": "All rights reserved."
   }
 }
