@@ -302,7 +302,9 @@
   const signOutButton = document.getElementById("githubSignOut");
   if (signOutButton) signOutButton.addEventListener("click", handleSignOutClick);
 
-  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument, uploadImage };
+  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument, uploadImage,
+    imageUrl(path) { return API + "/api/image?path=" + encodeURIComponent(path); }
+  };
   renderConnection();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
   else initialize();
