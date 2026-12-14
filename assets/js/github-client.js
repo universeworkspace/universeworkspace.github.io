@@ -229,15 +229,17 @@
         );
         if (!hasValidSelection) state.selectedRepository = null;
 
-        if (state.repositories.length === 1 && !state.selectedRepository) {
-          const onlyRepository = state.repositories[0].full_name;
+        if (state.repositories.length > 0 && !hasValidSelection) {
+          // Use the first accessible repository as the initial selection.
+          // Users can change it from the repository dropdown at any time.
+          const firstRepository = state.repositories[0].full_name;
           const selection = await request("/api/select-repository", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ full_name: onlyRepository })
+            body: JSON.stringify({ full_name: firstRepository })
           });
           if (requestId !== initializationSequence) return state;
-          state.selectedRepository = selection.selectedRepository || onlyRepository;
+          state.selectedRepository = selection.selectedRepository || firstRepository;
         }
       } catch (error) {
         if (requestId !== initializationSequence) return state;
