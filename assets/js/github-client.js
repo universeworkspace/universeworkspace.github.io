@@ -203,6 +203,23 @@
         const result = await request("/api/repositories");
         if (requestId !== initializationSequence) return state;
         state.repositories = result.repositories || [];
+
+        // Automatically select the only available repository.
+        // When multiple repositories are available, keep the user's
+        // existing selection; otherwise require an explicit first choice.
+        if (
+          state.repositories.length === 1 &&
+          !state.selectedRepository
+        ) {
+          const onlyRepository = state.repositories[0].full_name;
+          const selection = await request("/api/select-repository", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ full_name: onlyRepository })
+          });
+          if (requestId !== initializationSequence) return state;
+          state.selectedRepository = selection.selectedRepository || onlyRepository;
+        }
       }
       state.ready = Boolean(state.user && state.selectedRepository);
     } catch (error) {
