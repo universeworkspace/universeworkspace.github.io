@@ -372,3 +372,15 @@
 /* Keep documentation and release pages tall enough to anchor the footer. */
 .uw-content-page { display: flex; min-height: 100dvh; flex-direction: column; }
 .uw-content-page > .page { flex: 1 0 auto; }
+
+
+/* Unified MarkdownWorkspace wordmark in the header and footer. */
+.uw-footer-brand a {
+  color: var(--uw-text-strong);
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+  text-decoration: none;
+}
+.uw-footer-brand a span { color: var(--uw-accent); }
+.uw-footer-brand a:hover { text-decoration: none; }
