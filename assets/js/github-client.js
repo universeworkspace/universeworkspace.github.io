@@ -116,9 +116,17 @@
       state.user ? ("GitHub: " + (state.user.name || state.user.login)) : t("GitHub not connected")));
 
     if (!state.user) {
+      const returnTo =
+        window.location.pathname +
+        window.location.search +
+        window.location.hash;
+
+      const loginUrl = new URL(API + "/auth/github");
+      loginUrl.searchParams.set("return_to", returnTo);
+
       host.appendChild(element("a", {
         className: "btn primary",
-        href: API + "/auth/github"
+        href: loginUrl.toString()
       }, t("Connect GitHub")));
       return;
     }
