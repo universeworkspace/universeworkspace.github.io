@@ -329,7 +329,7 @@ function makeUntitledFilename(date=new Date()){
  return 'Untitled_'+stamp+'.md';
 }
 function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
-let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0,documentListSequence=0;
+let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0,documentListSequence=0,documentRoot='documents';
 async function refreshExistingDocuments(){
  const requestId=++documentListSequence;
  const repository=window.UWGitHub?.state?.selectedRepository||null;
@@ -338,6 +338,7 @@ async function refreshExistingDocuments(){
  $('documentMode').textContent='Loading documents from GitHub…';
  if(!window.UWGitHub?.state?.ready){$('documentMode').textContent='Connect GitHub to open existing documents.';return;}
  try{const result=await window.UWGitHub.listDocuments();
+  documentRoot=result.path||'documents';
   if(requestId!==documentListSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
   (result.entries||[]).filter(x=>x.type==='file'&&/\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
   $('documentMode').textContent=(select.options.length-1)+' GitHub document(s) available · Select one to edit, or start a new document.';
@@ -376,7 +377,7 @@ async function save(){
  try{
   if(window.UWGitHub?.state?.ready){
    if(/[\\/\\\\]/.test(name))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
-   const path=selectedGitHubPath||('documents/'+name);
+   const path=selectedGitHubPath||(documentRoot+'/'+name);
    if(selectedGitHubPath&&name!==selectedGitHubPath.split('/').pop())throw new Error('The selected document name was changed. Restore its original name; rename is not available yet.');
    if(!selectedGitHubPath&&$('existingDocument')&&Array.from($('existingDocument').options).some(option=>option.value===path))throw new Error('A document with this name already exists. Select it from the document list to update it, or choose a different name.');
    $('status').textContent='Saving to GitHub…';
