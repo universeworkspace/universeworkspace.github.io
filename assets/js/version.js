@@ -24,17 +24,29 @@
     brand.appendChild(badge);
   }
 
+  function updateChangelogLinkLabel() {
+    const link = document.querySelector(".release-history-link");
+    if (!link) return;
+    link.textContent = document.documentElement.lang === "ko" ? "릴리스 기록" : "Release History";
+  }
+
   function addChangelogLink(url) {
     const nav = document.querySelector(".uw-primary-nav, .header-actions, .workspace-nav, .header-links");
-    if (!nav || nav.querySelector(".release-history-link")) return;
+    if (!nav) return;
 
-    const link = document.createElement("a");
-    link.className = "release-history-link";
+    let link = nav.querySelector(".release-history-link");
+    if (!link) {
+      link = document.createElement("a");
+      link.className = "release-history-link";
+      link.style.cssText = "color:#667085;text-decoration:none;font-size:12px;white-space:nowrap";
+      nav.appendChild(link);
+    }
+
     link.href = url || "/changelog/";
-    link.textContent = document.documentElement.lang === "ko" ? "업데이트 내역" : "Release history";
-    link.style.cssText = "color:#667085;text-decoration:none;font-size:12px;white-space:nowrap";
-    nav.appendChild(link);
+    updateChangelogLinkLabel();
   }
+
+  document.addEventListener("uw:locale-changed", updateChangelogLinkLabel);
 
   fetch(versionUrl, { cache: "no-cache" })
     .then(response => {
