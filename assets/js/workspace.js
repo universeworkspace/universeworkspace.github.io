@@ -10,11 +10,13 @@ function safeMarkdownUrl(value,isImage=false){
  const url=String(value||'').trim().replace(/[\u0000-\u0020]+/g,'');
  if(!url)return '#';
  if(/^[a-z][a-z0-9+.-]*:/i.test(url)&&!/^(https?|mailto|tel):/i.test(url))return '#';
- // Uploaded images are stored under the selected document root; Markdown keeps
- // the document-relative reference assets/<filename>.
+ // Private repository images are streamed through the authenticated Worker.
  if(isImage&&/^(?:\.\/)?assets\//i.test(url)){
   const root=window.UWGitHub?.state?.documentRoot||'docs';
-  return '/'+root+'/'+url.replace(/^(?:\.\/)+/,'');
+  const relative=url.replace(/^(?:\.\/)+/,'');
+  return window.UWGitHub?.imageUrl
+   ?window.UWGitHub.imageUrl(root+'/'+relative)
+   :'https://universeworkspace-auth.jsootv.workers.dev/api/image?path='+encodeURIComponent(root+'/'+relative);
  }
  return url;
  }
@@ -29,7 +31,7 @@ function inline(s){
   out=out.replace(/\\\|/g,'|');
   out=out.replace(/\u0000BR_TOKEN_(\d+)\u0000/g,(m,n)=>brTokens[Number(n)]);
   out=out.replace(/\x60([^\x60]+)\x60/g,(m,c)=>hold('<code>'+esc(c)+'</code>'));
-  out=out.replace(/!\[([^\]]*)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<img alt="'+esc(a)+'" src="'+esc(safeMarkdownUrl(u,true))+'" title="'+esc(t||'')+'">'));
+  out=out.replace(/!\[([^\]]*)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<img alt="'+esc(a)+'" src="'+esc(safeMarkdownUrl(u,true))+'" crossorigin="use-credentials" title="'+esc(t||'')+'">'));
   out=out.replace(/\[([^\]]+)\]\(([^ )]+)(?:\s +"([^"]*)")?\)/g,(m,a,u,t)=>hold('<a href="'+esc(safeMarkdownUrl(u))+'" title="'+esc(t||'')+'" target="_blank" rel="noopener">'+esc(a)+'</a>'));
   out=out.replace(/\*\*(.+?)\*\*|__(.+?)__/g,'<strong>$1$2</strong>');
   out=out.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g,'<em>$1</em>');
