@@ -27,7 +27,7 @@
   function updateChangelogLinkLabel() {
     const link = document.querySelector(".release-history-link");
     if (!link) return;
-    link.textContent = document.documentElement.lang === "ko" ? "릴리스 기록" : "Release History";
+    link.textContent = document.documentElement.lang === "ko" ? "업데이트 내역" : "Release History";
   }
 
   function addChangelogLink(url) {
