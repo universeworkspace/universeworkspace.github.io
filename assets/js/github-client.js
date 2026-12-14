@@ -2,7 +2,7 @@
   "use strict";
 
   const API = "https://universeworkspace-auth.jsootv.workers.dev";
-  const state = { user: null, repositories: [], selectedRepository: null, ready: false };
+  const state = { user: null, repositories: [], selectedRepository: null, repositoryError: null, ready: false };
   let initializationSequence = 0;
   let authenticationResolved = false;
   let repositoryChangeInProgress = false;
@@ -170,6 +170,9 @@
         }
       });
       host.appendChild(select);
+    } else if (state.repositoryError) {
+      host.appendChild(element("span", { className: "uw-github-label" },
+        "GitHub connected, but repositories could not be loaded: " + state.repositoryError));
     } else {
       host.appendChild(element("a", {
         className: "btn",
@@ -187,34 +190,45 @@
     const requestId = ++initializationSequence;
     authenticationResolved = false;
     renderConnection();
+    let me;
     try {
-      const me = await request("/api/me");
+      me = await request("/api/me");
+    } catch (error) {
       if (requestId !== initializationSequence) return state;
-      state.user = me.user || null;
+      if (error.status !== 401) console.error("GitHub authentication could not be loaded:", error);
+      state.user = null;
       authenticationResolved = true;
-      state.selectedRepository = me.selectedRepository || null;
       state.repositories = [];
+      state.selectedRepository = null;
+      state.repositoryError = null;
+      state.ready = false;
+      renderConnection();
+      document.dispatchEvent(new CustomEvent("uw:github-state-changed", { detail: state }));
+      return state;
+    }
 
-      // Reveal the static account action as soon as authentication is known.
-      // Do not wait for the separate repository-list request.
-      renderConnection({ accountOnly: true });
+    if (requestId !== initializationSequence) return state;
+    state.user = me.user || null;
+    authenticationResolved = true;
+    state.selectedRepository = me.selectedRepository || null;
+    state.repositories = [];
+    state.repositoryError = null;
 
-      if (me.appInstalled) {
+    // Reveal the authenticated account immediately. Repository access is a
+    // separate step and must not be reported as an authentication failure.
+    renderConnection({ accountOnly: true });
+
+    if (me.appInstalled) {
+      try {
         const result = await request("/api/repositories");
         if (requestId !== initializationSequence) return state;
         state.repositories = result.repositories || [];
 
-        // Keep the previous selection only when it is still available.
         const hasValidSelection = state.repositories.some(
           repo => repo.full_name === state.selectedRepository
         );
+        if (!hasValidSelection) state.selectedRepository = null;
 
-        if (!hasValidSelection) {
-          state.selectedRepository = null;
-        }
-
-        // Automatically select and persist the only available repository.
-        // With multiple repositories, require an explicit first selection.
         if (state.repositories.length === 1 && !state.selectedRepository) {
           const onlyRepository = state.repositories[0].full_name;
           const selection = await request("/api/select-repository", {
@@ -225,17 +239,14 @@
           if (requestId !== initializationSequence) return state;
           state.selectedRepository = selection.selectedRepository || onlyRepository;
         }
+      } catch (error) {
+        if (requestId !== initializationSequence) return state;
+        console.error("GitHub repositories could not be loaded:", error);
+        state.repositoryError = error.message || "Unknown repository access error";
       }
-      state.ready = Boolean(state.user && state.selectedRepository);
-    } catch (error) {
-      if (requestId !== initializationSequence) return state;
-      if (error.status !== 401) console.error("GitHub connection could not be loaded:", error);
-      state.user = null;
-      authenticationResolved = true;
-      state.repositories = [];
-      state.selectedRepository = null;
-      state.ready = false;
     }
+
+    state.ready = Boolean(state.user && state.selectedRepository);
     if (requestId !== initializationSequence) return state;
     renderConnection();
     document.dispatchEvent(new CustomEvent("uw:github-state-changed", { detail: state }));
