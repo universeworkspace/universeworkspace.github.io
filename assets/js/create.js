@@ -264,6 +264,27 @@ function clearDraft(){
 }
 function update(){const value=$('source').value;$('preview').innerHTML=value.trim()?renderMarkdown(value):'<div class="empty workspace-ui">Your document preview will appear here.</div>';renderMermaid($('preview'));dirty=true;persistDraft();$('status').textContent='You have unsaved changes.';}
 $('source').addEventListener('input',update);
+$('insertImage')?.addEventListener('click',()=>{
+ const picker=$('imageFile');
+ if(!window.UWGitHub?.state?.ready){$('status').textContent='Connect GitHub and select a repository before uploading images.';return;}
+ picker?.click();
+});
+$('imageFile')?.addEventListener('change',async event=>{
+ const file=event.target.files?.[0]; event.target.value=''; if(!file)return;
+ if(!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)){$('status').textContent='Choose a PNG, JPEG, GIF, or WebP image.';return;}
+ if(file.size>5*1024*1024){$('status').textContent='Images must be smaller than 5 MB.';return;}
+ const button=$('insertImage'); if(button)button.disabled=true; $('status').textContent='Uploading image to GitHub…';
+ try{
+  const result=await window.UWGitHub.uploadImage(file);
+  const alt=(file.name.replace(/\.[^.]+$/,'').replace(/[\[\]\r\n]/g,' ').trim()||'Image');
+  const markdown='!['+alt+']('+result.markdownPath+')';
+  const editor=$('source'); const start=editor.selectionStart,end=editor.selectionEnd;
+  editor.setRangeText(markdown,start,end,'end'); editor.focus(); update();
+  $('status').textContent='Image uploaded and Markdown inserted. Save the document to keep the reference.';
+ }catch(error){$('status').textContent='Image upload failed: '+error.message;}
+ finally{if(button)button.disabled=false;}
+});
+
 document.querySelectorAll('.markdown-toolbar button').forEach(button=>button.addEventListener('click',()=>{const e=$('source');let before=button.dataset.before||'',after=button.dataset.after||'';if(before==='\u007f'){before='~~~\n';after='\n~~~';}const start=e.selectionStart,end=e.selectionEnd,selected=e.value.slice(start,end)||'text';e.setRangeText(before+selected+after,start,end,'select');e.focus();e.setSelectionRange(start+before.length,start+before.length+selected.length);update();}));
 function makeUntitledFilename(date=new Date()){
  const pad=value=>String(value).padStart(2,'0');
