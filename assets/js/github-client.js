@@ -102,6 +102,14 @@
     if (host.parentElement !== row) row.appendChild(host);
     host.replaceChildren();
 
+    if (!authenticationResolved) {
+      host.setAttribute("aria-live", "polite");
+      host.appendChild(element("span", { className: "uw-github-label uw-github-checking" },
+        t("Checking GitHub connection...")));
+      return;
+    }
+
+    host.removeAttribute("aria-live");
     host.appendChild(element("span", { className: "uw-github-label" },
       state.user ? ("GitHub: " + (state.user.name || state.user.login)) : t("GitHub not connected")));
 
@@ -167,6 +175,8 @@
 
   async function initialize() {
     const requestId = ++initializationSequence;
+    authenticationResolved = false;
+    renderConnection();
     try {
       const me = await request("/api/me");
       if (requestId !== initializationSequence) return state;
@@ -233,6 +243,7 @@
   if (signOutButton) signOutButton.addEventListener("click", handleSignOutClick);
 
   window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument };
+  renderConnection();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
   else initialize();
 })();
