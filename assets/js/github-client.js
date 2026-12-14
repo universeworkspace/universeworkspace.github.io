@@ -269,12 +269,22 @@
     }
   }
 
+  async function uploadImage(file) {
+    if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
+    if (repositoryChangeInProgress) throw new Error("Wait for the repository change to finish before uploading.");
+    const form = new FormData();
+    form.append("file", file, file.name);
+    activeWrites++;
+    renderConnection();
+    try { return await request("/api/image", { method: "POST", body: form }); }
+    finally { activeWrites = Math.max(0, activeWrites - 1); renderConnection(); }
+  }
   document.addEventListener("uw:locale-changed", renderConnection);
 
   const signOutButton = document.getElementById("githubSignOut");
   if (signOutButton) signOutButton.addEventListener("click", handleSignOutClick);
 
-  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument };
+  window.UWGitHub = { state, initialize, listDocuments, readDocument, saveDocument, uploadImage };
   renderConnection();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
   else initialize();
