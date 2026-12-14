@@ -213,6 +213,7 @@
     "Project": "프로젝트",
     "Release History": "릴리스 기록",
     "GitHub Repository": "GitHub 저장소",
-    "All rights reserved.": "All rights reserved."
+    "All rights reserved.": "All rights reserved.",
+    "Checking GitHub connection...": "GitHub 연결 확인 중..."
   }
 }
