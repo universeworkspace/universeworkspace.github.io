@@ -9,11 +9,34 @@ function colonAt(s){let q="",esc=false;for(let i=0;i<s.length;i++){const c=s[i];
 function block(text,key){const lines=text.replace(/\r\n/g,"\n").split("\n"),start=lines.findIndex(x=>new RegExp("^"+key+"\\s*:").test(x));if(start<0)return{lines,start:-1,end:-1,content:[]};let end=lines.length;for(let i=start+1;i<lines.length;i++)if(/^[A-Za-z_][A-Za-z0-9_-]*\s*:/.test(lines[i])){end=i;break}return{lines,start,end,content:lines.slice(start,end)}}
 function parseNav(text){const b=block(text,"nav");if(b.start<0||b.content[0].trim()!=="nav:")throw Error(t("The mkdocs.yml file does not contain a supported explicit nav section."));const roots=[],stack=[];for(const line of b.content.slice(1)){if(!line.trim()||line.trimStart().startsWith("#"))continue;const m=line.match(/^(\s*)-\s+(.+)$/);if(!m)throw Error(t("The nav section contains an unsupported YAML item. No changes were made."));const indent=m[1].length,body=m[2].trim(),c=colonAt(body);let title,target=null;if(c<0){target=unquote(body);title=target.split("/").pop().replace(/\.(md|markdown)$/i,"")}else{title=unquote(body.slice(0,c));const v=body.slice(c+1).trim();if(v)target=unquote(v)}if(!title)throw Error(t("A navigation item has an empty title."));const node={title,target,children:[]};while(stack.length&&stack[stack.length-1].indent>=indent)stack.pop();(stack.length?stack[stack.length-1].node.children:roots).push(node);if(!target)stack.push({indent,node})}return roots}
 function serializeNav(tree){const out=["nav:"];const walk=(items,depth)=>items.forEach(n=>{const pad="  ".repeat(1+depth*2),title=JSON.stringify(n.title);if(n.target)out.push(pad+"- "+title+": "+JSON.stringify(n.target));else{out.push(pad+"- "+title+":");walk(n.children,depth+1)}});walk(tree,0);return out.join("\n")}
-function parseExcluded(text){const b=block(text,"exclude_docs");if(b.start<0)return[];if(!/^exclude_docs:\s*[|>]\s*[-+]?\s*(?:#.*)?$/.test(b.content[0].trim()))throw Error(t("The existing exclude_docs setting is not a supported multiline list. No changes were made."));const p=b.content.slice(1).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));if(p.some(x=>/[*!?\[\]]/.test(x)))throw Error(t("The existing exclude_docs contains wildcard or negation rules. Manage these rules in mkdocs.yml before using document publishing controls."));return p}
+function parseExcluded(text){
+ const b=block(text,"exclude_docs");if(b.start<0)return[];
+ if(!/^exclude_docs:\s*[|>]\s*[-+]?\s*(?:#.*)?$/.test(b.content[0].trim()))throw Error(t("The existing exclude_docs setting is not a supported multiline list. No changes were made."));
+ const p=b.content.slice(1).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
+ if(p.some(x=>x!=="/content/**/*.md"&&x!=="/content/**/*.markdown"&&!/^!?\/content\/[^*?\[\]]+$/.test(x)))throw Error(t("The existing exclude_docs contains rules this manager cannot safely edit."));
+ return p;
+}
 function replaceBlock(text,key,value){const b=block(text,key);if(b.start<0)return value?text.replace(/\s*$/,"")+"\n\n"+value+"\n":text;if(!value)return[...b.lines.slice(0,b.start),...b.lines.slice(b.end)].join("\n").replace(/\n*$/,"\n");return[...b.lines.slice(0,b.start),value,...b.lines.slice(b.end)].join("\n").replace(/\n*$/,"\n")}
-function serializeConfig(){let s=replaceBlock(configText,"nav",serializeNav(nodes));excluded=[...new Set(excluded)].sort();return replaceBlock(s,"exclude_docs",excluded.length?["exclude_docs: |",...excluded.map(x=>"  "+x)].join("\n"):null)}
-function isExcluded(path){let state=false;for(const rule of excluded){if(rule==="/content/**"&&path.startsWith("content/"))state=true;else if(rule==="/"+path)state=true;else if(rule==="!/"+path)state=false}return state}
-function setPublished(path,published){excluded=excluded.filter(x=>x!=="/"+path&&x!=="!/"+path);if(excluded.includes("/content/**")){if(published)excluded.push("!/"+path)}else if(!published)excluded.push("/"+path)}
+function serializeConfig(){
+ let s=replaceBlock(configText,"nav",serializeNav(nodes));
+ excluded=[...new Set(excluded)].sort((a,b)=>{const rank=x=>x.startsWith("/content/**")?0:x.startsWith("!/")?2:1;return rank(a)-rank(b)||a.localeCompare(b)});
+ return replaceBlock(s,"exclude_docs",excluded.length?["exclude_docs: |",...excluded.map(x=>"  "+x)].join("\n"):null);
+}
+function isExcluded(path){
+ let state=false;
+ for(const rule of excluded){
+  if((rule==="/content/**/*.md"&&path.startsWith("content/")&&/\.md$/i.test(path))||(rule==="/content/**/*.markdown"&&path.startsWith("content/")&&/\.markdown$/i.test(path)))state=true;
+  else if(rule==="/"+path)state=true;
+  else if(rule==="!/"+path)state=false;
+ }
+ return state;
+}
+function setPublished(path,published){
+ excluded=excluded.filter(x=>x!=="/"+path&&x!=="!/"+path);
+ const covered=(excluded.includes("/content/**/*.md")&&/\.md$/i.test(path))||(excluded.includes("/content/**/*.markdown")&&/\.markdown$/i.test(path));
+ if(covered){if(published)excluded.push("!/"+path)}
+ else if(!published)excluded.push("/"+path);
+}
 function targets(tree,out=[]){for(const n of tree){if(n.target&&!/^https?:\/\//i.test(n.target))out.push(n.target.replace(/^\//,""));targets(n.children,out)}return out}
 function parentList(key){let list=nodes;if(!key)return list;for(const i of key.split(".").map(Number)){if(!list[i])return null;list=list[i].children}return list}
 function parentOptions(tree,prefix=""){let out=prefix===""?[{value:"",label:t("Top level")}]:[];tree.forEach((n,i)=>{const k=prefix?prefix+"."+i:String(i);if(!n.target)out.push({value:k,label:"— ".repeat(k.split(".").length)+n.title});out=out.concat(parentOptions(n.children,k).filter(x=>x.value!==""))});return out}
