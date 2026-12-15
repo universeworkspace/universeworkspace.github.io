@@ -54,7 +54,7 @@
     <p>Uploaded files are saved directly to the selected GitHub repository.</p>
    </div>
   </div>
-  <div class="image-drop-zone" id="imageDropZone" tabindex="0" role="button" aria-label="Choose or drop image files">
+  <div class="image-drop-zone" id="imageDropZone" tabindex="0" role="group" aria-label="Choose or drop image files">
    <div class="drop-zone-icon" aria-hidden="true">↑</div>
    <strong>Drop images here or browse</strong>
    <span>PNG, JPEG, GIF, or WebP · Maximum 5 MB per image</span>
@@ -121,6 +121,7 @@
   <label>Alternative text<input id="detailsAlt" maxlength="240"></label>
   <label>Description<textarea id="detailsDescription" rows="3" maxlength="1200"></textarea></label>
   <label>Tags (comma-separated)<input id="detailsTags" maxlength="800" placeholder="education, training, illustration"></label>
+  <div class="tag-suggestions" id="tagSuggestions" aria-label="Existing tags"></div>
   <label>Category
    <select id="detailsCategory">
     <option value="Other">Other</option>
