@@ -94,6 +94,9 @@
       if (path === "/api/document" && request.method === "POST") {
         return writeDocument(request, env);
       }
+      if (path === "/api/document" && request.method === "DELETE") {
+        return deleteDocument(request, env);
+      }
       if (path === "/api/image" && request.method === "POST") {
         return uploadImage(request, env);
       }
@@ -796,6 +799,34 @@ async function finishAppInstallation(request, env) {
         sha: data.sha,
         content: decodeUtf8Base64(data.content)
       }, 200, request);
+    }
+
+    async function deleteDocument(request, env) {
+      if (request.headers.get("Origin") !== FRONTEND_ORIGIN) return json({ error: "Request origin is not allowed" }, 403, request);
+      const access = await getRepositoryAccess(request, env);
+      if (access.response) return access.response;
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "A JSON request body is required" }, 400, request); }
+      const rootInfo = await resolveDocumentRoot(access.repository, access.token);
+      let path;
+      try { path = getDocumentPath(body.path, rootInfo.root); } catch (error) { return json({ error: error.message }, 400, request); }
+      if (path === rootInfo.root || !/\\.(md|markdown|txt)$/i.test(path.split("/").pop())) {
+        return json({ error: "A Markdown document path is required." }, 400, request);
+      }
+      const current = await fetch(githubContentsUrl(access.repository, path), { headers: githubHeaders(access.token) });
+      const file = await current.json().catch(() => ({}));
+      if (current.status === 404) return json({ error: "The document does not exist." }, 404, request);
+      if (!current.ok || file.type !== "file" || !file.sha) {
+        return json({ error: "Could not verify the document before deletion.", details: file.message }, current.status || 502, request);
+      }
+      const response = await fetch(githubContentsUrl(access.repository, path), {
+        method: "DELETE",
+        headers: { ...githubHeaders(access.token), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Delete document " + path, sha: file.sha })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) return json({ error: "GitHub could not delete the document.", details: result.message }, response.status, request);
+      return json({ deleted: true, path }, 200, request);
     }
 
     async function writeDocument(request, env) {
