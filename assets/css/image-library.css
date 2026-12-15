@@ -19,7 +19,7 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .library-site-item:hover { border-color: var(--uw-line-strong); background: var(--uw-panel-subtle); }
 .channel-heading { margin-top: 34px; }
-.channel-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.channel-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .channel-item { min-height: 88px; }
 .tag-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tag-group { min-width: 0; padding: 16px; border: 1px solid var(--uw-line); border-radius: var(--uw-radius); background: var(--uw-panel); }
