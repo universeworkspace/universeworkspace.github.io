@@ -362,6 +362,15 @@
     "images uploaded": "개 이미지 업로드",
     "metadata records saved": "개 메타데이터 저장",
     "files skipped because of type or size": "개 파일은 형식 또는 크기 제한으로 제외됨",
-    "image count suffix": "개 이미지"
+    "image count suffix": "개 이미지",
+    "Images are stored in the selected repository's configured document root under /assets/.": "이미지는 선택한 리포지토리의 설정된 문서 루트 아래 /assets/에 저장됩니다.",
+    "Filter by category": "범주별 필터",
+    "Category": "범주",
+    "0 images": "이미지 0개",
+    "Open Image Library": "이미지 라이브러리 열기",
+    "Use the Image Library to manage files.": "이미지 파일 관리는 Image Library에서 할 수 있습니다.",
+    "Existing tags": "기존 태그",
+    "Selected image storage": "선택한 이미지 저장소",
+    "Choose or drop image files": "이미지 파일을 선택하거나 여기에 놓으세요"
   }
 }
