@@ -335,3 +335,20 @@ body{min-height:100dvh;display:flex;flex-direction:column}
  .image-picker-footer { align-items:flex-start; flex-direction:column; padding:11px 14px 14px; }
  .image-picker-hint { text-align:left; }
 }
+
+
+/* Keep the Image Library refresh control aligned with the category select. */
+.image-picker-tools {
+ align-items:end;
+}
+.image-picker-tools > #refreshImagePicker {
+ align-self:end;
+ box-sizing:border-box;
+ height:38px;
+ min-height:38px;
+ padding:8px 12px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ line-height:20px;
+}
