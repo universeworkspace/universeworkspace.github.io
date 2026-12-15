@@ -270,3 +270,5 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .create-folder-row.create-folder-root .folder-symbol{filter:grayscale(1);opacity:.78}
 .create-folder-row .folder-path{font-family:Consolas,"Cascadia Code",monospace;font-size:12px;overflow-wrap:anywhere}
 .create-folder-row.create-folder-root .folder-path{font-weight:700}
+
+.create-status.create-status-error{color:#b42318;font-weight:600}
