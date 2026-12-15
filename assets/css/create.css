@@ -254,7 +254,8 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 
 /* Distinguish the document root from nested folder paths */
 .create-folder-row.create-folder-root{font-weight:700;border-bottom:1px solid var(--uw-line);border-radius:4px;margin-bottom:3px;padding-top:8px;padding-bottom:8px}
-.create-folder-row.create-folder-root .folder-symbol{color:#b7791f;font-size:16px}
-.create-folder-row.create-folder-child .folder-symbol{color:#64748b;font-size:15px}
+.create-folder-row .folder-symbol{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;font-size:17px;line-height:1}
+.create-folder-row.create-folder-child .folder-symbol{filter:none}
+.create-folder-row.create-folder-root .folder-symbol{filter:grayscale(1);opacity:.78}
 .create-folder-row .folder-path{font-family:Consolas,"Cascadia Code",monospace;font-size:12px;overflow-wrap:anywhere}
 .create-folder-row.create-folder-root .folder-path{font-weight:700}
