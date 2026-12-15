@@ -380,6 +380,7 @@
     "file(s) selected. Starting upload...": "개 파일 선택됨. 업로드를 시작합니다...",
     "GitHub is connected. The selected repository is ready for uploads.": "GitHub가 연결되었으며 선택한 리포지토리에 업로드할 수 있습니다.",
     "Image Library could not start:": "이미지 라이브러리를 시작하지 못했습니다:",
-    "Image Library script error:": "이미지 라이브러리 스크립트 오류:"
+    "Image Library script error:": "이미지 라이브러리 스크립트 오류:",
+    "Initializing Image Library controls...": "이미지 라이브러리 기능을 초기화하는 중..."
   }
 }
