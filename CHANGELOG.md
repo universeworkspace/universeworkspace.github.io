@@ -2,6 +2,25 @@
 
 All notable changes to Markdown Workspace are documented in this file.
 
+## [1.0.2] - 2026-12-16
+
+### Added
+- Replaced `/image-library.html` with the functional Image Library manager.
+- Preserved the original information page as `/image-library-guide.html`.
+- Added image browsing, multi-file upload, metadata editing, category filtering, and client-side search.
+- Added repository image listing and image metadata catalog APIs to the Cloudflare Worker source.
+- Added bilingual labels for the Image Library interface.
+
+### Improved
+- Reused the existing GitHub sign-in and selected-repository workflow.
+- Stored images in the selected repository's configured document root under `assets/`.
+- Stored image titles, alternative text, descriptions, tags, categories, source, and attribution details in `.image-library.json`.
+- Added Image Library Guide links to workspace navigation.
+
+### Deployment note
+- The Cloudflare Worker source in `cloudflare/worker.js` must be published to the Worker before the new image-list and metadata endpoints become available.
+- Repository-level source changes alone do not deploy the Worker.
+
 ## [1.0.1] - 2026-12-15
 
 ### Added
