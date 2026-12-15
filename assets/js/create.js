@@ -334,7 +334,7 @@ function makeUntitledFilename(date=new Date()){
  return 'Untitled_'+stamp+'.md';
 }
 function filename(){let n=$('filename').value.trim()||makeUntitledFilename();if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n;}
-let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0,documentListSequence=0,documentRoot='docs',documentFolderExists=false,hasMarkdownDocuments=false;
+let selectedGitHubPath=null,selectedGitHubRepository=null,openDocumentSequence=0,documentListSequence=0,documentRoot='docs',selectedFolderPath='docs',documentFolderExists=false,hasMarkdownDocuments=false;
 async function refreshExistingDocuments(){
  const requestId=++documentListSequence;
  const repository=window.UWGitHub?.state?.selectedRepository||null;
@@ -348,6 +348,7 @@ async function refreshExistingDocuments(){
   hasMarkdownDocuments=result.hasMarkdownDocuments===true;
   if(requestId!==documentListSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
   (result.entries||[]).filter(x=>x.type==='file'&&/\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
+  renderFolderTree(result.folders||[]);
   const documentCount=select.options.length-1;
   $('documentMode').textContent=documentCount
    ?documentCount+' GitHub document(s) available · Select one to edit, or start a new document.'
@@ -355,6 +356,35 @@ async function refreshExistingDocuments(){
     ?'No document folder exists yet. The docs/ folder will be created when you save your first document.'
     :'The '+documentRoot+'/ folder exists, but no Markdown documents have been added yet.');
  }catch(error){if(requestId===documentListSequence)$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
+}
+function renderFolderTree(folders){
+ const host=$('folderTree');if(!host)return;host.replaceChildren();
+ const add=(path,label,count,depth)=>{
+  const row=document.createElement('button');row.type='button';row.className='create-folder-row';row.dataset.path=path;row.style.paddingLeft=(8+depth*20)+'px';row.setAttribute('aria-pressed',String(selectedFolderPath===path));
+  const empty=count===0&&depth> -1;
+  row.innerHTML='<span class="folder-symbol">📁</span><span>'+escapeFolderText(label)+'</span><span class="folder-count">'+(depth===-1?'Root':count+' document'+(count===1?'':'s'))+'</span>'+(empty&&depth!==-1?'<span class="folder-empty">Empty</span>':'');
+  row.addEventListener('click',()=>selectFolder(path));host.appendChild(row);
+ };
+ add(documentRoot,documentRoot+'/',0,-1);
+ (folders||[]).forEach(f=>add(f.path,f.name+'/',Number(f.documentCount)||0,Math.max(0,f.path.slice(documentRoot.length+1).split('/').length-1)));
+}
+function escapeFolderText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function selectFolder(path){
+ if(selectedGitHubPath){$('status').textContent='Choose New document before changing the save folder.';return;}
+ selectedFolderPath=path||documentRoot;
+ $('documentMode').textContent='New document · Save location: '+selectedFolderPath+'/';
+ $('status').textContent='New documents will be saved in '+selectedFolderPath+'/';
+ $('folderTree')?.querySelectorAll('.create-folder-row').forEach(row=>row.setAttribute('aria-pressed',String(row.dataset.path===selectedFolderPath)));
+}
+async function createFolderFromPrompt(){
+ if(!window.UWGitHub?.state?.ready){$('status').textContent='Connect GitHub and select a repository first.';return;}
+ const name=prompt('New folder name inside '+selectedFolderPath+'/');
+ if(name===null)return;const clean=name.trim();
+ if(!clean||/[\\/]/.test(clean)||clean==='.'||clean==='..'||clean.startsWith('.')){$('status').textContent='Enter a valid folder name without slashes.';return;}
+ const button=$('newFolder');if(button)button.disabled=true;
+ try{const result=await window.UWGitHub.createFolder(selectedFolderPath+'/'+clean);selectedFolderPath=result.path;await refreshExistingDocuments();$('status').textContent='Folder created · '+result.path;$('documentMode').textContent='New document · Save location: '+selectedFolderPath+'/';}
+ catch(error){$('status').textContent='Could not create folder: '+error.message;}
+ finally{if(button)button.disabled=false;}
 }
 async function openExistingDocument(path){
  const requestId=++openDocumentSequence;
@@ -364,7 +394,7 @@ async function openExistingDocument(path){
    if($('existingDocument'))$('existingDocument').value=selectedGitHubPath||'';
    return;
   }
-  selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;$('documentMode').textContent='New document · Not yet saved';return;
+  selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;$('documentMode').textContent='New document · Save location: '+selectedFolderPath+'/';return;
  }
  if(dirty&&path!==selectedGitHubPath&&!confirm('You have unsaved changes. Discard them and open the selected document?')){
   if($('existingDocument'))$('existingDocument').value=selectedGitHubPath||'';
@@ -372,7 +402,7 @@ async function openExistingDocument(path){
  }
  try{$('status').textContent='Loading document from GitHub…';const data=await window.UWGitHub.readDocument(path);
   if(requestId!==openDocumentSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
-  selectedGitHubPath=data.path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;$('filename').value=data.name||path.split('/').pop();$('filename').readOnly=true;$('source').value=data.content||'';
+  selectedGitHubPath=data.path;selectedGitHubRepository=window.UWGitHub.state.selectedRepository;$('filename').value=data.name||path.split('/').pop();selectedFolderPath=path.slice(0,path.lastIndexOf('/'))||documentRoot;$('filename').readOnly=true;$('source').value=data.content||'';
   $('preview').innerHTML=renderMarkdown($('source').value);renderMermaid($('preview'));dirty=false;clearDraft();
   $('documentMode').textContent='Editing existing GitHub document · '+data.path;
   $('status').textContent='Loaded from GitHub. Changes will update this document when you press Save.';
@@ -388,8 +418,8 @@ async function save(){
  const name=filename(),content=$('source').value;$('filename').value=name;
  try{
   if(window.UWGitHub?.state?.ready){
-   if(/[\\/\\\\]/.test(name))throw new Error('Enter a file name only; folder paths are managed by Workspace.');
-   const path=selectedGitHubPath||(documentRoot+'/'+name);
+   if(/[\\/\\\\]/.test(name))throw new Error('Enter a file name only; choose its destination in Document folders.');
+   const path=selectedGitHubPath||(selectedFolderPath+'/'+name);
    if(selectedGitHubPath&&name!==selectedGitHubPath.split('/').pop())throw new Error('The selected document name was changed. Restore its original name; rename is not available yet.');
    if(!selectedGitHubPath&&$('existingDocument')&&Array.from($('existingDocument').options).some(option=>option.value===path))throw new Error('A document with this name already exists. Select it from the document list to update it, or choose a different name.');
    $('status').textContent='Saving to GitHub…';
@@ -414,7 +444,7 @@ $('filename').value=makeUntitledFilename();
 $('filename').addEventListener('input',persistDraft);
 document.querySelectorAll('.workspace-nav a').forEach(link=>link.addEventListener('click',persistDraft));
 window.addEventListener('beforeunload',()=>{if(dirty)persistDraft();});
-$('save').onclick=save;$('clear').onclick=()=>{openDocumentSequence++;if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;if($('existingDocument'))$('existingDocument').value='';clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';$('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';$('documentMode').textContent='New document · Not yet saved';$('status').textContent='Start writing a new document.';dirty=false;};
+$('save').onclick=save;$('clear').onclick=()=>{openDocumentSequence++;if(dirty&&!confirm('You have unsaved changes. Start a new document anyway?'))return;selectedGitHubPath=null;selectedGitHubRepository=null;$('filename').readOnly=false;if($('existingDocument'))$('existingDocument').value='';clearDraft();$('filename').value=makeUntitledFilename();$('source').value='';$('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';$('documentMode').textContent='New document · Save location: '+selectedFolderPath+'/';$('status').textContent='Start writing a new document in '+selectedFolderPath+'/.';dirty=false;};
 $('existingDocument')?.addEventListener('change',()=>openExistingDocument($('existingDocument').value));
 $('saveAs')?.addEventListener('click',async()=>{
  const current=$('filename').value.trim();
@@ -438,6 +468,7 @@ $('saveAs')?.addEventListener('click',async()=>{
  }
 });
 $('refreshDocuments')?.addEventListener('click',refreshExistingDocuments);
+ $('newFolder')?.addEventListener('click',createFolderFromPrompt);
 function detachDocumentFromPreviousRepository(){
  if(!selectedGitHubPath)return;
  selectedGitHubPath=null;
