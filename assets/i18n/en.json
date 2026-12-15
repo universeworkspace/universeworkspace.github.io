@@ -251,6 +251,24 @@
     "Documents must reserve two lines directly below each image: the first for its description and the second for its source and attribution. The editor will later use the image metadata to help insert these details consistently.": "Documents must reserve two lines directly below each image: the first for its description and the second for its source and attribution. The editor will later use the image metadata to help insert these details consistently.",
     "Image preview": "Image preview",
     "A concise description of what the image shows.": "A concise description of what the image shows.",
-    "Source: Creator, generation tool, or original source with applicable attribution.": "Source: Creator, generation tool, or original source with applicable attribution."
+    "Source: Creator, generation tool, or original source with applicable attribution.": "Source: Creator, generation tool, or original source with applicable attribution.",
+    "Discover, document, and reuse images across the five management-area websites and their four related YouTube channels.": "Discover, document, and reuse images across the five management-area websites and their four related YouTube channels.",
+    "One shared library. Five management-area websites.": "One shared library. Five management-area websites.",
+    "The management area contains four documentation sites and one general website. Their images are managed independently from documents: a document stores only the image reference, and saving a document never uploads or copies an image.": "The management area contains four documentation sites and one general website. Their images are managed independently from documents: a document stores only the image reference, and saving a document never uploads or copies an image.",
+    "01 · KJVAMA": "01 · KJVAMA",
+    "Training Programs": "Training Programs",
+    "02 · OPSHUBAMA": "02 · OPSHUBAMA",
+    "Q&A Solution": "Q&A Solution",
+    "03 · WORKHUBAMA": "03 · WORKHUBAMA",
+    "Project Progress Management": "Project Progress Management",
+    "04 · English For Korean": "04 · English For Korean",
+    "Documentation Site": "Documentation Site",
+    "05 · SolutionAMA": "05 · SolutionAMA",
+    "General Website · CodeUtilWorks and more": "General Website · CodeUtilWorks and more",
+    "YouTube channels": "YouTube channels",
+    "Four channels connected to the management area.": "Four channels connected to the management area.",
+    "The channels are a separate publishing area, connected to the corresponding site or project.": "The channels are a separate publishing area, connected to the corresponding site or project.",
+    "KJV Bible Study": "KJV Bible Study",
+    "English learning for Korean users": "English learning for Korean users"
   }
 }
