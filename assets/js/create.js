@@ -5,12 +5,25 @@ function safeMarkdownUrl(value,isImage=false){
  if(!url)return '#';
  if(/^[a-z][a-z0-9+.-]*:/i.test(url)&&!/^(https?|mailto|tel):/i.test(url))return '#';
  // Private repository images are streamed through the authenticated Worker.
- if(isImage&&/^(?:\.\/)?assets\//i.test(url)){
+ if(isImage){
   const root=window.UWGitHub?.state?.documentRoot||'docs';
-  const relative=url.replace(/^(?:\.\/)+/,'');
-  return window.UWGitHub?.imageUrl
-   ?window.UWGitHub.imageUrl(root+'/'+relative)
-   :'https://universeworkspace-auth.jsootv.workers.dev/api/image?path='+encodeURIComponent(root+'/'+relative);
+  const folder=typeof selectedFolderPath!=='undefined'&&selectedFolderPath?selectedFolderPath:root;
+  const folderRelative=folder===root?'':(folder.startsWith(root+'/')?folder.slice(root.length+1):'');
+  const folderDepth=folderRelative?folderRelative.split('/').length:0;
+  let relative=url.replace(/^\.\//,'');
+  if(relative.startsWith('/assets/'))relative=relative.slice(1);
+  if(relative.startsWith('assets/')){
+   const imagePath=root+'/'+relative;
+   return window.UWGitHub?.imageUrl?window.UWGitHub.imageUrl(imagePath):'https://universeworkspace-auth.jsootv.workers.dev/api/image?path='+encodeURIComponent(imagePath);
+  }
+  const parentPrefix=relative.match(/^(?:\.\.\/)+/);
+  if(parentPrefix&&(parentPrefix[0].match(/\.\.\//g)||[]).length===folderDepth){
+   relative=relative.slice(parentPrefix[0].length);
+   if(relative.startsWith('assets/')){
+    const imagePath=root+'/'+relative;
+    return window.UWGitHub?.imageUrl?window.UWGitHub.imageUrl(imagePath):'https://universeworkspace-auth.jsootv.workers.dev/api/image?path='+encodeURIComponent(imagePath);
+   }
+  }
  }
  return url;
  }
@@ -324,13 +337,18 @@ function uwImagePickerCurrentRepository(){
 }
 function uwImagePickerRelativePath(path){
  const root=window.UWGitHub?.state?.documentRoot||documentRoot||'docs';
- return String(path||'').startsWith(root+'/')?String(path).slice(root.length+1):String(path||'');
+ const repositoryPath=String(path||'');
+ const rootRelative=repositoryPath.startsWith(root+'/')?repositoryPath.slice(root.length+1):repositoryPath;
+ const folder=typeof selectedFolderPath!=='undefined'&&selectedFolderPath?selectedFolderPath:root;
+ const folderRelative=folder===root?'':(folder.startsWith(root+'/')?folder.slice(root.length+1):'');
+ const depth=folderRelative?folderRelative.split('/').length:0;
+ return '../'.repeat(depth)+rootRelative;
 }
 function uwImagePickerInsert(path,metadata={},fallbackName='Image'){
  const editor=$('source');
  if(!editor)return;
  const relativePath=uwImagePickerRelativePath(path);
- const alt=String(metadata.alt||metadata.title||fallbackName||'Image').replace(/[\]\\\r\n]/g,' ').trim()||'Image';
+ const alt=String(metadata.alt||metadata.title||fallbackName||'Image').replaceAll(']',' ').replace(/[\r\n\\]/g,' ').trim()||'Image';
  const markdownLines=['!['+alt+']('+relativePath+')'];
  if($('includeImageAttribution')?.checked!==false){
   const description=String(metadata.description||'').replace(/[\r\n]+/g,' ').trim()||uwImagePickerText('Add image description');
