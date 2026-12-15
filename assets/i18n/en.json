@@ -366,6 +366,9 @@
     "Use the Image Library to manage files.": "Use the Image Library to manage files.",
     "Existing tags": "Existing tags",
     "Selected image storage": "Selected image storage",
-    "Choose or drop image files": "Choose or drop image files"
+    "Choose or drop image files": "Choose or drop image files",
+    "Upload and search images in the GitHub repository selected in the workspace connection bar. This guide explains the library structure, metadata, tags, and attribution standards.": "Upload and search images in the GitHub repository selected in the workspace connection bar. This guide explains the library structure, metadata, tags, and attribution standards.",
+    "Existing tag suggestions help reduce near-duplicates and improve search consistency.": "Existing tag suggestions help reduce near-duplicates and improve search consistency.",
+    "Figure 1.": "Figure 1."
   }
 }
