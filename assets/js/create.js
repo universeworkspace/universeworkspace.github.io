@@ -456,6 +456,9 @@ async function save(){
    $('documentMode').textContent='Editing GitHub document · '+path;
    $('status').textContent=contentUnchanged?'Saved to GitHub · '+path:'Saved the submitted version · Newer edits remain unsaved.';
    if($('existingDocument')){let option=Array.from($('existingDocument').options).find(o=>o.value===path);if(!option){option=document.createElement('option');option.value=path;option.textContent=path;$('existingDocument').appendChild(option);} $('existingDocument').value=path;}
+   // Refresh folder counts and the document list immediately after a successful GitHub save.
+   await refreshExistingDocuments();
+   if($('existingDocument'))$('existingDocument').value=path;
    return true;
   }
   if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Markdown document',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]});const w=await handle.createWritable();await w.write(content);await w.close();}
@@ -493,7 +496,12 @@ $('saveAs')?.addEventListener('click',async()=>{
  }
 });
 $('refreshDocuments')?.addEventListener('click',refreshExistingDocuments);
- $('newFolder')?.addEventListener('click',createFolderFromPrompt);
+$('refreshFolders')?.addEventListener('click',async()=>{
+ const button=$('refreshFolders');if(button)button.disabled=true;
+ try{await refreshExistingDocuments();$('status').textContent='Document folders refreshed.';}
+ finally{if(button)button.disabled=false;}
+});
+$('newFolder')?.addEventListener('click',createFolderFromPrompt);
 function detachDocumentFromPreviousRepository(){
  if(!selectedGitHubPath)return;
  selectedGitHubPath=null;
