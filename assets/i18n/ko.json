@@ -521,6 +521,7 @@
     "Saved to GitHub. The repository deployment workflow will build and publish the updated site.": "GitHub에 저장했습니다. 저장소 배포 Workflow가 사이트를 빌드하고 공개합니다.",
     "The mkdocs.yml configuration was saved. GitHub Actions will now build and deploy the site.": "mkdocs.yml을 저장했습니다. 이제 GitHub Actions가 사이트를 빌드하고 배포합니다.",
     "Saved": "저장 완료",
-    "Could not save mkdocs.yml.": "mkdocs.yml을 저장하지 못했습니다."
+    "Could not save mkdocs.yml.": "mkdocs.yml을 저장하지 못했습니다.",
+    "New documents under docs/content/ are private by default. Published documents are explicitly included in the public build.": "docs/content/에 새로 저장한 문서는 기본적으로 비공개입니다. 공개로 설정한 문서만 공개 빌드에 포함됩니다."
   }
 }
