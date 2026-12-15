@@ -85,6 +85,9 @@
       if (path === "/api/folder" && request.method === "POST") {
         return createDocumentFolder(request, env);
       }
+      if (path === "/api/folder" && request.method === "DELETE") {
+        return deleteDocumentFolder(request, env);
+      }
       if (path === "/api/document" && request.method === "GET") {
         return readDocument(request, env);
       }
@@ -718,6 +721,37 @@ async function finishAppInstallation(request, env) {
       const saved = await response.json();
       if (!response.ok) return json({ error: "GitHub could not create the folder.", details: saved.message }, response.status, request);
       return json({ created: true, path: folderPath }, 200, request);
+    }
+
+    async function deleteDocumentFolder(request, env) {
+      if (request.headers.get("Origin") !== FRONTEND_ORIGIN) return json({ error: "Request origin is not allowed" }, 403, request);
+      const access = await getRepositoryAccess(request, env);
+      if (access.response) return access.response;
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "A JSON request body is required" }, 400, request); }
+      const rootInfo = await resolveDocumentRoot(access.repository, access.token);
+      let folderPath;
+      try { folderPath = getDocumentPath(body.path, rootInfo.root, true); } catch (error) { return json({ error: error.message }, 400, request); }
+      if (folderPath === rootInfo.root) return json({ error: "The document root cannot be deleted." }, 400, request);
+      if (folderPath === rootInfo.root + "/stylesheets" || folderPath === rootInfo.root + "/content") {
+        return json({ error: "This folder is reserved and cannot be deleted." }, 403, request);
+      }
+      const folderResponse = await fetch(githubContentsUrl(access.repository, folderPath), { headers: githubHeaders(access.token) });
+      const items = await folderResponse.json().catch(() => ({}));
+      if (folderResponse.status === 404) return json({ error: "The folder does not exist." }, 404, request);
+      if (!folderResponse.ok || !Array.isArray(items)) return json({ error: "Could not inspect the folder before deletion.", details: items.message }, folderResponse.status || 502, request);
+      if (items.length !== 1 || items[0].type !== "file" || items[0].name !== ".gitkeep") {
+        return json({ error: "Only physically empty folders can be deleted. This folder contains files or subfolders." }, 409, request);
+      }
+      const marker = items[0];
+      const response = await fetch(githubContentsUrl(access.repository, marker.path), {
+        method: "DELETE",
+        headers: { ...githubHeaders(access.token), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Delete empty document folder " + folderPath, sha: marker.sha })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) return json({ error: "GitHub could not delete the folder marker.", details: result.message }, response.status, request);
+      return json({ deleted: true, path: folderPath }, 200, request);
     }
 
     async function readDocument(request, env) {
