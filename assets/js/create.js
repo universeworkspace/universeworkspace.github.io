@@ -306,25 +306,191 @@ function initializeDraftForCurrentAccount(){
 }
 function update(){const value=$('source').value;$('preview').innerHTML=value.trim()?renderMarkdown(value):'<div class="empty workspace-ui">Your document preview will appear here.</div>';renderMermaid($('preview'));dirty=true;persistDraft();$('status').textContent='You have unsaved changes.';}
 $('source').addEventListener('input',update);
-$('insertImage')?.addEventListener('click',()=>{
- const picker=$('imageFile');
- if(!window.UWGitHub?.state?.ready){$('status').textContent='Connect GitHub and select a repository before uploading images.';return;}
- picker?.click();
-});
-$('imageFile')?.addEventListener('change',async event=>{
- const file=event.target.files?.[0]; event.target.value=''; if(!file)return;
- if(!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)){$('status').textContent='Choose a PNG, JPEG, GIF, or WebP image.';return;}
- if(file.size>5*1024*1024){$('status').textContent='Images must be smaller than 5 MB.';return;}
- const button=$('insertImage'); if(button)button.disabled=true; $('status').textContent='Uploading image to GitHub…';
+const uwImagePickerState = {
+ images: [],
+ metadata: {},
+ repository: null,
+ selectionStart: 0,
+ selectionEnd: 0,
+ busy: false
+};
+const uwImagePickerText = key => window.UWI18n && typeof window.UWI18n.t === 'function' ? window.UWI18n.t(key) : key;
+
+function uwImagePickerSetText(id,value){
+ const node=$(id);if(node)node.textContent=value;
+}
+function uwImagePickerCurrentRepository(){
+ return window.UWGitHub?.state?.selectedRepository||null;
+}
+function uwImagePickerRelativePath(path){
+ const root=window.UWGitHub?.state?.documentRoot||documentRoot||'docs';
+ return String(path||'').startsWith(root+'/')?String(path).slice(root.length+1):String(path||'');
+}
+function uwImagePickerInsert(path,metadata={},fallbackName='Image'){
+ const editor=$('source');
+ if(!editor)return;
+ const relativePath=uwImagePickerRelativePath(path);
+ const alt=String(metadata.alt||metadata.title||fallbackName||'Image').replace(/[\]\\\r\n]/g,' ').trim()||'Image';
+ const markdownLines=['!['+alt+']('+relativePath+')'];
+ if($('includeImageAttribution')?.checked!==false){
+  const description=String(metadata.description||'').replace(/[\r\n]+/g,' ').trim()||uwImagePickerText('Add image description');
+  const source=String(metadata.source||'').replace(/[\r\n]+/g,' ').trim()||uwImagePickerText('Add source / attribution');
+  const license=String(metadata.license||'').replace(/[\r\n]+/g,' ').trim();
+  markdownLines.push('',description,'','Source: '+source+(license?' · '+license:''));
+ }
+ const markdown=markdownLines.join('\n');
+ const start=Math.min(uwImagePickerState.selectionStart,editor.value.length);
+ const end=Math.max(start,Math.min(uwImagePickerState.selectionEnd,editor.value.length));
+ const left=editor.value.slice(0,start),right=editor.value.slice(end);
+ const prefix=left.length?(left.endsWith('\n\n')?'':left.endsWith('\n')?'\n':'\n\n'):'';
+ const suffix=right.length?(right.startsWith('\n\n')?'':right.startsWith('\n')?'\n':'\n\n'):'';
+ editor.setRangeText(prefix+markdown+suffix,start,end,'end');
+ editor.focus();
+ update();
+}
+function uwImagePickerRender(){
+ const host=$('imagePickerGrid');if(!host)return;
+ host.replaceChildren();
+ const term=$('imagePickerSearch')?.value.trim().toLowerCase()||'';
+ const category=$('imagePickerCategory')?.value||'';
+ const matches=uwImagePickerState.images.filter(image=>{
+  const meta=uwImagePickerState.metadata[image.path]||{};
+  if(category&&(meta.category||'Other')!==category)return false;
+  const haystack=[image.name,image.path,meta.title,meta.alt,meta.description,meta.source,meta.license,meta.category,...(Array.isArray(meta.tags)?meta.tags:[])].join(' ').toLowerCase();
+  return !term||haystack.includes(term);
+ });
+ uwImagePickerSetText('imagePickerCount',matches.length+' '+uwImagePickerText('images'));
+ if(!matches.length){
+  const empty=document.createElement('div');empty.className='image-picker-empty';
+  const strong=document.createElement('strong');
+  strong.textContent=uwImagePickerState.images.length?uwImagePickerText('No images match your search.'):uwImagePickerText('No images have been uploaded to this repository yet.');
+  const detail=document.createElement('span');
+  detail.textContent=uwImagePickerState.images.length?uwImagePickerText('Try a different search term or category.'):uwImagePickerText('Upload an image to add the first file to this repository.');
+  empty.append(strong,detail);host.appendChild(empty);return;
+ }
+ const fragment=document.createDocumentFragment();
+ for(const image of matches){
+  const meta=uwImagePickerState.metadata[image.path]&&typeof uwImagePickerState.metadata[image.path]==='object'?uwImagePickerState.metadata[image.path]:{};
+  const card=document.createElement('article');card.className='image-picker-card';
+  const preview=document.createElement('div');preview.className='image-picker-card-preview';
+  const img=document.createElement('img');img.loading='lazy';img.crossOrigin='use-credentials';
+  img.src=window.UWGitHub.imageUrl(image.path);img.alt=meta.alt||meta.title||image.name;
+  preview.appendChild(img);
+  const body=document.createElement('div');body.className='image-picker-card-body';
+  const title=document.createElement('h3');title.className='image-picker-card-title';title.textContent=meta.title||image.name;
+  const detail=document.createElement('div');detail.className='image-picker-card-detail';
+  detail.textContent=[meta.category||'Other',meta.description||image.name].filter(Boolean).join(' · ');
+  const tags=document.createElement('div');tags.className='image-picker-card-tags';
+  (Array.isArray(meta.tags)?meta.tags:[]).slice(0,3).forEach(tag=>{const chip=document.createElement('span');chip.className='image-picker-card-tag';chip.textContent=tag;tags.appendChild(chip);});
+  const actions=document.createElement('div');actions.className='image-picker-card-actions';
+  const insert=document.createElement('button');insert.type='button';insert.textContent=uwImagePickerText('Insert');
+  insert.addEventListener('click',()=>{
+   if(uwImagePickerState.busy)return;
+   uwImagePickerInsert(image.path,meta,image.name);
+   $('imagePickerDialog').close();
+   $('status').textContent=uwImagePickerText('Image inserted. Save the document to keep the reference.');
+  });
+  actions.appendChild(insert);body.append(title,detail,tags,actions);card.append(preview,body);fragment.appendChild(card);
+ }
+ host.appendChild(fragment);
+}
+async function uwImagePickerLoad(force=false){
+ const github=window.UWGitHub;
+ if(!github?.state?.ready){
+  uwImagePickerState.images=[];uwImagePickerState.metadata={};uwImagePickerState.repository=null;uwImagePickerRender();
+  uwImagePickerSetText('imagePickerStatus',uwImagePickerText('Connect GitHub and select a repository to use your image library.'));
+  return;
+ }
+ const repository=uwImagePickerCurrentRepository();
+ if(!force&&uwImagePickerState.repository===repository&&uwImagePickerState.images.length){
+  uwImagePickerRender();return;
+ }
+ uwImagePickerSetText('imagePickerStatus',uwImagePickerText('Loading images...'));
+ const refresh=$('refreshImagePicker');if(refresh)refresh.disabled=true;
+ try{
+  const result=await github.listImages();
+  if(repository!==uwImagePickerCurrentRepository())return;
+  uwImagePickerState.images=Array.isArray(result.images)?result.images:[];
+  uwImagePickerState.metadata=result.metadata&&typeof result.metadata==='object'&&!Array.isArray(result.metadata)?result.metadata:{};
+  uwImagePickerState.repository=result.repository||repository;
+  $('imagePickerRepository').textContent=uwImagePickerState.repository||'';
+  uwImagePickerSetText('imagePickerStatus',uwImagePickerState.images.length?uwImagePickerText('Select an image to insert it at the current cursor position.'):uwImagePickerText('No images have been uploaded to this repository yet.'));
+  uwImagePickerRender();
+ }catch(error){
+  uwImagePickerSetText('imagePickerStatus',uwImagePickerText('Could not load images:')+' '+error.message);
+  uwImagePickerState.images=[];uwImagePickerState.metadata={};uwImagePickerRender();
+ }finally{if(refresh)refresh.disabled=false;}
+}
+function uwImagePickerSetTab(tab){
+ const library=tab==='library';
+ $('imageLibraryPanel').hidden=!library;
+ $('imageUploadPanel').hidden=library;
+ $('imageLibraryTab').classList.toggle('is-active',library);
+ $('imageUploadTab').classList.toggle('is-active',!library);
+ $('imageLibraryTab').setAttribute('aria-selected',String(library));
+ $('imageUploadTab').setAttribute('aria-selected',String(!library));
+ if(library)uwImagePickerLoad();
+}
+function uwImagePickerOpen(){
+ const dialog=$('imagePickerDialog');
+ const editor=$('source');
+ if(!window.UWGitHub?.state?.ready){
+  $('status').textContent=uwImagePickerText('Connect GitHub and select a repository before inserting images.');
+  return;
+ }
+ uwImagePickerState.selectionStart=editor.selectionStart;
+ uwImagePickerState.selectionEnd=editor.selectionEnd;
+ $('imagePickerSearch').value='';
+ $('imagePickerCategory').value='';
+ $('imageUploadStatus').textContent='';
+ uwImagePickerSetTab('library');
+ if(!dialog.open)dialog.showModal();
+}
+async function uwImagePickerUpload(event){
+ const file=event.target.files?.[0];event.target.value='';
+ if(!file)return;
+ if(!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)){
+  uwImagePickerSetText('imageUploadStatus',uwImagePickerText('Choose a PNG, JPEG, GIF, or WebP image.'));return;
+ }
+ if(file.size<=0||file.size>5*1024*1024){
+  uwImagePickerSetText('imageUploadStatus',uwImagePickerText('Images must be smaller than 5 MB.'));return;
+ }
+ if(uwImagePickerState.busy)return;
+ const button=$('chooseNewImage');uwImagePickerState.busy=true;if(button)button.disabled=true;
+ uwImagePickerSetText('imageUploadStatus',uwImagePickerText('Uploading image...'));
  try{
   const result=await window.UWGitHub.uploadImage(file);
-  const alt=(file.name.replace(/\.[^.]+$/,'').replace(/[\[\]\r\n]/g,' ').trim()||'Image');
-  const markdown='!['+alt+']('+result.markdownPath+')';
-  const editor=$('source'); const start=editor.selectionStart,end=editor.selectionEnd;
-  editor.setRangeText(markdown,start,end,'end'); editor.focus(); update();
-  $('status').textContent='Image uploaded and Markdown inserted. Save the document to keep the reference.';
- }catch(error){$('status').textContent='Image upload failed: '+error.message;}
- finally{if(button)button.disabled=false;}
+  const title=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim();
+  const metadata={title,alt:title||'Image',description:'',tags:[],category:'Other',source:'',license:''};
+  let metadataWarning='';
+  try{
+   const saved=await window.UWGitHub.saveImageMetadata({path:result.path,...metadata});
+   if(saved?.metadata)Object.assign(metadata,saved.metadata);
+  }catch(error){metadataWarning=error.message||String(error);}
+  uwImagePickerInsert(result.path,metadata,title||file.name);
+  $('imagePickerDialog').close();
+  $('status').textContent=metadataWarning
+   ?uwImagePickerText('Image uploaded and inserted, but metadata could not be saved:')+' '+metadataWarning
+   :uwImagePickerText('Image uploaded and inserted. Save the document to keep the reference.');
+ }catch(error){
+  uwImagePickerSetText('imageUploadStatus',uwImagePickerText('Image upload failed:')+' '+error.message);
+ }finally{
+  uwImagePickerState.busy=false;if(button)button.disabled=false;
+ }
+}
+$('insertImage')?.addEventListener('click',uwImagePickerOpen);
+$('closeImagePicker')?.addEventListener('click',()=>$('imagePickerDialog').close());
+$('imageLibraryTab')?.addEventListener('click',()=>uwImagePickerSetTab('library'));
+$('imageUploadTab')?.addEventListener('click',()=>uwImagePickerSetTab('upload'));
+$('imagePickerSearch')?.addEventListener('input',uwImagePickerRender);
+$('imagePickerCategory')?.addEventListener('change',uwImagePickerRender);
+$('refreshImagePicker')?.addEventListener('click',()=>uwImagePickerLoad(true));
+$('chooseNewImage')?.addEventListener('click',()=>$('imageFile').click());
+$('imageFile')?.addEventListener('change',uwImagePickerUpload);
+$('imagePickerDialog')?.addEventListener('click',event=>{if(event.target===$('imagePickerDialog'))$('imagePickerDialog').close();});
+document.addEventListener('uw:repository-changed',()=>{
+ uwImagePickerState.images=[];uwImagePickerState.metadata={};uwImagePickerState.repository=null;
+ if($('imagePickerDialog')?.open&&$('imageLibraryPanel')&&!$('imageLibraryPanel').hidden)uwImagePickerLoad(true);
 });
 
 document.querySelectorAll('.markdown-toolbar button').forEach(button=>button.addEventListener('click',()=>{const e=$('source');let before=button.dataset.before||'',after=button.dataset.after||'';if(before==='\u007f'){before='~~~\n';after='\n~~~';}const start=e.selectionStart,end=e.selectionEnd,selected=e.value.slice(start,end)||'text';e.setRangeText(before+selected+after,start,end,'select');e.focus();e.setSelectionRange(start+before.length,start+before.length+selected.length);update();}));
