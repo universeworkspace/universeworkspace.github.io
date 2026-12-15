@@ -351,8 +351,8 @@ function uwImagePickerInsert(path,metadata={},fallbackName='Image'){
  const alt=String(metadata.alt||metadata.title||fallbackName||'Image').replaceAll(']',' ').replace(/[\r\n\\]/g,' ').trim()||'Image';
  const markdownLines=['!['+alt+']('+relativePath+')'];
  if($('includeImageAttribution')?.checked!==false){
-  const description=String(metadata.description||'').replace(/[\r\n]+/g,' ').trim()||uwImagePickerText('Add image description');
-  const source=String(metadata.source||'').replace(/[\r\n]+/g,' ').trim()||uwImagePickerText('Add source / attribution');
+  const description=String(metadata.description||'').replace(/[\r\n]+/g,' ').trim()||'[Add image description]';
+  const source=String(metadata.source||'').replace(/[\r\n]+/g,' ').trim()||'[Add source / attribution]';
   const license=String(metadata.license||'').replace(/[\r\n]+/g,' ').trim();
   markdownLines.push('',description,'','Source: '+source+(license?' · '+license:''));
  }
