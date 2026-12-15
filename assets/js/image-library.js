@@ -69,12 +69,12 @@
 
     if (!state.ready) {
       grid.appendChild(makeEmpty("Connect GitHub to open your image library.", "Use the GitHub connection controls above to sign in and select a repository."));
-      setText("imageCount", "0 " + t("images"));
+      setText("imageCount", "0" + t("image count suffix"));
       return;
     }
 
     const matches = selectedImages();
-    setText("imageCount", matches.length + " " + t(matches.length === 1 ? "image" : "images"));
+    setText("imageCount", matches.length + t("image count suffix"));
     if (!matches.length) {
       grid.appendChild(makeEmpty(
         state.images.length ? "No images match your search." : "No images have been uploaded to this repository yet.",
