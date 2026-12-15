@@ -273,6 +273,14 @@
     finally { activeWrites = Math.max(0, activeWrites - 1); renderConnection(); }
   }
 
+  async function deleteFolder(path) {
+    if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
+    if (repositoryChangeInProgress) throw new Error("Wait for the repository change to finish.");
+    activeWrites++; renderConnection();
+    try { return await request("/api/folder", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }) }); }
+    finally { activeWrites = Math.max(0, activeWrites - 1); renderConnection(); }
+  }
+
   async function readDocument(path) {
     if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
     return request("/api/document?path=" + encodeURIComponent(path));
@@ -310,7 +318,7 @@
   const signOutButton = document.getElementById("githubSignOut");
   if (signOutButton) signOutButton.addEventListener("click", handleSignOutClick);
 
-  window.UWGitHub = { state, initialize, listDocuments, createFolder, readDocument, saveDocument, uploadImage,
+  window.UWGitHub = { state, initialize, listDocuments, createFolder, deleteFolder, readDocument, saveDocument, uploadImage,
     imageUrl(path) { return API + "/api/image?path=" + encodeURIComponent(path); }
   };
   renderConnection();
