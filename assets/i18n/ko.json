@@ -256,6 +256,24 @@
     "Documents must reserve two lines directly below each image: the first for its description and the second for its source and attribution. The editor will later use the image metadata to help insert these details consistently.": "문서는 각 이미지 바로 아래에 두 줄을 확보해야 합니다. 첫째 줄은 이미지 설명, 둘째 줄은 출처와 저작자 표기입니다. 추후 편집기에서 이미지 메타정보를 활용해 이 내용을 일관되게 삽입하도록 할 예정입니다.",
     "Image preview": "이미지 미리보기",
     "A concise description of what the image shows.": "이미지가 보여주는 내용을 간결하게 설명합니다.",
-    "Source: Creator, generation tool, or original source with applicable attribution.": "출처: 제작자, 생성 도구 또는 필요한 저작자 표시가 포함된 원본 출처입니다."
+    "Source: Creator, generation tool, or original source with applicable attribution.": "출처: 제작자, 생성 도구 또는 필요한 저작자 표시가 포함된 원본 출처입니다.",
+    "Discover, document, and reuse images across the five management-area websites and their four related YouTube channels.": "관리 영역의 5개 웹사이트와 관련 YouTube 채널 4개에서 이미지를 검색하고 기록하며 재사용합니다.",
+    "One shared library. Five management-area websites.": "하나의 공용 라이브러리, 관리 영역의 5개 웹사이트.",
+    "The management area contains four documentation sites and one general website. Their images are managed independently from documents: a document stores only the image reference, and saving a document never uploads or copies an image.": "관리 영역은 문서화 사이트 4개와 일반 사이트 1개로 구성됩니다. 이미지는 문서와 독립적으로 관리합니다. 문서에는 이미지 참조만 저장하며, 문서를 저장할 때 이미지를 업로드하거나 복사하지 않습니다.",
+    "01 · KJVAMA": "01 · KJVAMA",
+    "Training Programs": "훈련 프로그램",
+    "02 · OPSHUBAMA": "02 · OPSHUBAMA",
+    "Q&A Solution": "질의응답 솔루션",
+    "03 · WORKHUBAMA": "03 · WORKHUBAMA",
+    "Project Progress Management": "프로젝트 진행 관리",
+    "04 · English For Korean": "04 · English For Korean",
+    "Documentation Site": "문서화 사이트",
+    "05 · SolutionAMA": "05 · SolutionAMA",
+    "General Website · CodeUtilWorks and more": "일반 사이트 · CodeUtilWorks 등 포함",
+    "YouTube channels": "YouTube 채널",
+    "Four channels connected to the management area.": "관리 영역과 연결된 4개 채널.",
+    "The channels are a separate publishing area, connected to the corresponding site or project.": "채널은 해당 사이트 또는 프로젝트와 연결되는 별도의 콘텐츠 게시 영역입니다.",
+    "KJV Bible Study": "KJV 성경 공부",
+    "English learning for Korean users": "한국 사용자를 위한 영어 학습"
   }
 }
