@@ -395,12 +395,17 @@ function renderFolderTree(folders,entries){
   row.appendChild(select);
   if(type==='folder'){
    const protectedFolder=isRoot||path===documentRoot+'/stylesheets'||path===documentRoot+'/content';
-   if(!protectedFolder){
+   if(!protectedFolder&&count===0){
     const remove=document.createElement('button');remove.type='button';remove.className='folder-delete';
     remove.textContent='Delete';remove.title='Delete empty folder '+path;remove.setAttribute('aria-label','Delete empty folder '+path);
     remove.addEventListener('click',event=>{event.stopPropagation();deleteFolderFromTree(path,remove);});
     row.appendChild(remove);
    }
+  }else if(type==='file'){
+   const remove=document.createElement('button');remove.type='button';remove.className='folder-delete document-delete';
+   remove.textContent='Delete';remove.title='Delete document '+path;remove.setAttribute('aria-label','Delete document '+path);
+   remove.addEventListener('click',event=>{event.stopPropagation();deleteDocumentFromTree(path,remove);});
+   row.appendChild(remove);
   }
   host.appendChild(row);
  };
@@ -413,6 +418,27 @@ function renderFolderTree(folders,entries){
   });
  };
  renderNode(root,0,true);
+}
+async function deleteDocumentFromTree(path,button){
+ if(!window.UWGitHub?.state?.ready){$('status').textContent='Connect GitHub before deleting a document.';return;}
+ const isOpen=selectedGitHubPath===path;
+ const message='Permanently delete this Markdown document from GitHub?\\n\\n'+path+(isOpen&&dirty?'\\n\\nUnsaved changes in the editor will also be discarded.':'');
+ if(!confirm(message))return;
+ button.disabled=true;
+ try{
+  await window.UWGitHub.deleteDocument(path);
+  if(isOpen){
+   selectedGitHubPath=null;selectedGitHubRepository=null;
+   $('filename').readOnly=false;$('filename').value=makeUntitledFilename();
+   $('source').value='';$('preview').innerHTML='<div class="empty workspace-ui">Your document preview will appear here.</div>';
+   dirty=false;clearDraft();
+   if($('existingDocument'))$('existingDocument').value='';
+   $('documentMode').textContent='New document · Save location: '+selectedFolderPath+'/';
+  }
+  await refreshExistingDocuments();
+  $('status').textContent='Document deleted · '+path;
+ }catch(error){$('status').textContent='Could not delete document: '+error.message;}
+ finally{button.disabled=false;}
 }
 async function deleteFolderFromTree(path,button){
  if(!window.UWGitHub?.state?.ready){$('status').textContent='Connect GitHub before deleting a folder.';return;}
