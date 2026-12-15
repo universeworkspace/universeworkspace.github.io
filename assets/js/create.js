@@ -428,6 +428,11 @@ async function uwImagePickerLoad(force=false){
  try{
   const result=await github.listImages();
   if(repository!==uwImagePickerCurrentRepository())return;
+  if(result.documentRoot){
+   const previousRoot=documentRoot;
+   documentRoot=result.documentRoot;
+   if(selectedFolderPath===previousRoot||!selectedFolderPath.startsWith(documentRoot+'/'))selectedFolderPath=documentRoot;
+  }
   uwImagePickerState.images=Array.isArray(result.images)?result.images:[];
   uwImagePickerState.metadata=result.metadata&&typeof result.metadata==='object'&&!Array.isArray(result.metadata)?result.metadata:{};
   uwImagePickerState.repository=result.repository||repository;
