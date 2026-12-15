@@ -442,6 +442,11 @@ async function save(){
  if(saveAsButton)saveAsButton.disabled=true;
  const name=filename(),content=$('source').value;$('filename').value=name;
  try{
+  if(!content.trim()){
+   $('status').textContent='Please enter some content before saving the document.';
+   $('source').focus();
+   return false;
+  }
   if(window.UWGitHub?.state?.ready){
    if(/[\\/\\\\]/.test(name))throw new Error('Enter a file name only; choose its destination in Document folders.');
    const path=selectedGitHubPath||(selectedFolderPath+'/'+name);
