@@ -172,6 +172,42 @@
     }
   }
 
+  function renderTagSuggestions() {
+    const host = $("tagSuggestions");
+    if (!host) return;
+    host.replaceChildren();
+
+    const existing = [...new Set(
+      Object.values(state.metadata)
+        .flatMap(record => Array.isArray(record.tags) ? record.tags : [])
+        .map(tag => String(tag).trim())
+        .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b));
+
+    if (!existing.length) return;
+
+    const label = document.createElement("span");
+    label.className = "tag-suggestions-label";
+    label.textContent = t("Existing tags");
+    host.appendChild(label);
+
+    existing.slice(0, 30).forEach(tag => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = tag;
+      button.addEventListener("click", () => {
+        const input = $("detailsTags");
+        const current = input.value.split(",").map(value => value.trim()).filter(Boolean);
+        if (!current.some(value => value.toLowerCase() === tag.toLowerCase())) {
+          current.push(tag);
+          input.value = current.join(", ");
+        }
+        input.focus();
+      });
+      host.appendChild(button);
+    });
+  }
+
   function openDetails(image) {
     const meta = state.metadata[image.path] || {};
     state.activeImage = image;
@@ -184,6 +220,7 @@
     $("detailsAlt").value = meta.alt || "";
     $("detailsDescription").value = meta.description || "";
     $("detailsTags").value = (meta.tags || []).join(", ");
+    renderTagSuggestions();
     $("detailsCategory").value = meta.category || "Other";
     $("detailsSource").value = meta.source || "";
     $("detailsLicense").value = meta.license || "";
