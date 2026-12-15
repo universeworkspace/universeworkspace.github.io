@@ -274,6 +274,21 @@
     "Four channels connected to the management area.": "관리 영역과 연결된 4개 채널.",
     "The channels are a separate publishing area, connected to the corresponding site or project.": "채널은 해당 사이트 또는 프로젝트와 연결되는 별도의 콘텐츠 게시 영역입니다.",
     "KJV Bible Study": "KJV 성경 공부",
-    "English learning for Korean users": "한국 사용자를 위한 영어 학습"
+    "English learning for Korean users": "한국 사용자를 위한 영어 학습",
+    "Management Area": "관리 영역",
+    "Five websites supporting the projects.": "프로젝트를 지원하는 5개 웹사이트",
+    "The management area brings together four documentation sites and one general website. Each site has its own role within the wider project ecosystem.": "관리 영역에는 문서화 사이트 4개와 일반 사이트 1개가 있습니다. 각 사이트는 전체 프로젝트 생태계에서 고유한 역할을 담당합니다.",
+    "Documentation site · Training Programs": "문서화 사이트 · 훈련 프로그램",
+    "Documentation site · Q&A Solution": "문서화 사이트 · 질의응답 솔루션",
+    "Documentation site · Project Progress Management": "문서화 사이트 · 프로젝트 진행 관리",
+    "Documentation site · English learning resources for Korean users": "문서화 사이트 · 한국 사용자를 위한 영어 학습 자료",
+    "General website · SolutionAMA services, including CodeUtilWorks": "일반 사이트 · CodeUtilWorks 등을 포함한 SolutionAMA 서비스",
+    "YouTube Channel": "YouTube 채널",
+    "Four channels extending the projects through video.": "영상으로 프로젝트를 확장하는 4개 채널",
+    "Each channel supports the corresponding project with video content. The channel addresses are shown for reference.": "각 채널은 관련 프로젝트의 영상 콘텐츠를 제공합니다. 채널 주소는 참고용으로 표시합니다.",
+    "KJV Bible Study expanded into training program content.": "KJV 성경 공부를 훈련 프로그램 콘텐츠로 확장",
+    "Video content for the Q&A Solution project.": "질의응답 솔루션 프로젝트 관련 영상 콘텐츠",
+    "Video content for Project Progress Management.": "프로젝트 진행 관리 관련 영상 콘텐츠",
+    "English learning videos for Korean users.": "한국 사용자를 위한 영어 학습 영상"
   }
 }
