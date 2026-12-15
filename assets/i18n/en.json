@@ -356,6 +356,7 @@
     "of": "of",
     "images uploaded": "images uploaded",
     "metadata records saved": "metadata records saved",
-    "files skipped because of type or size": "files skipped because of type or size"
+    "files skipped because of type or size": "files skipped because of type or size",
+    "image count suffix": " images"
   }
 }
