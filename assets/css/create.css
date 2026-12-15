@@ -242,7 +242,9 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .create-folder-explorer{width:100%;border:1px solid var(--uw-line);border-radius:7px;background:#fff;padding:9px 11px}
 .create-folder-explorer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .create-folder-explorer-head strong{font-size:13px;color:var(--uw-text-body)}
+.create-folder-explorer-actions{display:flex;align-items:center;gap:6px}
 .create-folder-explorer-head .btn{padding:5px 10px;font-size:12px}
+.create-folder-explorer-head .btn:disabled{opacity:.55;cursor:wait}
 .create-folder-tree{display:flex;flex-direction:column;gap:2px;max-height:190px;overflow:auto}
 .create-folder-row{display:flex;align-items:center;gap:6px;width:100%;border-radius:5px;padding:2px 4px;background:transparent}
 .create-folder-row:hover{background:var(--uw-panel-subtle)}
