@@ -10,6 +10,11 @@
     if (node) node.textContent = value;
   }
 
+  function imageMetadata(path) {
+    const metadata = state.metadata[path];
+    return metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata : {};
+  }
+
   function currentGitHubState() {
     return window.UWGitHub && window.UWGitHub.state ? window.UWGitHub.state : null;
   }
@@ -40,7 +45,7 @@
     const term = $("imageSearch").value.trim().toLowerCase();
     const category = $("categoryFilter").value;
     return state.images.filter(image => {
-      const meta = state.metadata[image.path] || {};
+      const meta = imageMetadata(image.path);
       if (category && (meta.category || "Other") !== category) return false;
       if (!term) return true;
       const haystack = [
@@ -152,7 +157,7 @@
     try {
       const result = await window.UWGitHub.listImages();
       state.images = Array.isArray(result.images) ? result.images : [];
-      state.metadata = result.metadata && typeof result.metadata === "object" ? result.metadata : {};
+      state.metadata = result.metadata && typeof result.metadata === "object" && !Array.isArray(result.metadata) ? result.metadata : {};
       state.documentRoot = result.documentRoot || "docs";
       state.assetsPath = result.assetsPath || state.documentRoot + "/assets";
       state.repository = result.repository || github.selectedRepository || "";
@@ -179,7 +184,7 @@
 
     const existing = [...new Set(
       Object.values(state.metadata)
-        .flatMap(record => Array.isArray(record.tags) ? record.tags : [])
+        .flatMap(record => record && typeof record === "object" && Array.isArray(record.tags) ? record.tags : [])
         .map(tag => String(tag).trim())
         .filter(Boolean)
     )].sort((a, b) => a.localeCompare(b));
