@@ -365,7 +365,7 @@ function renderFolderTree(folders,entries){
  (folders||[]).forEach(folder=>{
   const path=String(folder.path||'').replace(/\/$/,'');
   if(!path)return;
-  nodes.set(path,{path,folders:new Map(),documents:[],count:Number(folder.documentCount)||0});
+  nodes.set(path,{path,folders:new Map(),documents:[],count:0});
  });
  // Build the folder hierarchy using the full repository paths.
  [...nodes.values()].filter(node=>node!==root).sort((a,b)=>a.path.split('/').length-b.path.split('/').length).forEach(node=>{
@@ -379,6 +379,15 @@ function renderFolderTree(folders,entries){
   const parentPath=path.slice(0,path.lastIndexOf('/'))||documentRoot;
   const parent=nodes.get(parentPath)||root;
   parent.documents.push(item);
+  // Count documents from the actual returned document paths, not server-side
+  // folder counters. Include documents in every ancestor folder.
+  let ancestor=parent;
+  while(ancestor){
+   ancestor.count++;
+   if(ancestor.path===documentRoot)break;
+   const parentPath=ancestor.path.slice(0,ancestor.path.lastIndexOf('/'))||documentRoot;
+   ancestor=nodes.get(parentPath)||null;
+  }
  });
  const makeRow=(path,label,depth,type,item=null,isRoot=false,count=0)=>{
   const row=document.createElement('div');
