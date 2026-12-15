@@ -789,15 +789,33 @@ async function finishAppInstallation(request, env) {
         }, response.status, request);
       }
 
-      if (data.type !== "file" || !data.content) {
+      if (data.type !== "file") {
         return json({ error: "The requested item is not a readable file" }, 400, request);
+      }
+
+      // Empty Markdown files are valid files. GitHub may also omit the
+      // base64 content field for files served with a non-base64 encoding.
+      let content = "";
+      if (typeof data.content === "string" && data.content.length > 0) {
+        content = decodeUtf8Base64(data.content);
+      } else if (data.download_url) {
+        const rawResponse = await fetch(data.download_url, {
+          headers: githubHeaders(access.token)
+        });
+        if (!rawResponse.ok) {
+          return json({
+            error: "Could not download document content",
+            details: "GitHub returned an empty Contents API payload and the raw download failed."
+          }, rawResponse.status, request);
+        }
+        content = await rawResponse.text();
       }
 
       return json({
         path: data.path,
         name: data.name,
         sha: data.sha,
-        content: decodeUtf8Base64(data.content)
+        content
       }, 200, request);
     }
 
