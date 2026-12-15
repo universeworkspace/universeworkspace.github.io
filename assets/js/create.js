@@ -349,7 +349,7 @@ async function refreshExistingDocuments(){
   hasMarkdownDocuments=result.hasMarkdownDocuments===true;
   if(requestId!==documentListSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
   (result.entries||[]).filter(x=>x.type==='file'&&/\.(md|markdown|txt)$/i.test(x.name||x.path||'')).forEach(item=>{const option=document.createElement('option');option.value=item.path;option.textContent=item.path;select.appendChild(option);});
-  renderFolderTree(result.folders||[]);
+  renderFolderTree(result.folders||[],result.entries||[]);
   const documentCount=select.options.length-1;
   $('documentMode').textContent=documentCount
    ?documentCount+' GitHub document(s) available · Select one to edit, or start a new document.'
@@ -358,28 +358,61 @@ async function refreshExistingDocuments(){
     :'The '+documentRoot+'/ folder exists, but no Markdown documents have been added yet.');
  }catch(error){if(requestId===documentListSequence)$('documentMode').textContent='Could not load GitHub documents: '+error.message;}
 }
-function renderFolderTree(folders){
+function renderFolderTree(folders,entries){
  const host=$('folderTree');if(!host)return;host.replaceChildren();
- const add=(path,count,depth,isRoot=false)=>{
+ const root={path:documentRoot,folders:new Map(),documents:[],count:0};
+ const nodes=new Map([[documentRoot,root]]);
+ (folders||[]).forEach(folder=>{
+  const path=String(folder.path||'').replace(/\\/$/,'');
+  if(!path)return;
+  nodes.set(path,{path,folders:new Map(),documents:[],count:Number(folder.documentCount)||0});
+ });
+ // Build the folder hierarchy using the full repository paths.
+ [...nodes.values()].filter(node=>node!==root).sort((a,b)=>a.path.split('/').length-b.path.split('/').length).forEach(node=>{
+  const parentPath=node.path.slice(0,node.path.lastIndexOf('/'))||documentRoot;
+  const parent=nodes.get(parentPath)||root;
+  parent.folders.set(node.path,node);
+ });
+ const documents=(entries||[]).filter(item=>item.type==='file'&&/\\.(md|markdown|txt)$/i.test(item.name||item.path||''));
+ documents.forEach(item=>{
+  const path=String(item.path||'');
+  const parentPath=path.slice(0,path.lastIndexOf('/'))||documentRoot;
+  const parent=nodes.get(parentPath)||root;
+  parent.documents.push(item);
+ });
+ const makeRow=(path,label,depth,type,item=null,isRoot=false,count=0)=>{
   const row=document.createElement('div');
-  row.className='create-folder-row'+(isRoot?' create-folder-root':' create-folder-child');
+  row.className='create-folder-row'+(isRoot?' create-folder-root':type==='folder'?' create-folder-child':' create-document-child');
   row.dataset.path=path;row.style.paddingLeft=(8+depth*20)+'px';
-  const select=document.createElement('button');select.type='button';select.className='folder-select';
-  select.setAttribute('aria-pressed',String(selectedFolderPath===path));
-  const displayPath=isRoot?documentRoot+'/':path+'/';
-  select.innerHTML='<span class="folder-symbol" aria-hidden="true">📁</span><span class="folder-path">'+escapeFolderText(displayPath)+'</span><span class="folder-count">'+count+' document'+(count===1?'':'s')+'</span>';
-  select.addEventListener('click',()=>selectFolder(path));row.appendChild(select);
-  const protectedFolder=isRoot||path===documentRoot+'/stylesheets'||path===documentRoot+'/content';
-  if(!protectedFolder){
-   const remove=document.createElement('button');remove.type='button';remove.className='folder-delete';
-   remove.textContent='Delete';remove.title='Delete empty folder '+path;remove.setAttribute('aria-label','Delete empty folder '+path);
-   remove.addEventListener('click',event=>{event.stopPropagation();deleteFolderFromTree(path,remove);});
-   row.appendChild(remove);
+  const select=document.createElement('button');select.type='button';
+  select.className=type==='folder'?'folder-select':'document-select';
+  select.setAttribute('aria-pressed',String(type==='folder'&&selectedFolderPath===path||type==='file'&&selectedGitHubPath===path));
+  const icon=type==='folder'?'📁':'📄';
+  const suffix=type==='folder'?'<span class="folder-count">'+count+' document'+(count===1?'':'s')+'</span>':'';
+  select.innerHTML='<span class="'+(type==='folder'?'folder-symbol':'document-symbol')+'" aria-hidden="true">'+icon+'</span><span class="'+(type==='folder'?'folder-path':'document-path')+'">'+escapeFolderText(label)+'</span>'+suffix;
+  if(type==='folder')select.addEventListener('click',()=>selectFolder(path));
+  else select.addEventListener('click',()=>{if($('existingDocument'))$('existingDocument').value=path;openExistingDocument(path);});
+  row.appendChild(select);
+  if(type==='folder'){
+   const protectedFolder=isRoot||path===documentRoot+'/stylesheets'||path===documentRoot+'/content';
+   if(!protectedFolder){
+    const remove=document.createElement('button');remove.type='button';remove.className='folder-delete';
+    remove.textContent='Delete';remove.title='Delete empty folder '+path;remove.setAttribute('aria-label','Delete empty folder '+path);
+    remove.addEventListener('click',event=>{event.stopPropagation();deleteFolderFromTree(path,remove);});
+    row.appendChild(remove);
+   }
   }
   host.appendChild(row);
  };
- add(documentRoot,Math.max(0,($('existingDocument')?.options.length||1)-1),0,true);
- (folders||[]).forEach(f=>add(f.path,Number(f.documentCount)||0,Math.max(1,f.path.slice(documentRoot.length+1).split('/').length)));
+ const renderNode=(node,depth,isRoot=false)=>{
+  makeRow(node.path,isRoot?documentRoot+'/':node.path+'/',depth,'folder',null,isRoot,node.count);
+  [...node.folders.values()].sort((a,b)=>a.path.localeCompare(b.path)).forEach(child=>renderNode(child,depth+1,false));
+  node.documents.sort((a,b)=>String(a.name||a.path).localeCompare(String(b.name||b.path))).forEach(item=>{
+   const path=String(item.path||'');
+   makeRow(path,item.name||path.split('/').pop(),depth+1,'file',item,false,0);
+  });
+ };
+ renderNode(root,0,true);
 }
 async function deleteFolderFromTree(path,button){
  if(!window.UWGitHub?.state?.ready){$('status').textContent='Connect GitHub before deleting a folder.';return;}
