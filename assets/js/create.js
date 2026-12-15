@@ -363,7 +363,7 @@ function renderFolderTree(folders){
  const add=(path,count,depth,isRoot=false)=>{
   const row=document.createElement('button');row.type='button';
   row.className='create-folder-row'+(isRoot?' create-folder-root':' create-folder-child');
-  row.dataset.path=path;row.style.paddingLeft=(isRoot?8:28+Math.max(0,depth-1)*20)+'px';
+  row.dataset.path=path;row.style.paddingLeft=(8+depth*20)+'px';
   row.setAttribute('aria-pressed',String(selectedFolderPath===path));
   const displayPath=isRoot?documentRoot+'/':path+'/';
   const empty=count===0&&!isRoot;
