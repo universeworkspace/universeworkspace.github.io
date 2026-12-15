@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/assets/css/tokens.css?v=1.0.3">
 <link rel="stylesheet" href="/assets/css/site-shell.css?v=1.0.14">
 <link rel="stylesheet" href="/assets/css/github-client.css?v=1.0.1">
-<link rel="stylesheet" href="/assets/css/image-manager.css?v=1.0.0">
+<link rel="stylesheet" href="/assets/css/image-manager.css?v=1.0.1">
 </head>
 <body class="uw-content-page">
 <header class="uw-site-header">
@@ -43,7 +43,7 @@
    <span class="storage-label">Selected repository</span>
    <strong id="repositoryTarget">Connect GitHub and select a repository.</strong>
   </div>
-  <span class="storage-path-label">Images are stored in the selected repository's configured document root under /assets/.</span>
+  <span class="storage-path-label">Images are stored in the selected repository\'s configured document root under /assets/.</span>
  </section>
 
  <section class="image-manager-upload" aria-labelledby="upload-heading">
@@ -116,6 +116,7 @@
   </div>
   <div class="dialog-preview-wrap"><img id="detailsPreview" alt=""></div>
   <p class="details-file-path" id="detailsFilePath"></p>
+  <input type="hidden" id="detailsPath">
   <label>Title<input id="detailsTitle" maxlength="140" required></label>
   <label>Alternative text<input id="detailsAlt" maxlength="240"></label>
   <label>Description<textarea id="detailsDescription" rows="3" maxlength="1200"></textarea></label>
@@ -151,7 +152,7 @@
 </footer>
 <script src="/assets/js/i18n.js?v=2.0.7" defer></script>
 <script src="/assets/js/github-client.js?v=1.0.26" defer></script>
-<script src="/assets/js/image-library.js?v=1.0.0" defer></script>
+<script src="/assets/js/image-library.js?v=1.0.1" defer></script>
 <script src="/assets/js/version.js?v=1.0.6" defer></script>
 </body>
 </html>
