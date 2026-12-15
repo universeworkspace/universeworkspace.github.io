@@ -79,6 +79,9 @@
         return selectRepository(request, env);
       }
 
+      if (path === "/api/site-config" && request.method === "GET") return readSiteConfig(request, env);
+      if (path === "/api/site-config" && request.method === "POST") return writeSiteConfig(request, env);
+
       if (path === "/api/documents" && request.method === "GET") {
         return listDocuments(request, env);
       }
@@ -671,6 +674,71 @@ async function finishAppInstallation(request, env) {
 
     function decodeUtf8Base64(value) {
       return new TextDecoder().decode(decodeBase64Bytes(value));
+    }
+
+    async function readSiteConfig(request, env) {
+      const access = await getRepositoryAccess(request, env);
+      if (access.response) return access.response;
+      const response = await fetch(githubContentsUrl(access.repository, "mkdocs.yml"), {
+        headers: githubHeaders(access.token)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 404) return json({ error: "The selected repository does not contain mkdocs.yml." }, 404, request);
+      if (!response.ok || data.type !== "file" || typeof data.content !== "string") {
+        return json({ error: "Could not read mkdocs.yml.", details: data.message }, response.status || 502, request);
+      }
+      return json({
+        repository: access.repository,
+        path: "mkdocs.yml",
+        sha: data.sha,
+        content: decodeUtf8Base64(data.content)
+      }, 200, request);
+    }
+
+    async function writeSiteConfig(request, env) {
+      if (request.headers.get("Origin") !== FRONTEND_ORIGIN) return json({ error: "Request origin is not allowed" }, 403, request);
+      const access = await getRepositoryAccess(request, env);
+      if (access.response) return access.response;
+      let body;
+      try { body = await request.json(); }
+      catch { return json({ error: "A JSON request body is required" }, 400, request); }
+      if (!body || typeof body !== "object" || Array.isArray(body) ||
+          typeof body.content !== "string" || typeof body.sha !== "string" || !body.sha) {
+        return json({ error: "The request must contain the current file SHA and complete YAML content." }, 400, request);
+      }
+      if (new TextEncoder().encode(body.content).length > 256 * 1024) {
+        return json({ error: "mkdocs.yml exceeds the 256 KB limit." }, 413, request);
+      }
+      if (!/^docs_dir\\s*:/m.test(body.content) || !/^nav\\s*:/m.test(body.content)) {
+        return json({ error: "The configuration must retain its top-level docs_dir and nav settings." }, 400, request);
+      }
+      const url = githubContentsUrl(access.repository, "mkdocs.yml");
+      const currentResponse = await fetch(url, { headers: githubHeaders(access.token) });
+      const current = await currentResponse.json().catch(() => ({}));
+      if (currentResponse.status === 404) return json({ error: "mkdocs.yml no longer exists." }, 404, request);
+      if (!currentResponse.ok || current.type !== "file" || !current.sha) {
+        return json({ error: "Could not verify the current mkdocs.yml before saving.", details: current.message }, currentResponse.status || 502, request);
+      }
+      if (current.sha !== body.sha) {
+        return json({ error: "mkdocs.yml changed in GitHub after this page was loaded. Refresh Sidebar Manager and review the latest structure before saving." }, 409, request);
+      }
+      const response = await fetch(url, {
+        method: "PUT",
+        headers: { ...githubHeaders(access.token), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: String(body.message || "Update documentation navigation and publishing settings").slice(0, 200),
+          sha: current.sha,
+          content: encodeUtf8Base64(body.content)
+        })
+      });
+      const saved = await response.json().catch(() => ({}));
+      if (!response.ok) return json({ error: "GitHub could not save mkdocs.yml.", details: saved.message }, response.status, request);
+      return json({
+        saved: true,
+        path: "mkdocs.yml",
+        sha: saved.content?.sha || null,
+        commit: saved.commit?.sha || null
+      }, 200, request);
     }
 
     async function listDocuments(request, env) {
