@@ -237,3 +237,17 @@ body{min-height:100dvh;display:flex;flex-direction:column}
   order: 5;
   flex: 1 0 100%;
 }
+
+/* GitHub document folder explorer */
+.create-folder-explorer{width:100%;border:1px solid var(--uw-line);border-radius:7px;background:#fff;padding:9px 11px}
+.create-folder-explorer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.create-folder-explorer-head strong{font-size:13px;color:var(--uw-text-body)}
+.create-folder-explorer-head .btn{padding:5px 10px;font-size:12px}
+.create-folder-tree{display:flex;flex-direction:column;gap:2px;max-height:190px;overflow:auto}
+.create-folder-row{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:5px;padding:6px 8px;background:transparent;color:var(--uw-text-body);font:inherit;text-align:left;cursor:pointer}
+.create-folder-row:hover{background:var(--uw-panel-subtle)}
+.create-folder-row[aria-pressed="true"]{background:var(--uw-soft);color:var(--uw-accent-hover);font-weight:650}
+.create-folder-row .folder-symbol{color:#c99a36}
+.create-folder-row .folder-count{margin-left:auto;color:var(--uw-muted);font-size:12px;font-weight:400}
+.create-folder-row .folder-empty{color:var(--uw-muted);font-size:11px;font-weight:400}
+.create-folder-empty{padding:7px 8px;color:var(--uw-muted);font-size:12px}
