@@ -284,7 +284,14 @@
 
   async function uploadFiles(fileList) {
     const files = Array.from(fileList || []);
-    if (!files.length || state.busy) return;
+    if (!files.length) {
+      setText("uploadStatus", t("No image file was selected."));
+      return;
+    }
+    if (state.busy) {
+      setText("uploadStatus", t("Another Image Library operation is already in progress."));
+      return;
+    }
     const github = currentGitHubState();
     if (!github || !github.ready) {
       setText("uploadStatus", "Connect GitHub and select a repository before uploading.");
@@ -348,6 +355,13 @@
     // Copy the File objects before resetting the input; resetting clears its FileList.
     const files = Array.from(event.target.files || []);
     event.target.value = "";
+
+    if (!files.length) {
+      setText("uploadStatus", t("No image file was selected."));
+      return;
+    }
+
+    setText("uploadStatus", files.length + " " + t("file(s) selected. Starting upload..."));
     uploadFiles(files);
   }
 
@@ -382,19 +396,46 @@
     }));
     zone.addEventListener("drop", event => uploadFiles(event.dataTransfer?.files));
     document.addEventListener("uw:github-state-changed", () => {
-      if (currentGitHubState()?.ready) loadImages();
-      else {
+      if (currentGitHubState()?.ready) {
+        setText("uploadStatus", t("GitHub is connected. The selected repository is ready for uploads."));
+        loadImages();
+      } else {
         state.ready = false;
         updateTarget();
         renderImages();
+        setText("uploadStatus", t("Connect GitHub and select a repository before uploading."));
       }
     });
     document.addEventListener("uw:repository-changed", loadImages);
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    setupEvents();
-    updateTarget();
-    if (currentGitHubState()?.ready) loadImages();
+  function initializeImageLibrary() {
+    try {
+      setupEvents();
+      updateTarget();
+
+      if (currentGitHubState()?.ready) {
+        setText("uploadStatus", t("GitHub is connected. The selected repository is ready for uploads."));
+        loadImages();
+      } else {
+        setText("uploadStatus", t("Connect GitHub and select a repository before uploading."));
+      }
+    } catch (error) {
+      console.error("Image Library initialization failed:", error);
+      setText("uploadStatus", t("Image Library could not start:") + " " + (error.message || String(error)));
+      setText("imageBrowseStatus", t("Image Library could not start:") + " " + (error.message || String(error)));
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeImageLibrary, { once: true });
+  } else {
+    initializeImageLibrary();
+  }
+
+  window.addEventListener("error", event => {
+    if (event.filename && event.filename.includes("image-library.js")) {
+      setText("uploadStatus", t("Image Library script error:") + " " + (event.message || "Unknown error"));
+    }
   });
 })();
