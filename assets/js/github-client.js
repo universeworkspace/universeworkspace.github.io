@@ -77,7 +77,7 @@
     const locale = actions && actions.querySelector(".uw-locale-control");
     const signOut = document.getElementById("githubSignOut");
     const accountSlot = signOut && signOut.closest(".uw-account-action-slot");
-    const isDocumentPage = ["/create.html", "/edit.html"].includes(window.location.pathname);
+    const isDocumentPage = ["/create.html", "/edit.html", "/image-library.html"].includes(window.location.pathname);
 
     // Keep the static sign-out element in place; only update its visibility and state.
     if (signOut && actions && locale) {
@@ -311,6 +311,28 @@
     }
   }
 
+  async function listImages() {
+    if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
+    return request("/api/images");
+  }
+
+  async function saveImageMetadata(record) {
+    if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
+    if (repositoryChangeInProgress) throw new Error("Wait for the repository change to finish.");
+    activeWrites++;
+    renderConnection();
+    try {
+      return await request("/api/image-metadata", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record)
+      });
+    } finally {
+      activeWrites = Math.max(0, activeWrites - 1);
+      renderConnection();
+    }
+  }
+
   async function uploadImage(file) {
     if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
     if (repositoryChangeInProgress) throw new Error("Wait for the repository change to finish before uploading.");
@@ -326,7 +348,7 @@
   const signOutButton = document.getElementById("githubSignOut");
   if (signOutButton) signOutButton.addEventListener("click", handleSignOutClick);
 
-  window.UWGitHub = { state, initialize, listDocuments, createFolder, deleteFolder, deleteDocument, readDocument, saveDocument, uploadImage,
+  window.UWGitHub = { state, initialize, listDocuments, listImages, saveImageMetadata, createFolder, deleteFolder, deleteDocument, readDocument, saveDocument, uploadImage,
     imageUrl(path) { return API + "/api/image?path=" + encodeURIComponent(path); }
   };
   renderConnection();
