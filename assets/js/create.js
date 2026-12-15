@@ -511,7 +511,11 @@ async function save(){
  const name=filename(),content=$('source').value;$('filename').value=name;
  try{
   if(!content.trim()){
-   $('status').textContent='Please enter some content before saving the document.';
+   const status=$('status');
+   status.textContent='Please enter some content before saving the document.';
+   status.classList.add('create-status-error');
+   if(status._errorColorTimer)clearTimeout(status._errorColorTimer);
+   status._errorColorTimer=setTimeout(()=>status.classList.remove('create-status-error'),4000);
    $('source').focus();
    return false;
   }
