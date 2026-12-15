@@ -361,17 +361,37 @@ async function refreshExistingDocuments(){
 function renderFolderTree(folders){
  const host=$('folderTree');if(!host)return;host.replaceChildren();
  const add=(path,count,depth,isRoot=false)=>{
-  const row=document.createElement('button');row.type='button';
+  const row=document.createElement('div');
   row.className='create-folder-row'+(isRoot?' create-folder-root':' create-folder-child');
   row.dataset.path=path;row.style.paddingLeft=(8+depth*20)+'px';
-  row.setAttribute('aria-pressed',String(selectedFolderPath===path));
+  const select=document.createElement('button');select.type='button';select.className='folder-select';
+  select.setAttribute('aria-pressed',String(selectedFolderPath===path));
   const displayPath=isRoot?documentRoot+'/':path+'/';
-  const empty=count===0&&!isRoot;
-  row.innerHTML='<span class="folder-symbol" aria-hidden="true">📁</span><span class="folder-path">'+escapeFolderText(displayPath)+'</span><span class="folder-count">'+count+' document'+(count===1?'':'s')+'</span>'+(empty?'<span class="folder-empty">Empty</span>':'');
-  row.addEventListener('click',()=>selectFolder(path));host.appendChild(row);
+  select.innerHTML='<span class="folder-symbol" aria-hidden="true">📁</span><span class="folder-path">'+escapeFolderText(displayPath)+'</span><span class="folder-count">'+count+' document'+(count===1?'':'s')+'</span>';
+  select.addEventListener('click',()=>selectFolder(path));row.appendChild(select);
+  const protectedFolder=isRoot||path===documentRoot+'/stylesheets'||path===documentRoot+'/content';
+  if(!protectedFolder){
+   const remove=document.createElement('button');remove.type='button';remove.className='folder-delete';
+   remove.textContent='Delete';remove.title='Delete empty folder '+path;remove.setAttribute('aria-label','Delete empty folder '+path);
+   remove.addEventListener('click',event=>{event.stopPropagation();deleteFolderFromTree(path,remove);});
+   row.appendChild(remove);
+  }
+  host.appendChild(row);
  };
  add(documentRoot,Math.max(0,($('existingDocument')?.options.length||1)-1),0,true);
  (folders||[]).forEach(f=>add(f.path,Number(f.documentCount)||0,Math.max(1,f.path.slice(documentRoot.length+1).split('/').length)));
+}
+async function deleteFolderFromTree(path,button){
+ if(!window.UWGitHub?.state?.ready){$('status').textContent='Connect GitHub before deleting a folder.';return;}
+ if(!confirm('Delete the folder "'+path+'"? Only physically empty folders can be deleted.'))return;
+ button.disabled=true;
+ try{
+  await window.UWGitHub.deleteFolder(path);
+  if(selectedFolderPath===path||selectedFolderPath.startsWith(path+'/'))selectedFolderPath=documentRoot;
+  await refreshExistingDocuments();
+  $('status').textContent='Folder deleted · '+path;
+ }catch(error){$('status').textContent='Could not delete folder: '+error.message;}
+ finally{button.disabled=false;}
 }
 function escapeFolderText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function selectFolder(path){
