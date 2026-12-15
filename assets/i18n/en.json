@@ -357,6 +357,15 @@
     "images uploaded": "images uploaded",
     "metadata records saved": "metadata records saved",
     "files skipped because of type or size": "files skipped because of type or size",
-    "image count suffix": " images"
+    "image count suffix": " images",
+    "Images are stored in the selected repository's configured document root under /assets/.": "Images are stored in the selected repository's configured document root under /assets/.",
+    "Filter by category": "Filter by category",
+    "Category": "Category",
+    "0 images": "0 images",
+    "Open Image Library": "Open Image Library",
+    "Use the Image Library to manage files.": "Use the Image Library to manage files.",
+    "Existing tags": "Existing tags",
+    "Selected image storage": "Selected image storage",
+    "Choose or drop image files": "Choose or drop image files"
   }
 }
