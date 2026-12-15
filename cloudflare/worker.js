@@ -82,6 +82,9 @@
       if (path === "/api/documents" && request.method === "GET") {
         return listDocuments(request, env);
       }
+      if (path === "/api/folder" && request.method === "POST") {
+        return createDocumentFolder(request, env);
+      }
       if (path === "/api/document" && request.method === "GET") {
         return readDocument(request, env);
       }
@@ -670,27 +673,51 @@ async function finishAppInstallation(request, env) {
         return json({ path, docsRoot: rootInfo.root, folderExists: false, hasMarkdownDocuments: false, entries: [] }, 200, request);
       }
       const entries = [];
+      const folderMap = new Map();
       const pending = [path];
       const maxEntries = 1000;
-      while (pending.length && entries.length < maxEntries) {
+      while (pending.length && entries.length + folderMap.size < maxEntries) {
         const current = pending.shift();
         const response = await fetch(githubContentsUrl(access.repository, current), { headers: githubHeaders(access.token) });
-        if (response.status === 404 && current === path) {
-          return json({ path, docsRoot: rootInfo.root, folderExists: false, hasMarkdownDocuments: false, entries: [] }, 200, request);
-        }
+        if (response.status === 404 && current === path) return json({ path, docsRoot: rootInfo.root, folderExists: false, hasMarkdownDocuments: false, entries: [], folders: [] }, 200, request);
         const data = await response.json();
         if (!response.ok) return json({ error: "Could not list documents", details: data.message }, response.status, request);
         if (!Array.isArray(data)) return json({ error: "The requested path is not a directory" }, 400, request);
         for (const item of data) {
-          if (item.type === "dir") pending.push(item.path);
-          else if (item.type === "file" && /\.(md|markdown|txt)$/i.test(item.name)) {
-            entries.push({ name: item.name, path: item.path, type: item.type, size: item.size, sha: item.sha });
-            if (entries.length >= maxEntries) break;
+          if (item.type === "dir") {
+            folderMap.set(item.path, { name: item.name, path: item.path, type: "dir", documentCount: 0 });
+            pending.push(item.path);
+          } else if (item.type === "file" && /\.(md|markdown|txt)$/i.test(item.name) && item.name.toLowerCase() !== ".gitkeep") {
+            entries.push({ name: item.name, path: item.path, type: "file", size: item.size, sha: item.sha });
+            const parent = item.path.slice(0, item.path.lastIndexOf("/"));
+            for (const [folderPath, folder] of folderMap) if (parent === folderPath || parent.startsWith(folderPath + "/")) folder.documentCount++;
           }
+          if (entries.length + folderMap.size >= maxEntries) break;
         }
       }
       entries.sort((a, b) => a.path.localeCompare(b.path));
-      return json({ path, docsRoot: rootInfo.root, folderExists: true, hasMarkdownDocuments: entries.length > 0, entries }, 200, request);
+      const folders = [...folderMap.values()].sort((a, b) => a.path.localeCompare(b.path));
+      return json({ path, docsRoot: rootInfo.root, folderExists: true, hasMarkdownDocuments: entries.length > 0, entries, folders }, 200, request);
+    }
+
+    async function createDocumentFolder(request, env) {
+      if (request.headers.get("Origin") !== FRONTEND_ORIGIN) return json({ error: "Request origin is not allowed" }, 403, request);
+      const access = await getRepositoryAccess(request, env);
+      if (access.response) return access.response;
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "A JSON request body is required" }, 400, request); }
+      const rootInfo = await resolveDocumentRoot(access.repository, access.token);
+      let folderPath;
+      try { folderPath = getDocumentPath(body.path, rootInfo.root, true); } catch (error) { return json({ error: error.message }, 400, request); }
+      if (folderPath === rootInfo.root) return json({ error: "Choose a folder name inside the document root." }, 400, request);
+      const markerPath = folderPath + "/.gitkeep", markerUrl = githubContentsUrl(access.repository, markerPath);
+      const check = await fetch(markerUrl, { headers: githubHeaders(access.token) });
+      if (check.ok) return json({ error: "A folder with this name already exists." }, 409, request);
+      if (check.status !== 404) { const detail = await check.json().catch(() => ({})); return json({ error: "Could not check the folder.", details: detail.message }, check.status, request); }
+      const response = await fetch(markerUrl, { method: "PUT", headers: { ...githubHeaders(access.token), "Content-Type": "application/json" }, body: JSON.stringify({ message: "Create document folder " + folderPath, content: encodeUtf8Base64("Managed by UniverseWorkspace to preserve this folder in Git.") }) });
+      const saved = await response.json();
+      if (!response.ok) return json({ error: "GitHub could not create the folder.", details: saved.message }, response.status, request);
+      return json({ created: true, path: folderPath }, 200, request);
     }
 
     async function readDocument(request, env) {
@@ -969,15 +996,19 @@ async function finishAppInstallation(request, env) {
       }
 
       const sid = await getSessionId(request, env);
-      if (sid) await env.SESSIONS.delete(`session:${sid}`);
-      return new Response(JSON.stringify({ signedOut: true }), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          "Set-Cookie": "uw_session=; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=0",
-          ...corsHeaders(request)
-        }
+      const rememberId = getCookieValue(request, "uw_remember");
+      if (sid) {
+        const raw = await env.SESSIONS.get(`session:${sid}`);
+        if (raw) { try { const session = JSON.parse(raw); if (session.rememberId) await env.SESSIONS.delete(`remember:${session.rememberId}`); } catch {} }
+        await env.SESSIONS.delete(`session:${sid}`);
+      }
+      if (rememberId) await env.SESSIONS.delete(`remember:${rememberId}`);
+      const response = new Response(JSON.stringify({ signedOut: true, rememberedAuthorizationCleared: true }), {
+        status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) }
       });
+      response.headers.append("Set-Cookie", "uw_session=; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=0");
+      response.headers.append("Set-Cookie", "uw_remember=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+      return response;
     }
 
     async function createInstallationToken(env, installationId) {
