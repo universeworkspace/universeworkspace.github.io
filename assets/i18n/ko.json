@@ -337,7 +337,7 @@
     "Loading images from the selected repository...": "선택한 리포지토리에서 이미지를 불러오는 중...",
     "Could not load images:": "이미지를 불러오지 못했습니다:",
     "Image details saved to the selected repository.": "이미지 정보가 선택한 리포지토리에 저장되었습니다.",
-    "Could not save image details:": "이미지 정보를 저장하지 못했습니다:",
+    "Could not save image details:": "이미지 상세 정보를 저장하지 못했습니다:",
     "Markdown copied to clipboard.": "Markdown이 클립보드에 복사되었습니다.",
     "Clipboard access was blocked by the browser.": "브라우저에서 클립보드 접근이 차단되었습니다.",
     "Connect GitHub and select a repository before uploading images.": "이미지를 업로드하기 전에 GitHub에 연결하고 리포지토리를 선택하세요.",
@@ -349,6 +349,18 @@
     "uploaded, but details could not be saved": "업로드되었지만 상세 정보를 저장하지 못했습니다",
     "Could not load images.": "이미지를 불러오지 못했습니다.",
     "Image Library · UniverseWorkspace": "이미지 라이브러리 · UniverseWorkspace",
-    "Image Library Guide · UniverseWorkspace": "이미지 라이브러리 안내 · UniverseWorkspace"
+    "Image Library Guide · UniverseWorkspace": "이미지 라이브러리 안내 · UniverseWorkspace",
+    "Edit details": "상세 정보 수정",
+    "Copy Markdown": "Markdown 복사",
+    "image": "개 이미지",
+    "images": "개 이미지",
+    "Showing the first 1,500 images. Narrow the repository folder if needed.": "처음 1,500개 이미지를 표시합니다. 필요한 경우 리포지토리 폴더 범위를 좁히세요.",
+    "Stored in": "저장 위치:",
+    "Saving image details...": "이미지 정보를 저장하는 중...",
+    "Uploading": "업로드 중",
+    "of": "중",
+    "images uploaded": "개 이미지 업로드",
+    "metadata records saved": "개 메타데이터 저장",
+    "files skipped because of type or size": "개 파일은 형식 또는 크기 제한으로 제외됨"
   }
 }
