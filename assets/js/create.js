@@ -502,13 +502,44 @@ async function openExistingDocument(path){
  }catch(error){if(requestId===openDocumentSequence)$('status').textContent='Could not open document: '+error.message;}
 }
 let saveInProgress=false;
+function normalizeMarkdownSpacing(markdown){
+ const lines=String(markdown).replace(/\r\n?/g,'\n').split('\n');
+ const output=[];
+ let fence=null;
+ let blankPending=false;
+ for(const line of lines){
+  const fenceMatch=line.match(/^ {0,3}(`{3,}|~{3,})/);
+  if(fence){
+   output.push(line);
+   if(fenceMatch&&fenceMatch[1][0]===fence.char&&fenceMatch[1].length>=fence.length&&fenceMatch[1].slice(fenceMatch[1].length).trim()==='')fence=null;
+   continue;
+  }
+  if(fenceMatch){
+   if(blankPending&&output.length)output.push('');
+   blankPending=false;
+   output.push(line);
+   fence={char:fenceMatch[1][0],length:fenceMatch[1].length};
+   continue;
+  }
+  if(line.trim()===''){
+   blankPending=true;
+   continue;
+  }
+  if(blankPending&&output.length)output.push('');
+  blankPending=false;
+  output.push(line);
+ }
+ while(output.length&&output[0]==='')output.shift();
+ while(output.length&&output[output.length-1]==='')output.pop();
+ return output.join('\n');
+}
 async function save(){
  if(saveInProgress)return;
  saveInProgress=true;
  const saveButton=$('save'),saveAsButton=$('saveAs');
  if(saveButton)saveButton.disabled=true;
  if(saveAsButton)saveAsButton.disabled=true;
- const name=filename(),content=$('source').value;$('filename').value=name;
+ const name=filename();let content=$('source').value;$('filename').value=name;
  try{
   if(!content.trim()){
    const status=$('status');
@@ -519,6 +550,11 @@ async function save(){
    $('source').focus();
    return false;
   }
+  // Normalize repeated blank lines only when Save is pressed.
+  content=normalizeMarkdownSpacing(content);
+  $('source').value=content;
+  $('preview').innerHTML=content?renderMarkdown(content):'<div class="empty workspace-ui">Your document preview will appear here.</div>';
+  renderMermaid($('preview'));
   if(window.UWGitHub?.state?.ready){
    if(/[\\/\\\\]/.test(name))throw new Error('Enter a file name only; choose its destination in Document folders.');
    const path=selectedGitHubPath||(selectedFolderPath+'/'+name);
