@@ -33,6 +33,60 @@
  <div class="content">
   <article>
    <section>
+    <h2 id="version-1-0-3">Version 1.0.3</h2>
+    <p><strong>Release date:</strong> December 16, 2026</p>
+    <p>This release integrates the Image Library into the Markdown Create workflow.</p>
+    <h3>Added</h3>
+    <ul>
+     <li>An integrated Image Library picker in the Create editor's Image toolbar button.</li>
+     <li>Image Library browsing, filename and metadata search, and category filtering inside the editor.</li>
+     <li>An Upload New tab that uploads an image, creates its metadata record, and inserts its Markdown reference at the current cursor position.</li>
+     <li>Optional image description and source lines, with editable prompts when details are missing.</li>
+     <li>English and Korean interface labels for the integrated image picker.</li>
+    </ul>
+    <h3>Improved</h3>
+    <ul>
+     <li>Image paths are inserted relative to the selected document folder, including nested folders.</li>
+     <li>Markdown preview resolves shared assets referenced from nested document folders.</li>
+    </ul>
+   </section>
+   <section>
+    <h2 id="version-1-0-2">Version 1.0.2</h2>
+    <p><strong>Release date:</strong> December 16, 2026</p>
+    <p>This release turns the Image Library information page into an image management tool while preserving the original guide.</p>
+    <h3>Added</h3>
+    <ul>
+     <li>A functional Image Library manager at <code>/image-library.html</code>.</li>
+     <li>Image upload, browsing, preview, metadata editing, category filtering, and search.</li>
+     <li>Repository image listing and image metadata catalog APIs in the Cloudflare Worker.</li>
+     <li>Image metadata storage for titles, alternative text, descriptions, tags, categories, source, and attribution details.</li>
+     <li>The original information page preserved as <code>/image-library-guide.html</code>.</li>
+     <li>English and Korean interface labels and Image Library Guide navigation.</li>
+    </ul>
+    <h3>Improved</h3>
+    <ul>
+     <li>Reuses the existing GitHub sign-in and selected-repository workflow.</li>
+     <li>Stores images in the selected repository's configured document root under <code>assets/</code>.</li>
+    </ul>
+   </section>
+   <section>
+    <h2 id="version-1-0-1">Version 1.0.1</h2>
+    <p><strong>Release date:</strong> December 15, 2026</p>
+    <p>This release introduces the Image Library concept and documents the shared image-management principles.</p>
+    <h3>Added</h3>
+    <ul>
+     <li>An Image Library information and guide page.</li>
+     <li>Navigation links to the Image Library from the Home, Create, and Edit pages.</li>
+     <li>Documentation for image metadata, tag categories, intended usage, captions, and source attribution.</li>
+     <li>English and Korean page translations.</li>
+    </ul>
+    <h3>Notes</h3>
+    <ul>
+     <li>At this milestone, the page documented the intended library workflow; image catalog search, upload, and repository integration were not yet enabled.</li>
+     <li>Document editing and saving remained independent from image storage.</li>
+    </ul>
+   </section>
+   <section>
     <h2 id="version-1-0-0">Version 1.0.0</h2>
     <p><strong>Release date:</strong> December 14, 2026</p>
     <p>This release establishes the project's centralized version and release-history policy.</p>
@@ -67,6 +121,9 @@
    </article>
   <aside class="side">
    <h2>On this page</h2>
+   <a href="#version-1-0-3">Version 1.0.3</a>
+   <a href="#version-1-0-2">Version 1.0.2</a>
+   <a href="#version-1-0-1">Version 1.0.1</a>
    <a href="#version-1-0-0">Version 1.0.0</a>
    <a href="#versioning-policy">Versioning policy</a>
   </aside>
