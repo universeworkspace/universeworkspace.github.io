@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/assets/css/site-shell.css?v=1.0.14">
 <link rel="stylesheet" href="/assets/css/components.css?v=1.0.2">
 <link rel="stylesheet" href="/assets/css/github-client.css?v=1.0.1">
-<link rel="stylesheet" href="/assets/css/create.css?v=1.0.8">
+<link rel="stylesheet" href="/assets/css/create.css?v=1.0.9">
 </head>
 <body>
 <header class="uw-site-header">
@@ -60,8 +60,7 @@
     <button type="button" data-before="- " data-after="" title="List">List</button>
     <button type="button" data-before="> " data-after="" title="Quote">Quote</button>
     <button type="button" data-before="" data-after="" title="Code block">Code</button>
-    <button type="button" id="insertImage" title="Upload and insert an image">Image</button>
-    <input type="file" id="imageFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    <button type="button" id="insertImage" title="Choose from Image Library or upload a new image">Image</button>
    </div>
    <textarea id="source" spellcheck="false" placeholder="# New document title
 
@@ -73,6 +72,65 @@ Write your Markdown document here."></textarea>
   </div>
  </section>
 </main>
+<dialog id="imagePickerDialog" class="image-picker-dialog" aria-labelledby="imagePickerTitle">
+ <div class="image-picker-shell">
+  <div class="image-picker-heading">
+   <div>
+    <p class="eyebrow">Markdown Workspace</p>
+    <h2 id="imagePickerTitle">Insert image</h2>
+    <p>Choose an image from your library or upload a new one.</p>
+   </div>
+   <button type="button" id="closeImagePicker" class="image-picker-close" aria-label="Close">×</button>
+  </div>
+  <div class="image-picker-tabs" role="tablist" aria-label="Image source">
+   <button type="button" id="imageLibraryTab" class="is-active" role="tab" aria-selected="true" aria-controls="imageLibraryPanel">Image Library</button>
+   <button type="button" id="imageUploadTab" role="tab" aria-selected="false" aria-controls="imageUploadPanel">Upload New</button>
+  </div>
+  <section id="imageLibraryPanel" class="image-picker-panel" role="tabpanel" aria-labelledby="imageLibraryTab">
+   <div class="image-picker-tools">
+    <label class="image-picker-search">
+     <span class="visually-hidden">Search images</span>
+     <input id="imagePickerSearch" type="search" placeholder="Search by filename, title, description, or tag" autocomplete="off">
+    </label>
+    <label class="image-picker-category">
+     <span class="visually-hidden">Filter by category</span>
+     <select id="imagePickerCategory">
+      <option value="">All categories</option>
+      <option value="Hero">Hero</option>
+      <option value="Thumbnail">Thumbnail</option>
+      <option value="Diagram">Diagram</option>
+      <option value="Illustration">Illustration</option>
+      <option value="Screenshot">Screenshot</option>
+      <option value="Other">Other</option>
+     </select>
+    </label>
+    <button type="button" id="refreshImagePicker" class="btn">Refresh</button>
+   </div>
+   <div class="image-picker-summary">
+    <span id="imagePickerCount">0 images</span>
+    <span id="imagePickerRepository"></span>
+   </div>
+   <p id="imagePickerStatus" class="image-picker-status" role="status" aria-live="polite">Connect GitHub and select a repository to use your image library.</p>
+   <div id="imagePickerGrid" class="image-picker-grid"></div>
+  </section>
+  <section id="imageUploadPanel" class="image-picker-panel" role="tabpanel" aria-labelledby="imageUploadTab" hidden>
+   <p>Upload one image and insert it at the current cursor position.</p>
+   <div class="image-picker-upload-box">
+    <p>PNG, JPEG, GIF, or WebP · Maximum 5 MB</p>
+    <button type="button" id="chooseNewImage" class="btn primary">Choose an image</button>
+    <input type="file" id="imageFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+   </div>
+   <p id="imageUploadStatus" class="image-picker-status" role="status" aria-live="polite"></p>
+  </section>
+  <div class="image-picker-footer">
+   <label class="image-picker-attribution">
+    <input type="checkbox" id="includeImageAttribution" checked>
+    <span>Include caption and source lines</span>
+   </label>
+   <span class="image-picker-hint">Missing caption or source details will be added as prompts to complete.</span>
+  </div>
+ </div>
+</dialog>
 <footer class="uw-site-footer">
  <div class="uw-footer-inner">
   <div class="uw-footer-brand"><a href="https://universeworkspace.net/">MarkdownWorkspace</a><p>A focused browser workspace for creating and working with Markdown documents.</p></div>
@@ -86,7 +144,7 @@ Write your Markdown document here."></textarea>
 <script src="/assets/js/panel-toggle.js?v=1.0.0" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
 <script src="/assets/js/github-client.js?v=1.0.26" defer></script>
-<script src="/assets/js/create.js?v=1.0.17" defer></script>
+<script src="/assets/js/create.js?v=1.0.18" defer></script>
 <script src="/assets/js/version.js?v=1.0.6" defer></script>
 </body>
 </html>
