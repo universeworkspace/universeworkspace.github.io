@@ -313,7 +313,9 @@
 
   async function listImages() {
     if (!state.ready) throw new Error("Connect GitHub and select a repository first.");
-    return request("/api/images");
+    const result = await request("/api/images");
+    if (result.documentRoot) state.documentRoot = result.documentRoot;
+    return result;
   }
 
   async function saveImageMetadata(record) {
