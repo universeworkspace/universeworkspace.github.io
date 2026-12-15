@@ -97,6 +97,12 @@
       if (path === "/api/document" && request.method === "DELETE") {
         return deleteDocument(request, env);
       }
+      if (path === "/api/images" && request.method === "GET") {
+        return listImages(request, env);
+      }
+      if (path === "/api/image-metadata" && request.method === "POST") {
+        return saveImageMetadata(request, env);
+      }
       if (path === "/api/image" && request.method === "POST") {
         return uploadImage(request, env);
       }
@@ -953,6 +959,194 @@ async function finishAppInstallation(request, env) {
           message: saved.commit.message
         }
       }, 200, request);
+    }
+
+    async function listImages(request, env) {
+      const access = await getRepositoryAccess(request, env);
+      if (access.response) return access.response;
+
+      const rootInfo = await resolveDocumentRoot(access.repository, access.token);
+      const assetsPath = rootInfo.root + "/assets";
+      const pending = [assetsPath];
+      const images = [];
+      const maxImages = 1500;
+      const allowedTypes = {
+        png: "image/png",
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        gif: "image/gif",
+        webp: "image/webp"
+      };
+
+      while (pending.length && images.length < maxImages) {
+        const current = pending.shift();
+        const response = await fetch(githubContentsUrl(access.repository, current), {
+          headers: githubHeaders(access.token)
+        });
+
+        if (response.status === 404 && current === assetsPath) break;
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          return json({ error: "Could not list repository images", details: data.message }, response.status, request);
+        }
+        if (!Array.isArray(data)) {
+          return json({ error: "The image assets path is not a directory" }, 400, request);
+        }
+
+        for (const item of data) {
+          if (item.type === "dir") {
+            pending.push(item.path);
+            continue;
+          }
+          if (item.type !== "file") continue;
+          const extension = String(item.name || "").split(".").pop().toLowerCase();
+          const contentType = allowedTypes[extension];
+          if (!contentType || item.name === ".image-library.json") continue;
+
+          images.push({
+            name: item.name,
+            path: item.path,
+            size: item.size,
+            sha: item.sha,
+            contentType
+          });
+          if (images.length >= maxImages) break;
+        }
+      }
+
+      images.sort((a, b) => a.path.localeCompare(b.path));
+
+      const catalogPath = assetsPath + "/.image-library.json";
+      const catalogResponse = await fetch(githubContentsUrl(access.repository, catalogPath), {
+        headers: githubHeaders(access.token)
+      });
+      let metadata = {};
+      if (catalogResponse.ok) {
+        const catalogFile = await catalogResponse.json();
+        if (catalogFile.type === "file" && catalogFile.content) {
+          try {
+            const catalog = JSON.parse(decodeUtf8Base64(catalogFile.content));
+            if (catalog && catalog.images && typeof catalog.images === "object" && !Array.isArray(catalog.images)) {
+              metadata = catalog.images;
+            }
+          } catch {
+            return json({ error: "The image metadata catalog is invalid JSON." }, 500, request);
+          }
+        } else if (catalogFile.type !== "file") {
+          return json({ error: "The image metadata catalog could not be read." }, 500, request);
+        }
+      } else if (catalogResponse.status !== 404) {
+        const detail = await catalogResponse.json().catch(() => ({}));
+        return json({ error: "Could not read image metadata", details: detail.message }, catalogResponse.status, request);
+      }
+
+      return json({
+        repository: access.repository,
+        documentRoot: rootInfo.root,
+        assetsPath,
+        images,
+        metadata,
+        truncated: images.length >= maxImages
+      }, 200, request);
+    }
+
+    async function saveImageMetadata(request, env) {
+      if (request.headers.get("Origin") !== FRONTEND_ORIGIN) {
+        return json({ error: "Request origin is not allowed" }, 403, request);
+      }
+
+      const access = await getRepositoryAccess(request, env);
+      if (access.response) return access.response;
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "A JSON request body is required" }, 400, request);
+      }
+
+      const rootInfo = await resolveDocumentRoot(access.repository, access.token);
+      const assetsPath = rootInfo.root + "/assets";
+      const imagePath = String(body.path || "").trim();
+      const allowedExtensions = /\.(png|jpe?g|gif|webp)$/i;
+      if (!imagePath.startsWith(assetsPath + "/") ||
+          imagePath.includes("\\") ||
+          imagePath.includes("\0") ||
+          imagePath.split("/").some(part => part === "." || part === ".." || part.trim() === "") ||
+          !allowedExtensions.test(imagePath)) {
+        return json({ error: "Invalid image path." }, 400, request);
+      }
+
+      const imageResponse = await fetch(githubContentsUrl(access.repository, imagePath), {
+        headers: githubHeaders(access.token)
+      });
+      const imageFile = await imageResponse.json().catch(() => ({}));
+      if (imageResponse.status === 404) return json({ error: "The image does not exist in the selected repository." }, 404, request);
+      if (!imageResponse.ok || imageFile.type !== "file") {
+        return json({ error: "Could not verify the image file.", details: imageFile.message }, imageResponse.status || 502, request);
+      }
+
+      const asText = (value, limit) => typeof value === "string" ? value.trim().slice(0, limit) : "";
+      const tags = Array.isArray(body.tags)
+        ? [...new Set(body.tags.map(tag => asText(tag, 40)).filter(Boolean))].slice(0, 20)
+        : [];
+
+      const record = {
+        title: asText(body.title, 140),
+        alt: asText(body.alt, 240),
+        description: asText(body.description, 1200),
+        tags,
+        category: asText(body.category, 60),
+        source: asText(body.source, 600),
+        license: asText(body.license, 300),
+        updatedAt: new Date().toISOString()
+      };
+
+      const catalogPath = assetsPath + "/.image-library.json";
+      const catalogUrl = githubContentsUrl(access.repository, catalogPath);
+      const existingResponse = await fetch(catalogUrl, { headers: githubHeaders(access.token) });
+      let catalog = { version: 1, images: {} };
+      let sha = null;
+
+      if (existingResponse.ok) {
+        const existingFile = await existingResponse.json();
+        sha = existingFile.sha || null;
+        if (existingFile.content) {
+          try {
+            const existingCatalog = JSON.parse(decodeUtf8Base64(existingFile.content));
+            if (existingCatalog && existingCatalog.images && typeof existingCatalog.images === "object" && !Array.isArray(existingCatalog.images)) {
+              catalog = { version: 1, images: existingCatalog.images };
+            }
+          } catch {
+            return json({ error: "The existing image metadata catalog is invalid JSON." }, 409, request);
+          }
+        }
+      } else if (existingResponse.status !== 404) {
+        const detail = await existingResponse.json().catch(() => ({}));
+        return json({ error: "Could not load the existing image metadata catalog.", details: detail.message }, existingResponse.status, request);
+      }
+
+      catalog.images[imagePath] = record;
+      const encoded = encodeUtf8Base64(JSON.stringify(catalog, null, 2) + "\n");
+      if (encoded.length > 180000) return json({ error: "The image metadata catalog has reached its size limit." }, 413, request);
+
+      const payload = {
+        message: "Update image metadata for " + imageFile.name,
+        content: encoded
+      };
+      if (sha) payload.sha = sha;
+
+      const saveResponse = await fetch(catalogUrl, {
+        method: "PUT",
+        headers: { ...githubHeaders(access.token), "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const saved = await saveResponse.json().catch(() => ({}));
+      if (!saveResponse.ok) {
+        return json({ error: "GitHub could not save the image metadata.", details: saved.message }, saveResponse.status, request);
+      }
+
+      return json({ saved: true, path: imagePath, metadata: record }, 200, request);
     }
 
     async function uploadImage(request, env) {
