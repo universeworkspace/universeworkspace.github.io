@@ -363,7 +363,7 @@ function renderFolderTree(folders,entries){
  const root={path:documentRoot,folders:new Map(),documents:[],count:0};
  const nodes=new Map([[documentRoot,root]]);
  (folders||[]).forEach(folder=>{
-  const path=String(folder.path||'').replace(/\\/$/,'');
+  const path=String(folder.path||'').replace(/\/$/,'');
   if(!path)return;
   nodes.set(path,{path,folders:new Map(),documents:[],count:Number(folder.documentCount)||0});
  });
@@ -373,7 +373,7 @@ function renderFolderTree(folders,entries){
   const parent=nodes.get(parentPath)||root;
   parent.folders.set(node.path,node);
  });
- const documents=(entries||[]).filter(item=>item.type==='file'&&/\\.(md|markdown|txt)$/i.test(item.name||item.path||''));
+ const documents=(entries||[]).filter(item=>item.type==='file'&&/\.(md|markdown|txt)$/i.test(item.name||item.path||''));
  documents.forEach(item=>{
   const path=String(item.path||'');
   const parentPath=path.slice(0,path.lastIndexOf('/'))||documentRoot;
