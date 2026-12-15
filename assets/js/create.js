@@ -367,7 +367,7 @@ function renderFolderTree(folders){
   row.setAttribute('aria-pressed',String(selectedFolderPath===path));
   const displayPath=isRoot?documentRoot+'/':path+'/';
   const empty=count===0&&!isRoot;
-  row.innerHTML='<span class="folder-symbol" aria-hidden="true">'+(isRoot?'▣':'▱')+'</span><span class="folder-path">'+escapeFolderText(displayPath)+'</span><span class="folder-count">'+count+' document'+(count===1?'':'s')+'</span>'+(empty?'<span class="folder-empty">Empty</span>':'');
+  row.innerHTML='<span class="folder-symbol" aria-hidden="true">📁</span><span class="folder-path">'+escapeFolderText(displayPath)+'</span><span class="folder-count">'+count+' document'+(count===1?'':'s')+'</span>'+(empty?'<span class="folder-empty">Empty</span>':'');
   row.addEventListener('click',()=>selectFolder(path));host.appendChild(row);
  };
  add(documentRoot,Math.max(0,($('existingDocument')?.options.length||1)-1),0,true);
