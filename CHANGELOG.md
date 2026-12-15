@@ -2,6 +2,18 @@
 
 All notable changes to Markdown Workspace are documented in this file.
 
+## [1.0.1] - 2026-12-15
+
+### Added
+- Added the Image Library information page at `/image-library.html`.
+- Added Image Library navigation to the home, Create, and Edit pages.
+- Documented shared image-library principles, metadata, tag categories, and the required caption/source standard.
+- Added English and Korean page translations.
+
+### Notes
+- Image catalog search, upload, and repository integration are not enabled in this page-only milestone.
+- Document editing and saving remain independent from image storage.
+
 ## [1.0.0] - 2026-12-14
 
 This release establishes the project's centralized version and release-history policy.
