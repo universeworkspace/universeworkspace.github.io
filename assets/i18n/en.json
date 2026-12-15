@@ -369,6 +369,12 @@
     "Choose or drop image files": "Choose or drop image files",
     "Upload and search images in the GitHub repository selected in the workspace connection bar. This guide explains the library structure, metadata, tags, and attribution standards.": "Upload and search images in the GitHub repository selected in the workspace connection bar. This guide explains the library structure, metadata, tags, and attribution standards.",
     "Existing tag suggestions help reduce near-duplicates and improve search consistency.": "Existing tag suggestions help reduce near-duplicates and improve search consistency.",
-    "Figure 1.": "Figure 1."
+    "Figure 1.": "Figure 1.",
+    "No image file was selected.": "No image file was selected.",
+    "Another Image Library operation is already in progress.": "Another Image Library operation is already in progress.",
+    "file(s) selected. Starting upload...": "file(s) selected. Starting upload...",
+    "GitHub is connected. The selected repository is ready for uploads.": "GitHub is connected. The selected repository is ready for uploads.",
+    "Image Library could not start:": "Image Library could not start:",
+    "Image Library script error:": "Image Library script error:"
   }
 }
