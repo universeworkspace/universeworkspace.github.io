@@ -490,7 +490,7 @@ async function uwImagePickerUpload(event){
    const saved=await window.UWGitHub.saveImageMetadata({path:result.path,...metadata});
    if(saved?.metadata)Object.assign(metadata,saved.metadata);
   }catch(error){metadataWarning=error.message||String(error);}
-  uwImagePickerInsert(result.path,metadata,title||file.name);
+  uwImagePickerState.repository=null; // Refresh the library list after the new file has been added.\n  uwImagePickerInsert(result.path,metadata,title||file.name);
   $('imagePickerDialog').close();
   $('status').textContent=metadataWarning
    ?uwImagePickerText('Image uploaded and inserted, but metadata could not be saved:')+' '+metadataWarning
