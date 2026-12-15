@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Manage documentation navigation and publishing status.">
+<title>Sidebar Manager · Markdown Workspace</title>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=1.0.3">
+<link rel="stylesheet" href="/assets/css/site-shell.css?v=1.0.14">
+<link rel="stylesheet" href="/assets/css/github-client.css?v=1.0.1">
+<link rel="stylesheet" href="/assets/css/sidebar-manager.css?v=1.0.0">
+</head><body class="uw-content-page">
+<header class="uw-site-header"><div class="uw-header-inner">
+<a class="brand" href="https://universeworkspace.net/" aria-label="MarkdownWorkspace home">Markdown<span>Workspace</span></a>
+<div class="uw-header-actions"><nav class="uw-primary-nav" aria-label="Main navigation">
+<a href="/create.html">Create</a><a href="/edit.html">Edit</a><a href="/sidebar-manager.html" aria-current="page">Sidebar Manager</a>
+<a href="/image-library.html">Image Library</a><a href="/image-library-guide.html">Image Library Guide</a><a class="introduction-link" href="/introduction/">Introduction</a>
+</nav><span class="uw-account-action-slot" aria-live="off" hidden><button id="githubSignOut" class="uw-signout-button" type="button">Sign out</button></span><div class="uw-locale-control"><a class="language-link" href="#">Korean</a></div></div></div></header>
+<main class="page sidebar-manager-page">
+<section class="sidebar-manager-hero"><div><p class="eyebrow">Documentation structure</p><h1>Sidebar Manager</h1><p class="sidebar-manager-lead">Organize the navigation tree and control which Markdown documents are included in the public site build.</p></div><button class="btn" id="refreshSidebar" type="button">Refresh</button></section>
+<section class="sidebar-manager-summary">
+<div><span class="summary-label">Selected repository</span><strong id="sidebarRepository">Connect GitHub and select a repository.</strong></div>
+<div><span class="summary-label">Document location</span><strong id="sidebarDocumentRoot">docs/content/</strong></div>
+<div><span class="summary-label">Current configuration</span><strong id="sidebarConfigStatus">Not loaded</strong></div></section>
+<p class="sidebar-manager-notice" id="sidebarNotice" role="status" aria-live="polite">Connect GitHub and select a repository to load its mkdocs.yml file.</p>
+<div class="sidebar-manager-grid">
+<section class="sidebar-manager-panel" aria-labelledby="navigationHeading">
+<div class="sidebar-panel-heading"><div><p class="eyebrow">Navigation tree</p><h2 id="navigationHeading">Sidebar Menus</h2></div><span id="menuCount" class="sidebar-count">0 items</span></div>
+<p class="panel-description">This tree is read from the selected repository's mkdocs.yml file. Select a section to choose where a new item belongs.</p>
+<div id="navigationTree" class="navigation-tree"><div class="sidebar-empty">Connect GitHub to load the navigation structure.</div></div>
+</section>
+<section class="sidebar-manager-panel sidebar-manager-controls" aria-labelledby="manageHeading">
+<div class="sidebar-panel-heading"><div><p class="eyebrow">Manage structure</p><h2 id="manageHeading">Add to Sidebar</h2></div></div>
+<label class="sidebar-field">Parent menu<select id="parentMenu"><option value="">Top level</option></select></label>
+<label class="sidebar-field">Existing Markdown document<select id="documentToAdd"><option value="">Select a document…</option></select></label>
+<label class="sidebar-field">Sidebar title<input id="documentMenuTitle" maxlength="120" placeholder="Document title"></label>
+<button class="btn primary" id="addDocumentMenu" type="button" disabled>Add Document</button>
+<div class="sidebar-control-divider"></div>
+<label class="sidebar-field">New section title<input id="newSectionTitle" maxlength="120" placeholder="Section title"></label>
+<button class="btn" id="addSection" type="button" disabled>Add Section</button>
+<div class="sidebar-control-divider"></div>
+<div class="sidebar-panel-heading compact"><div><p class="eyebrow">Publishing</p><h2>Documents</h2></div><span id="documentCount" class="sidebar-count">0</span></div>
+<p class="panel-description">Published documents are included in the site build. Unpublishing removes the menu entry and excludes the source Markdown from the public build.</p>
+<div id="documentInventory" class="document-inventory"><div class="sidebar-empty">Document list will appear here after connecting GitHub.</div></div>
+</section></div>
+<div class="sidebar-manager-footer"><p id="sidebarSaveStatus" role="status" aria-live="polite">Changes are held in this page until you save.</p><button class="btn primary" id="saveSidebar" type="button" disabled>Save Menu &amp; Publishing Changes</button></div>
+<p class="sidebar-manager-security-note"><strong>Publishing note:</strong> Private source files remain in the GitHub repository. The publishing exclusion prevents MkDocs from generating or deploying their pages. This is separate from repository access permissions.</p>
+</main>
+<footer class="uw-site-footer"><div class="uw-footer-inner">
+<div class="uw-footer-brand"><a href="https://universeworkspace.net/">MarkdownWorkspace</a><p>A focused browser workspace for creating and working with Markdown documents.</p></div>
+<div class="uw-footer-group"><h2>Workspace</h2><a href="/">Home</a><a href="/create.html">Create</a><a href="/edit.html">Edit</a><a href="/sidebar-manager.html">Sidebar Manager</a></div>
+<div class="uw-footer-group"><h2>Resources</h2><a href="/introduction/">Introduction</a><a href="/image-library.html">Image Library</a><a href="/changelog/">Release History</a><a href="/image-library-guide.html">Image Library Guide</a></div>
+<div class="uw-footer-group"><h2>Project</h2><a href="https://github.com/universeworkspace/universeworkspace.github.io" target="_blank" rel="noopener noreferrer">GitHub Repository</a></div>
+</div><div class="uw-footer-bottom"><span>© 2026 UniverseWorkspace. <span>All rights reserved.</span></span><span>Markdown Workspace</span></div></footer>
+<script src="/assets/js/i18n.js?v=2.0.7" defer></script>
+<script src="/assets/js/github-client.js?v=1.0.27" defer></script>
+<script src="/assets/js/sidebar-manager.js?v=1.0.0" defer></script>
+<script src="/assets/js/version.js?v=1.0.6" defer></script>
+</body></html>
