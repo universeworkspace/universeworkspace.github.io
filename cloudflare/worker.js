@@ -1408,7 +1408,7 @@ async function finishAppInstallation(request, env) {
       if (origin === FRONTEND_ORIGIN) {
         headers["Access-Control-Allow-Origin"] = FRONTEND_ORIGIN;
         headers["Access-Control-Allow-Credentials"] = "true";
-        headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+        headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS";
         headers["Access-Control-Allow-Headers"] = "Content-Type";
       }
       return headers;
