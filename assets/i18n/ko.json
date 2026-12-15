@@ -371,6 +371,9 @@
     "Use the Image Library to manage files.": "이미지 파일 관리는 Image Library에서 할 수 있습니다.",
     "Existing tags": "기존 태그",
     "Selected image storage": "선택한 이미지 저장소",
-    "Choose or drop image files": "이미지 파일을 선택하거나 여기에 놓으세요"
+    "Choose or drop image files": "이미지 파일을 선택하거나 여기에 놓으세요",
+    "Upload and search images in the GitHub repository selected in the workspace connection bar. This guide explains the library structure, metadata, tags, and attribution standards.": "작업 공간 연결 영역에서 선택한 GitHub 리포지토리에 이미지를 업로드하고 검색할 수 있습니다. 이 안내서는 라이브러리 구조, 메타데이터, 태그 및 출처 표시 기준을 설명합니다.",
+    "Existing tag suggestions help reduce near-duplicates and improve search consistency.": "기존 태그 제안은 중복 태그를 줄이고 검색 일관성을 높이는 데 도움이 됩니다.",
+    "Figure 1.": "그림 1."
   }
 }
