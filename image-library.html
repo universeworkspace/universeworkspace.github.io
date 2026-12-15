@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A shared image library for discovering, documenting, and reusing visual assets across UniverseWorkspace sites.">
+<title>Image Library · UniverseWorkspace</title>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=1.0.3">
+<link rel="stylesheet" href="/assets/css/site-shell.css?v=1.0.14">
+<link rel="stylesheet" href="/assets/css/image-library.css?v=1.0.0">
+</head>
+<body class="uw-content-page">
+<header class="uw-site-header">
+ <div class="uw-header-inner">
+  <a class="brand" href="https://universeworkspace.net/" aria-label="MarkdownWorkspace home">Markdown<span>Workspace</span></a>
+  <div class="uw-header-actions">
+   <nav class="uw-primary-nav" aria-label="Main navigation">
+    <a href="/create.html">Create</a>
+    <a href="/edit.html">Edit</a>
+    <a href="/image-library.html" aria-current="page">Image Library</a>
+    <a class="introduction-link" href="/introduction/">Introduction</a>
+   </nav>
+   <div class="uw-locale-control"><a class="language-link" href="#">Korean</a></div>
+  </div>
+ </div>
+</header>
+<main class="page image-library-page">
+ <section class="image-library-hero">
+  <p class="eyebrow">Shared visual resources</p>
+  <h1>Image Library</h1>
+  <p class="image-library-lead">Discover, document, and reuse images across WORKHUBAMA, SolutionAMA, KJVAMA, and OPSHUBAMA.</p>
+  <p class="image-library-notice" role="status"><strong>Library setup in progress.</strong> The shared public repository and its catalog connection will be configured before search and upload are enabled. This page does not upload, move, or modify any document or image.</p>
+ </section>
+
+ <section class="image-library-section" aria-labelledby="library-principles-title">
+  <div class="section-heading">
+   <p class="eyebrow">How it works</p>
+   <h2 id="library-principles-title">One shared library. Four documentation sites.</h2>
+   <p>Images are managed independently from documents. A document stores only the image reference; saving a document never uploads or copies an image.</p>
+  </div>
+  <div class="library-site-grid">
+   <div class="library-site-item">WORKHUBAMA</div>
+   <div class="library-site-item">SolutionAMA</div>
+   <div class="library-site-item">KJVAMA</div>
+   <div class="library-site-item">OPSHUBAMA</div>
+  </div>
+ </section>
+
+ <section class="image-library-section" aria-labelledby="discovery-title">
+  <div class="section-heading">
+   <p class="eyebrow">Find and reuse</p>
+   <h2 id="discovery-title">Search by meaning, not just by filename.</h2>
+   <p>Consistent, reusable tags will make images discoverable even when they were originally created for another site or document.</p>
+  </div>
+  <div class="tag-groups">
+   <article class="tag-group"><h3>Subject</h3><p>What is shown in the image.</p><span>workspace · bible · education</span></article>
+   <article class="tag-group"><h3>Concept</h3><p>What idea the image communicates.</p><span>collaboration · growth · reflection</span></article>
+   <article class="tag-group"><h3>Usage</h3><p>Where the image works best.</p><span>hero · thumbnail · diagram</span></article>
+   <article class="tag-group"><h3>Style</h3><p>Its visual treatment.</p><span>minimal · illustration · photorealistic</span></article>
+   <article class="tag-group"><h3>Context</h3><p>The relevant subject area.</p><span>programming · training · documentation</span></article>
+   <article class="tag-group"><h3>Audience</h3><p>Who the image is intended for.</p><span>developer · student · teacher</span></article>
+  </div>
+  <p class="image-library-footnote">A controlled tag dictionary will prevent near-duplicate tags and improve search consistency.</p>
+ </section>
+
+ <section class="image-library-section" aria-labelledby="metadata-title">
+  <div class="section-heading">
+   <p class="eyebrow">Asset records</p>
+   <h2 id="metadata-title">Every image has its own metadata record.</h2>
+   <p>JSON metadata will describe the asset, its origin, its licensing terms, and where it is used.</p>
+  </div>
+  <dl class="metadata-list">
+   <div><dt>Identity</dt><dd>Unique image ID, filename, and stable file path.</dd></div>
+   <div><dt>Description</dt><dd>Title, alternative text, and a concise image caption.</dd></div>
+   <div><dt>Source &amp; rights</dt><dd>Creator or generation tool, original URL when applicable, license, and attribution requirements.</dd></div>
+   <div><dt>Discovery</dt><dd>Standardized tags, category, and intended usage.</dd></div>
+   <div><dt>Usage</dt><dd>References to documents that use the image, when usage tracking is connected.</dd></div>
+  </dl>
+ </section>
+
+ <section class="image-library-section attribution-section" aria-labelledby="attribution-title">
+  <p class="eyebrow">Required document standard</p>
+  <h2 id="attribution-title">Every displayed image must include a caption and source.</h2>
+  <p>Documents must reserve two lines directly below each image: the first for its description and the second for its source and attribution. The editor will later use the image metadata to help insert these details consistently.</p>
+  <div class="attribution-example">
+   <div class="attribution-placeholder" aria-hidden="true"><span>Image preview</span></div>
+   <p><strong>Figure 1.</strong> A concise description of what the image shows.</p>
+   <p class="source-line">Source: Creator, generation tool, or original source with applicable attribution.</p>
+  </div>
+ </section>
+</main>
+<footer class="uw-site-footer">
+ <div class="uw-footer-inner">
+  <div class="uw-footer-brand"><a href="https://universeworkspace.net/">MarkdownWorkspace</a><p>A focused browser workspace for creating and working with Markdown documents.</p></div>
+  <div class="uw-footer-group"><h2>Workspace</h2><a href="/">Home</a><a href="/create.html">Create</a><a href="/edit.html">Edit</a></div>
+  <div class="uw-footer-group"><h2>Resources</h2><a href="/introduction/">Introduction</a><a href="/image-library.html">Image Library</a><a href="/changelog/">Release History</a></div>
+  <div class="uw-footer-group"><h2>Project</h2><a href="https://github.com/universeworkspace/universeworkspace.github.io" target="_blank" rel="noopener noreferrer">GitHub Repository</a></div>
+ </div>
+ <div class="uw-footer-bottom"><span>© 2026 UniverseWorkspace. <span>All rights reserved.</span></span><span>Markdown Workspace</span></div>
+</footer>
+<script src="/assets/js/i18n.js?v=2.0.7" defer></script>
+<script src="/assets/js/version.js?v=1.0.6" defer></script>
+</body>
+</html>
