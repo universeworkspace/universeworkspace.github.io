@@ -468,6 +468,7 @@
     "Saved to GitHub. The repository deployment workflow will build and publish the updated site.": "Saved to GitHub. The repository deployment workflow will build and publish the updated site.",
     "The mkdocs.yml configuration was saved. GitHub Actions will now build and deploy the site.": "The mkdocs.yml configuration was saved. GitHub Actions will now build and deploy the site.",
     "Saved": "Saved",
-    "Could not save mkdocs.yml.": "Could not save mkdocs.yml."
+    "Could not save mkdocs.yml.": "Could not save mkdocs.yml.",
+    "New documents under docs/content/ are private by default. Published documents are explicitly included in the public build.": "New documents under docs/content/ are private by default. Published documents are explicitly included in the public build."
   }
 }
