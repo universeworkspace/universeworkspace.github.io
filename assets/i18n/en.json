@@ -344,6 +344,18 @@
     "uploaded, but details could not be saved": "uploaded, but details could not be saved",
     "Could not load images.": "Could not load images.",
     "Image Library · UniverseWorkspace": "Image Library · UniverseWorkspace",
-    "Image Library Guide · UniverseWorkspace": "Image Library Guide · UniverseWorkspace"
+    "Image Library Guide · UniverseWorkspace": "Image Library Guide · UniverseWorkspace",
+    "Edit details": "Edit details",
+    "Copy Markdown": "Copy Markdown",
+    "image": "image",
+    "images": "images",
+    "Showing the first 1,500 images. Narrow the repository folder if needed.": "Showing the first 1,500 images. Narrow the repository folder if needed.",
+    "Stored in": "Stored in",
+    "Saving image details...": "Saving image details...",
+    "Uploading": "Uploading",
+    "of": "of",
+    "images uploaded": "images uploaded",
+    "metadata records saved": "metadata records saved",
+    "files skipped because of type or size": "files skipped because of type or size"
   }
 }
