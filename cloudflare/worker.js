@@ -810,7 +810,7 @@ async function finishAppInstallation(request, env) {
       const rootInfo = await resolveDocumentRoot(access.repository, access.token);
       let path;
       try { path = getDocumentPath(body.path, rootInfo.root); } catch (error) { return json({ error: error.message }, 400, request); }
-      if (path === rootInfo.root || !/\\.(md|markdown|txt)$/i.test(path.split("/").pop())) {
+      if (path === rootInfo.root || !/\.(md|markdown|txt)$/i.test(path.split("/").pop())) {
         return json({ error: "A Markdown document path is required." }, 400, request);
       }
       const current = await fetch(githubContentsUrl(access.repository, path), { headers: githubHeaders(access.token) });
