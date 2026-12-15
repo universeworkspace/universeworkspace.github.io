@@ -344,6 +344,7 @@ async function refreshExistingDocuments(){
  if(!window.UWGitHub?.state?.ready){$('documentMode').textContent='Connect GitHub to open existing documents.';return;}
  try{const result=await window.UWGitHub.listDocuments();
   documentRoot=result.docsRoot||result.path||'docs';
+  if(!selectedGitHubPath&&selectedFolderPath==='docs')selectedFolderPath=documentRoot;
   documentFolderExists=result.folderExists!==false;
   hasMarkdownDocuments=result.hasMarkdownDocuments===true;
   if(requestId!==documentListSequence||repository!==(window.UWGitHub?.state?.selectedRepository||null))return;
@@ -362,10 +363,10 @@ function renderFolderTree(folders){
  const add=(path,label,count,depth)=>{
   const row=document.createElement('button');row.type='button';row.className='create-folder-row';row.dataset.path=path;row.style.paddingLeft=(8+depth*20)+'px';row.setAttribute('aria-pressed',String(selectedFolderPath===path));
   const empty=count===0&&depth> -1;
-  row.innerHTML='<span class="folder-symbol">📁</span><span>'+escapeFolderText(label)+'</span><span class="folder-count">'+(depth===-1?'Root':count+' document'+(count===1?'':'s'))+'</span>'+(empty&&depth!==-1?'<span class="folder-empty">Empty</span>':'');
+  row.innerHTML='<span class="folder-symbol">📁</span><span>'+escapeFolderText(label)+'</span><span class="folder-count">'+(count+' document'+(count===1?'':'s'))+'</span>'+(empty&&depth!==-1?'<span class="folder-empty">Empty</span>':'');
   row.addEventListener('click',()=>selectFolder(path));host.appendChild(row);
  };
- add(documentRoot,documentRoot+'/',0,-1);
+ add(documentRoot,documentRoot+'/',Math.max(0,($('existingDocument')?.options.length||1)-1),-1);
  (folders||[]).forEach(f=>add(f.path,f.name+'/',Number(f.documentCount)||0,Math.max(0,f.path.slice(documentRoot.length+1).split('/').length-1)));
 }
 function escapeFolderText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
