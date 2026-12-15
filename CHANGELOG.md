@@ -2,6 +2,20 @@
 
 All notable changes to Markdown Workspace are documented in this file.
 
+## [1.0.3] - 2026-12-16
+
+### Added
+- Added an integrated Image Library picker to the Create editor's Image toolbar button.
+- Added repository image browsing, filename and metadata search, and category filtering inside the editor.
+- Added an Upload New tab that uploads an image, creates its metadata record, and inserts its Markdown reference at the current cursor position.
+- Added optional caption and source lines when inserting an image; missing details are left as editable prompts.
+- Added bilingual interface labels for the image picker.
+
+### Improved
+- Inserted image paths relative to the selected document folder so shared `assets/` files can be referenced from nested folders.
+- Updated the Markdown preview resolver to display shared assets referenced from nested document folders.
+- Kept the existing standalone Image Library manager and guide pages unchanged.
+
 ## [1.0.2] - 2026-12-16
 
 ### Added
