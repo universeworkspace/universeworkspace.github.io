@@ -375,6 +375,7 @@
     "file(s) selected. Starting upload...": "file(s) selected. Starting upload...",
     "GitHub is connected. The selected repository is ready for uploads.": "GitHub is connected. The selected repository is ready for uploads.",
     "Image Library could not start:": "Image Library could not start:",
-    "Image Library script error:": "Image Library script error:"
+    "Image Library script error:": "Image Library script error:",
+    "Initializing Image Library controls...": "Initializing Image Library controls..."
   }
 }
