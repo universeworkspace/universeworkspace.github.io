@@ -2,6 +2,7 @@
   "use strict";
 
   const $ = id => document.getElementById(id);
+  const t = key => window.UWI18n && typeof window.UWI18n.t === "function" ? window.UWI18n.t(key) : key;
   const state = { images: [], metadata: {}, documentRoot: "docs", assetsPath: "", repository: "", ready: false, busy: false, activeImage: null };
 
   function setText(id, value) {
@@ -68,12 +69,12 @@
 
     if (!state.ready) {
       grid.appendChild(makeEmpty("Connect GitHub to open your image library.", "Use the GitHub connection controls above to sign in and select a repository."));
-      setText("imageCount", "0 images");
+      setText("imageCount", "0 " + t("images"));
       return;
     }
 
     const matches = selectedImages();
-    setText("imageCount", matches.length + (matches.length === 1 ? " image" : " images"));
+    setText("imageCount", matches.length + " " + t(matches.length === 1 ? "image" : "images"));
     if (!matches.length) {
       grid.appendChild(makeEmpty(
         state.images.length ? "No images match your search." : "No images have been uploaded to this repository yet.",
@@ -119,11 +120,11 @@
       actions.className = "image-card-actions";
       const edit = document.createElement("button");
       edit.type = "button";
-      edit.textContent = "Edit details";
+      edit.textContent = t("Edit details");
       edit.addEventListener("click", () => openDetails(image));
       const copy = document.createElement("button");
       copy.type = "button";
-      copy.textContent = "Copy Markdown";
+      copy.textContent = t("Copy Markdown");
       copy.addEventListener("click", () => copyMarkdown(image, meta));
       actions.append(edit, copy);
       body.append(title, filename, tags, actions);
@@ -157,13 +158,13 @@
       state.repository = result.repository || github.selectedRepository || "";
       state.ready = true;
       setText("imageBrowseStatus", result.truncated
-        ? "Showing the first 1,500 images. Narrow the repository folder if needed."
-        : "Stored in " + state.repository + "/" + state.assetsPath + ".");
+        ? t("Showing the first 1,500 images. Narrow the repository folder if needed.")
+        : t("Stored in") + " " + state.repository + "/" + state.assetsPath + ".");
     } catch (error) {
       state.images = [];
       state.metadata = {};
       state.ready = Boolean(github.ready);
-      setText("imageBrowseStatus", "Could not load images: " + error.message);
+      setText("imageBrowseStatus", t("Could not load images:") + " " + error.message);
     } finally {
       state.busy = false;
       updateTarget();
@@ -219,7 +220,7 @@
       renderImages();
       setText("imageBrowseStatus", "Image details saved to the selected repository.");
     } catch (error) {
-      setText("detailsStatus", "Could not save image details: " + error.message);
+      setText("detailsStatus", t("Could not save image details:") + " " + error.message);
     } finally {
       button.disabled = false;
     }
@@ -267,7 +268,7 @@
     const errors = [];
 
     for (const file of valid) {
-      setText("uploadStatus", "Uploading " + (uploaded + 1) + " of " + valid.length + ": " + file.name);
+      setText("uploadStatus", t("Uploading") + " " + (uploaded + 1) + " " + t("of") + " " + valid.length + ": " + file.name);
       try {
         const result = await window.UWGitHub.uploadImage(file);
         uploaded++;
@@ -295,8 +296,8 @@
     state.busy = false;
     updateTarget();
     await loadImages();
-    const summary = uploaded + " image(s) uploaded; " + metadataSaved + " metadata record(s) saved.";
-    setText("uploadStatus", summary + (rejected ? " " + rejected + " file(s) skipped because of type or size." : ""));
+    const summary = uploaded + " " + t("images uploaded") + "; " + metadataSaved + " " + t("metadata records saved") + ".";
+    setText("uploadStatus", summary + (rejected ? " " + rejected + " " + t("files skipped because of type or size") + "." : ""));
     if (errors.length) setText("imageBrowseStatus", errors.join(" · "));
     if (choose) choose.disabled = !state.ready;
   }
