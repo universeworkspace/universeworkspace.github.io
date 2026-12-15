@@ -593,7 +593,7 @@ function renderFolderTree(folders,entries){
   else select.addEventListener('click',()=>{if($('existingDocument'))$('existingDocument').value=path;openExistingDocument(path);});
   row.appendChild(select);
   if(type==='folder'){
-   const protectedFolder=isRoot||path===documentRoot+'/stylesheets'||path===documentRoot+'/content';
+   const protectedFolder=isRoot||path===documentRoot+'/stylesheets'||path===documentRoot+'/content'||path===documentRoot+'/assets';
    if(!protectedFolder&&count===0){
     const remove=document.createElement('button');remove.type='button';remove.className='folder-delete';
     remove.textContent='Delete';remove.title='Delete empty folder '+path;remove.setAttribute('aria-label','Delete empty folder '+path);
