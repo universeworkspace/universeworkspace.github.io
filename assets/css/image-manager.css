@@ -75,3 +75,8 @@
  .manager-section-heading { align-items:flex-start; }
 }
 @media (max-width:390px) { .image-grid { grid-template-columns:1fr; } }
+
+.tag-suggestions { display:flex; flex-wrap:wrap; gap:6px; margin-top:-6px; }
+.tag-suggestions:empty { display:none; }
+.tag-suggestions button { padding:4px 8px; border:1px solid var(--uw-line); border-radius:999px; background:var(--uw-panel-subtle); color:var(--uw-text-secondary); font-size:11px; cursor:pointer; }
+.tag-suggestions button:hover { border-color:var(--uw-accent); color:var(--uw-accent-hover); background:var(--uw-soft); }
