@@ -360,14 +360,18 @@ async function refreshExistingDocuments(){
 }
 function renderFolderTree(folders){
  const host=$('folderTree');if(!host)return;host.replaceChildren();
- const add=(path,label,count,depth)=>{
-  const row=document.createElement('button');row.type='button';row.className='create-folder-row';row.dataset.path=path;row.style.paddingLeft=(8+depth*20)+'px';row.setAttribute('aria-pressed',String(selectedFolderPath===path));
-  const empty=count===0&&depth> -1;
-  row.innerHTML='<span class="folder-symbol">📁</span><span>'+escapeFolderText(label)+'</span><span class="folder-count">'+(count+' document'+(count===1?'':'s'))+'</span>'+(empty&&depth!==-1?'<span class="folder-empty">Empty</span>':'');
+ const add=(path,count,depth,isRoot=false)=>{
+  const row=document.createElement('button');row.type='button';
+  row.className='create-folder-row'+(isRoot?' create-folder-root':' create-folder-child');
+  row.dataset.path=path;row.style.paddingLeft=(isRoot?8:12+Math.max(0,depth-1)*20)+'px';
+  row.setAttribute('aria-pressed',String(selectedFolderPath===path));
+  const displayPath=isRoot?documentRoot+'/':path+'/';
+  const empty=count===0&&!isRoot;
+  row.innerHTML='<span class="folder-symbol" aria-hidden="true">'+(isRoot?'▣':'▱')+'</span><span class="folder-path">'+escapeFolderText(displayPath)+'</span><span class="folder-count">'+count+' document'+(count===1?'':'s')+'</span>'+(empty?'<span class="folder-empty">Empty</span>':'');
   row.addEventListener('click',()=>selectFolder(path));host.appendChild(row);
  };
- add(documentRoot,documentRoot+'/',Math.max(0,($('existingDocument')?.options.length||1)-1),-1);
- (folders||[]).forEach(f=>add(f.path,f.name+'/',Number(f.documentCount)||0,Math.max(0,f.path.slice(documentRoot.length+1).split('/').length-1)));
+ add(documentRoot,Math.max(0,($('existingDocument')?.options.length||1)-1),0,true);
+ (folders||[]).forEach(f=>add(f.path,Number(f.documentCount)||0,Math.max(1,f.path.slice(documentRoot.length+1).split('/').length)));
 }
 function escapeFolderText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function selectFolder(path){
