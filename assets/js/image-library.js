@@ -345,7 +345,8 @@
   }
 
   function handleFileInput(event) {
-    const files = event.target.files;
+    // Copy the File objects before resetting the input; resetting clears its FileList.
+    const files = Array.from(event.target.files || []);
     event.target.value = "";
     uploadFiles(files);
   }
